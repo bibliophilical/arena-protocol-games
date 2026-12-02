@@ -1,0 +1,1743 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARENA // PROTOCOL — Capitol Gamemaker Command Center</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Space Grotesk & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- QRCode.js for High-Contrast Printable Shirt Badges -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Space Grotesk', 'sans-serif'],
+                        display: ['Space Grotesk', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        obsidian: '#090b10',
+                        panel: '#10141e',
+                        edge: '#1e2536',
+                        gold: '#eab308',
+                        crimson: '#ef4444',
+                        emerald: '#10b981',
+                        whisper: '#a855f7',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #090b10;
+            color: #e2e8f0;
+        }
+        .bg-capitol-grid {
+            background-size: 32px 32px;
+            background-image:
+                linear-gradient(to right, rgba(30, 37, 54, 0.35) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(30, 37, 54, 0.35) 1px, transparent 1px);
+        }
+        .qr-canvas-wrap img, .qr-canvas-wrap canvas {
+            margin: 0 auto;
+            display: block;
+        }
+
+        /* Print Stylesheet: Outputs crisp cut-out white shirt badges with black QR codes */
+        @media print {
+            body * {
+                visibility: hidden !important;
+            }
+            #printable-badges-grid, #printable-badges-grid * {
+                visibility: visible !important;
+            }
+            #printable-badges-grid {
+                position: absolute !important;
+                left: 0 !important;
+                top: 0 !important;
+                width: 100% !important;
+                display: grid !important;
+                grid-template-columns: repeat(2, 1fr) !important;
+                gap: 20px !important;
+                padding: 16px !important;
+                background: #ffffff !important;
+            }
+            .shirt-badge-item {
+                border: 3px dashed #000000 !important;
+                border-radius: 12px !important;
+                padding: 20px !important;
+                background: #ffffff !important;
+                color: #000000 !important;
+                page-break-inside: avoid !important;
+                box-shadow: none !important;
+            }
+            .shirt-badge-item * {
+                color: #000000 !important;
+                border-color: #000000 !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-capitol-grid min-h-screen flex flex-col font-sans antialiased selection:bg-gold/30 selection:text-amber-200">
+
+    <!-- ==================== TOAST NOTIFICATION STACK ==================== -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- ==================== CUSTOM CONFIRMATION MODAL ==================== -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="max-w-md w-full bg-panel border border-edge rounded-2xl p-6 shadow-2xl">
+            <div class="flex items-center gap-3 text-gold mb-3">
+                <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+                <h3 id="confirm-title" class="font-display text-xl font-bold text-white uppercase">Confirm Action</h3>
+            </div>
+            <p id="confirm-message" class="text-slate-300 text-sm leading-relaxed mb-6">Are you sure?</p>
+            <div class="flex justify-end gap-3">
+                <button onclick="resolveConfirm(false)" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition">
+                    Cancel
+                </button>
+                <button onclick="resolveConfirm(true)" class="px-5 py-2.5 rounded-xl bg-crimson hover:bg-red-500 text-white text-xs font-bold transition">
+                    Confirm
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TOP COMMAND HEADER ==================== -->
+    <header class="sticky top-0 z-30 bg-obsidian/95 backdrop-blur-md border-b border-edge">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
+            <!-- Brand & Connection Telemetry -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-gold to-amber-600 flex items-center justify-center text-obsidian shadow-lg shadow-gold/20 shrink-0">
+                    <i data-lucide="shield-alert" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h1 class="font-display text-lg sm:text-xl font-bold tracking-wider text-white">
+                            ARENA // PROTOCOL
+                        </h1>
+                        <span id="sync-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-amber-500/15 text-gold border border-gold/30">
+                            <span class="w-1.5 h-1.5 rounded-full bg-gold animate-pulse"></span> INITIALIZING...
+                        </span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-3 mt-1 font-mono text-[11px]">
+                        <span class="text-slate-400">STATE: <strong id="header-arena-state" class="text-emerald">REGISTRATION_OPEN</strong></span>
+                        <span class="text-slate-600">|</span>
+                        <span class="text-emerald">ALIVE: <strong id="header-alive-count">0</strong></span>
+                        <span class="text-crimson">FALLEN: <strong id="header-fallen-count">0</strong></span>
+                        <span class="text-slate-300">TOTAL: <strong id="header-total-count">0</strong></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Room ID Switcher -->
+            <div class="flex items-center gap-2 bg-panel border border-edge rounded-xl px-3 py-1.5">
+                <span class="font-mono text-[11px] text-slate-400 uppercase">ROOM:</span>
+                <input type="text" id="room-id-input" value="ARENA-01" maxlength="20" oninput="this.value = this.value.toUpperCase()" class="w-28 bg-transparent font-mono text-sm font-bold text-gold uppercase focus:outline-none border-b border-dashed border-gold/40 focus:border-gold">
+                <button onclick="switchArenaRoom()" class="px-3 py-1 rounded-lg bg-gold hover:bg-amber-400 text-obsidian font-mono text-xs font-bold transition">
+                    CONNECT
+                </button>
+                <button onclick="copyRoomId()" title="Copy Arena Room ID" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white transition">
+                    <i data-lucide="copy" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Primary 3-Tab Navigation -->
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 border-t border-edge/60 flex overflow-x-auto gap-1.5 py-2">
+            <button onclick="switchTab('roster')" id="tab-btn-roster" class="px-4 py-2 rounded-xl font-mono text-xs font-bold bg-gold/20 text-gold border border-gold/40 flex items-center gap-2 whitespace-nowrap transition">
+                <i data-lucide="qr-code" class="w-4 h-4"></i>
+                <span>ROSTER &amp; QR FACTORY</span>
+            </button>
+            <button onclick="switchTab('announcement')" id="tab-btn-announcement" class="px-4 py-2 rounded-xl font-mono text-xs font-bold text-slate-400 hover:text-white flex items-center gap-2 whitespace-nowrap transition">
+                <i data-lucide="megaphone" class="w-4 h-4"></i>
+                <span>ANNOUNCEMENT &amp; WHISPERS</span>
+            </button>
+            <button onclick="switchTab('killfeed')" id="tab-btn-killfeed" class="px-4 py-2 rounded-xl font-mono text-xs font-bold text-slate-400 hover:text-white flex items-center gap-2 whitespace-nowrap transition">
+                <i data-lucide="flame" class="w-4 h-4"></i>
+                <span>KILL FEED &amp; LOGS</span>
+                <span id="tab-kill-badge" class="px-1.5 py-0.2 rounded bg-crimson/20 text-crimson text-[10px]">0</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- ==================== MAIN COMMAND WORKSPACE ==================== -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+        <!-- LIFECYCLE CONTROL BAR (Visible across all tabs for instant command) -->
+        <section class="bg-panel border border-edge rounded-2xl p-4 sm:p-5 shadow-xl flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div>
+                <p class="font-mono text-[10px] uppercase tracking-widest text-gold">CAPITOL ARENA LIFECYCLE</p>
+                <h2 class="font-display text-lg sm:text-xl font-bold text-white mt-0.5">
+                    ROOM <span id="bar-room-label" class="text-gold">ARENA-01</span> — <span id="bar-status-label" class="text-emerald">REGISTRATION_OPEN</span>
+                </h2>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <button id="btn-lifecycle-open" onclick="setArenaStatus('REGISTRATION_OPEN')" class="px-3.5 py-2 rounded-xl font-mono text-xs font-bold border transition flex items-center gap-1.5">
+                    <i data-lucide="unlock" class="w-3.5 h-3.5"></i>
+                    <span>OPEN REGISTRATION</span>
+                </button>
+                <button id="btn-lifecycle-active" onclick="setArenaStatus('GAME_ACTIVE')" class="px-3.5 py-2 rounded-xl font-mono text-xs font-bold border transition flex items-center gap-1.5">
+                    <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+                    <span>LOCK QR &amp; START GAME</span>
+                </button>
+                <button id="btn-lifecycle-ended" onclick="setArenaStatus('GAME_ENDED')" class="px-3.5 py-2 rounded-xl font-mono text-xs font-bold border transition flex items-center gap-1.5">
+                    <i data-lucide="flag" class="w-3.5 h-3.5"></i>
+                    <span>END GAME</span>
+                </button>
+                <button onclick="confirmResetArena()" class="px-3.5 py-2 rounded-xl font-mono text-xs font-bold bg-red-950/70 hover:bg-red-900 border border-crimson/40 text-red-300 transition flex items-center gap-1.5">
+                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                    <span>RESET ARENA</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- TAB 1: ROSTER & QR FACTORY                                          -->
+        <!-- =================================================================== -->
+        <section id="view-roster" class="space-y-6">
+
+            <!-- Prominent Crimson QR Lock Banner -->
+            <div id="qr-factory-lock-banner" class="hidden p-4 rounded-2xl bg-red-950/90 border-2 border-crimson text-center shadow-[0_0_30px_rgba(239,68,68,0.25)]">
+                <div class="flex items-center justify-center gap-2 text-crimson font-display text-base sm:text-lg font-bold uppercase tracking-wide">
+                    <i data-lucide="lock" class="w-5 h-5"></i>
+                    <span id="qr-factory-lock-text">QR FACTORY LOCKED — GAME IN PROGRESS (NO NEW QR CODES CAN BE GENERATED)</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+                <!-- LEFT: QR BADGE FACTORY (4 COLS) -->
+                <div class="lg:col-span-4 space-y-6">
+                    <div class="bg-panel border border-edge rounded-2xl p-5 sm:p-6 shadow-xl space-y-5">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-display text-lg font-bold text-white uppercase flex items-center gap-2">
+                                <i data-lucide="qr-code" class="w-5 h-5 text-gold"></i>
+                                <span>QR BADGE FACTORY</span>
+                            </h3>
+                            <span id="factory-pill" class="px-2 py-0.5 rounded font-mono text-[10px] font-bold bg-emerald/15 text-emerald border border-emerald/30">
+                                UNLOCKED
+                            </span>
+                        </div>
+
+                        <!-- Max Tribute Cap Setting -->
+                        <div class="p-3.5 rounded-xl bg-obsidian border border-edge">
+                            <label class="block font-mono text-[11px] text-slate-400 uppercase mb-1.5">Max Tribute Cap</label>
+                            <div class="flex items-center gap-2">
+                                <input type="number" id="input-max-tributes" min="2" max="500" value="24" class="w-24 px-3 py-1.5 rounded-lg bg-panel border border-edge font-mono text-sm font-bold text-gold focus:outline-none focus:border-gold disabled:opacity-40">
+                                <button id="btn-update-cap" onclick="updateMaxTributesCap()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white transition disabled:opacity-40 disabled:pointer-events-none">
+                                    Save Cap
+                                </button>
+                                <span id="cap-counter-label" class="ml-auto font-mono text-xs text-slate-400">0 / 24</span>
+                            </div>
+                        </div>
+
+                        <!-- Single Tribute Generator Form -->
+                        <form onsubmit="event.preventDefault(); createSingleTribute();" class="space-y-3.5">
+                            <div>
+                                <label class="block font-mono text-[11px] text-slate-400 uppercase mb-1">Tribute Name *</label>
+                                <input type="text" id="single-name" required maxlength="30" placeholder="e.g. Katniss Everdeen" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-edge text-sm text-white placeholder-slate-600 focus:outline-none focus:border-gold disabled:opacity-40">
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block font-mono text-[11px] text-slate-400 uppercase mb-1">District / Group</label>
+                                    <input type="text" id="single-group" maxlength="24" placeholder="e.g. District 12" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-edge text-sm text-white placeholder-slate-600 focus:outline-none focus:border-gold disabled:opacity-40">
+                                </div>
+                                <div>
+                                    <label class="block font-mono text-[11px] text-slate-400 uppercase mb-1">Badge ID (Optional)</label>
+                                    <input type="text" id="single-custom-id" maxlength="16" placeholder="Auto (TRB-001)" oninput="this.value = this.value.toUpperCase()" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-edge font-mono text-sm text-gold uppercase placeholder-slate-600 focus:outline-none focus:border-gold disabled:opacity-40">
+                                </div>
+                            </div>
+
+                            <button type="submit" id="btn-single-create" class="w-full py-3 rounded-xl bg-gold hover:bg-amber-400 text-obsidian font-bold text-xs sm:text-sm tracking-wide transition shadow-lg shadow-gold/20 flex items-center justify-center gap-2 disabled:opacity-40 disabled:pointer-events-none">
+                                <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                                <span>GENERATE TRIBUTE QR</span>
+                            </button>
+                        </form>
+
+                        <!-- Bulk Tribute Generator -->
+                        <div class="pt-4 border-t border-edge space-y-2.5">
+                            <label class="block font-mono text-[11px] text-slate-400 uppercase">Bulk Generate Numbered Tributes</label>
+                            <div class="grid grid-cols-12 gap-2">
+                                <input type="number" id="bulk-count" min="1" max="100" value="10" class="col-span-4 px-3 py-2 rounded-xl bg-obsidian border border-edge font-mono text-sm text-white focus:outline-none focus:border-gold disabled:opacity-40">
+                                <input type="text" id="bulk-group-prefix" maxlength="20" placeholder="Group (Optional)" class="col-span-8 px-3 py-2 rounded-xl bg-obsidian border border-edge text-xs text-white placeholder-slate-600 focus:outline-none focus:border-gold disabled:opacity-40">
+                            </div>
+                            <button id="btn-bulk-create" onclick="bulkGenerateTributes()" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-edge text-gold font-semibold text-xs transition flex items-center justify-center gap-1.5 disabled:opacity-40 disabled:pointer-events-none">
+                                <i data-lucide="layers" class="w-4 h-4"></i>
+                                <span>BULK ISSUE TRIBUTES</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RIGHT: LIVE ROSTER LIST & PRINTABLE BADGE SHEET (8 COLS) -->
+                <div class="lg:col-span-8 space-y-6">
+
+                    <!-- Live Arena Roster Card -->
+                    <div class="bg-panel border border-edge rounded-2xl p-5 sm:p-6 shadow-xl">
+                        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                            <div>
+                                <h3 class="font-display text-lg font-bold text-white uppercase">LIVE ARENA ROSTER</h3>
+                                <p class="text-xs text-slate-400">Monitor status, send direct whispers, or apply Gamemaker overrides.</p>
+                            </div>
+
+                            <div class="flex flex-wrap items-center gap-2">
+                                <div class="relative">
+                                    <i data-lucide="search" class="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                                    <input type="text" id="roster-search" oninput="renderRosterAndBadges()" placeholder="Search name, ID, group..." class="pl-8 pr-3 py-1.5 rounded-xl bg-obsidian border border-edge text-xs text-white placeholder-slate-600 focus:outline-none focus:border-gold w-44 sm:w-52">
+                                </div>
+                                <div class="flex items-center bg-obsidian p-1 rounded-xl border border-edge font-mono text-[11px]">
+                                    <button onclick="setRosterFilter('ALL')" id="filter-ALL" class="px-2.5 py-1 rounded-lg bg-gold/20 text-gold font-bold">ALL</button>
+                                    <button onclick="setRosterFilter('ALIVE')" id="filter-ALIVE" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-white">ALIVE</button>
+                                    <button onclick="setRosterFilter('DEAD')" id="filter-DEAD" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-white">FALLEN</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="border-b border-edge font-mono text-[11px] uppercase text-slate-400">
+                                        <th class="py-3 px-3">Tribute &amp; Group</th>
+                                        <th class="py-3 px-3">Badge ID</th>
+                                        <th class="py-3 px-3">Status</th>
+                                        <th class="py-3 px-3">Telemetry</th>
+                                        <th class="py-3 px-3 text-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="roster-tbody" class="divide-y divide-edge/60 text-sm">
+                                    <tr>
+                                        <td colspan="5" class="py-10 text-center text-slate-500 text-xs">No tributes registered in this arena room yet.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Printable Shirt QR Badge Grid -->
+                    <div class="bg-panel border border-edge rounded-2xl p-5 sm:p-6 shadow-xl">
+                        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                            <div>
+                                <h3 class="font-display text-lg font-bold text-white uppercase flex items-center gap-2">
+                                    <i data-lucide="badge-check" class="w-5 h-5 text-gold"></i>
+                                    <span>SHIRT QR BADGES</span>
+                                </h3>
+                                <p class="text-xs text-slate-400">Payload format: <code class="text-gold">ARENA|&lt;roomId&gt;|&lt;playerId&gt;|&lt;secret&gt;</code></p>
+                            </div>
+                            <button onclick="window.print()" class="px-4 py-2.5 rounded-xl bg-gold hover:bg-amber-400 text-obsidian font-bold text-xs flex items-center gap-2 transition shadow-lg shadow-gold/20">
+                                <i data-lucide="printer" class="w-4 h-4"></i>
+                                <span>PRINT ALL SHIRT QR BADGES</span>
+                            </button>
+                        </div>
+
+                        <div id="printable-badges-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                            <p class="col-span-full text-center text-slate-500 text-xs py-8">Issue tributes above to generate printable shirt QR badges.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- TAB 2: ANNOUNCEMENT & WHISPERS (TARGETED & GROUP MESSAGING)         -->
+        <!-- =================================================================== -->
+        <section id="view-announcement" class="hidden grid-cols-1 lg:grid-cols-12 gap-6">
+
+            <!-- LEFT: TARGETED TRANSMISSION COMPOSER (6 COLS) -->
+            <div class="lg:col-span-6 space-y-6">
+                <div class="bg-panel border border-edge rounded-2xl p-5 sm:p-6 shadow-xl space-y-5">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-whisper/15 border border-whisper/40 flex items-center justify-center text-whisper">
+                            <i data-lucide="radio" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h2 class="font-display text-xl font-bold text-white uppercase">CAPITOL TRANSMISSION &amp; WHISPERS</h2>
+                            <p class="text-xs text-slate-400">Broadcast arena-wide directives or whisper secret intel to specific tributes/squads.</p>
+                        </div>
+                    </div>
+
+                    <form onsubmit="event.preventDefault(); transmitMessage();" class="space-y-4">
+
+                        <!-- 1. Target Audience Selector (4 Modes) -->
+                        <div>
+                            <label class="block font-mono text-[11px] text-slate-400 uppercase mb-1.5">1. Target Audience Mode</label>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                <button type="button" onclick="setTargetMode('ALL')" id="target-mode-ALL" class="p-3 rounded-xl border text-left font-mono text-xs font-bold transition flex items-center justify-between bg-gold/15 border-gold text-gold">
+                                    <span>ALL TRIBUTES</span>
+                                    <i data-lucide="users" class="w-4 h-4"></i>
+                                </button>
+                                <button type="button" onclick="setTargetMode('ALIVE')" id="target-mode-ALIVE" class="p-3 rounded-xl border text-left font-mono text-xs font-bold transition flex items-center justify-between bg-obsidian border-edge text-slate-400 hover:text-white">
+                                    <span>ALIVE TRIBUTES ONLY</span>
+                                    <i data-lucide="heart-pulse" class="w-4 h-4"></i>
+                                </button>
+                                <button type="button" onclick="setTargetMode('DEAD')" id="target-mode-DEAD" class="p-3 rounded-xl border text-left font-mono text-xs font-bold transition flex items-center justify-between bg-obsidian border-edge text-slate-400 hover:text-white">
+                                    <span>FALLEN / ELIMINATED ONLY</span>
+                                    <i data-lucide="skull" class="w-4 h-4"></i>
+                                </button>
+                                <button type="button" onclick="setTargetMode('SPECIFIC')" id="target-mode-SPECIFIC" class="p-3 rounded-xl border text-left font-mono text-xs font-bold transition flex items-center justify-between bg-obsidian border-edge text-slate-400 hover:text-white">
+                                    <span>SPECIFIC TRIBUTE(S) / GROUP</span>
+                                    <i data-lucide="user-check" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Interactive Recipient Selector Box (Shown when SPECIFIC mode is active) -->
+                        <div id="specific-recipient-box" class="hidden p-4 rounded-2xl bg-obsidian border-2 border-whisper/50 space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="font-mono text-xs font-bold text-whisper uppercase flex items-center gap-1.5">
+                                    <i data-lucide="target" class="w-3.5 h-3.5"></i>
+                                    <span>RECIPIENT SELECTOR</span>
+                                </span>
+                                <span id="selected-recipients-counter" class="px-2.5 py-0.5 rounded-full bg-whisper/20 text-whisper font-mono text-[11px] font-bold">
+                                    0 TRIBUTE(S) SELECTED
+                                </span>
+                            </div>
+
+                            <!-- Search Filter Inside Recipient Box -->
+                            <div class="relative">
+                                <i data-lucide="search" class="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                                <input type="text" id="recipient-search-input" oninput="renderRecipientSelector()" placeholder="Filter tributes by Name, Badge ID, or District/Group..." class="w-full pl-8 pr-3 py-2 rounded-xl bg-panel border border-edge text-xs text-white placeholder-slate-600 focus:outline-none focus:border-whisper">
+                            </div>
+
+                            <!-- Quick Group Action Buttons & Dynamic District/Group Pills -->
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <button type="button" onclick="selectAllAliveRecipients()" class="px-2.5 py-1 rounded-lg bg-emerald/15 hover:bg-emerald/25 border border-emerald/30 text-emerald font-mono text-[10px] font-bold transition">
+                                    Select All Alive
+                                </button>
+                                <button type="button" onclick="clearSelectedRecipients()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-mono text-[10px] font-bold transition">
+                                    Clear All
+                                </button>
+                                <div id="dynamic-group-pills" class="flex flex-wrap items-center gap-1.5"></div>
+                            </div>
+
+                            <!-- Multi-Select Grid of Tribute Chips/Checkboxes -->
+                            <div id="recipient-chips-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-52 overflow-y-auto pr-1">
+                                <p class="col-span-full text-xs text-slate-500 italic text-center py-4">No tributes registered yet.</p>
+                            </div>
+                        </div>
+
+                        <!-- 2. Message Priority / Category Selector -->
+                        <div>
+                            <label class="block font-mono text-[11px] text-slate-400 uppercase mb-1.5">2. Message Priority / Category</label>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                <label class="cursor-pointer flex items-center justify-between p-2.5 rounded-xl bg-obsidian border border-gold/40 has-[:checked]:bg-gold/15 transition">
+                                    <div class="flex items-center gap-2">
+                                        <input type="radio" name="msg-category" value="STANDARD" checked class="accent-yellow-500">
+                                        <span class="font-mono text-[11px] font-bold text-gold">STANDARD BROADCAST</span>
+                                    </div>
+                                    <span class="w-2 h-2 rounded-full bg-gold"></span>
+                                </label>
+
+                                <label class="cursor-pointer flex items-center justify-between p-2.5 rounded-xl bg-obsidian border border-whisper/40 has-[:checked]:bg-whisper/15 transition">
+                                    <div class="flex items-center gap-2">
+                                        <input type="radio" name="msg-category" value="WHISPER" class="accent-purple-500">
+                                        <span class="font-mono text-[11px] font-bold text-whisper">PRIVATE WHISPER / INTEL</span>
+                                    </div>
+                                    <span class="w-2 h-2 rounded-full bg-whisper"></span>
+                                </label>
+
+                                <label class="cursor-pointer flex items-center justify-between p-2.5 rounded-xl bg-obsidian border border-crimson/40 has-[:checked]:bg-crimson/15 transition">
+                                    <div class="flex items-center gap-2">
+                                        <input type="radio" name="msg-category" value="HAZARD" class="accent-red-500">
+                                        <span class="font-mono text-[11px] font-bold text-crimson">ARENA HAZARD / SHRINK</span>
+                                    </div>
+                                    <span class="w-2 h-2 rounded-full bg-crimson"></span>
+                                </label>
+
+                                <label class="cursor-pointer flex items-center justify-between p-2.5 rounded-xl bg-obsidian border border-emerald/40 has-[:checked]:bg-emerald/15 transition">
+                                    <div class="flex items-center gap-2">
+                                        <input type="radio" name="msg-category" value="SUPPLY" class="accent-emerald-500">
+                                        <span class="font-mono text-[11px] font-bold text-emerald">SUPPLY DROP / EVENT</span>
+                                    </div>
+                                    <span class="w-2 h-2 rounded-full bg-emerald"></span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- 3. Quick Preset Templates -->
+                        <div>
+                            <label class="block font-mono text-[11px] text-slate-400 uppercase mb-1.5">3. Quick Preset Templates</label>
+                            <div class="flex flex-wrap gap-1.5">
+                                <button type="button" onclick="applyQuickTemplate('HAZARD', 'ZONE SHRINK WARNING', 'Arena perimeter shrinking in 3 minutes! Move toward the central landmark immediately.')" class="px-2.5 py-1.5 rounded-lg bg-obsidian hover:bg-slate-900 border border-crimson/40 text-crimson font-mono text-[11px] font-semibold transition">
+                                    Zone Shrink Warning
+                                </button>
+                                <button type="button" onclick="applyQuickTemplate('SUPPLY', 'SPONSOR SUPPLY DROP', 'A Capitol supply cache has landed near the center zone. First tribute to claim it secures the advantage.')" class="px-2.5 py-1.5 rounded-lg bg-obsidian hover:bg-slate-900 border border-emerald/40 text-emerald font-mono text-[11px] font-semibold transition">
+                                    Sponsor Supply Drop
+                                </button>
+                                <button type="button" onclick="applyQuickTemplate('WHISPER', 'SECRET BOUNTY TARGET', 'SPONSOR INTEL: Eliminate your assigned high-value target within 10 minutes for a Capitol immunity shield.')" class="px-2.5 py-1.5 rounded-lg bg-obsidian hover:bg-slate-900 border border-whisper/40 text-whisper font-mono text-[11px] font-semibold transition">
+                                    Secret Bounty Target
+                                </button>
+                                <button type="button" onclick="applyQuickTemplate('HAZARD', 'SUDDEN DEATH PROTOCOL', 'SUDDEN DEATH ACTIVE: Safe zones are deactivated. Hunt or be hunted!')" class="px-2.5 py-1.5 rounded-lg bg-obsidian hover:bg-slate-900 border border-gold/40 text-gold font-mono text-[11px] font-semibold transition">
+                                    Sudden Death
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 4. Headline & Message Body -->
+                        <div class="space-y-3">
+                            <div>
+                                <label class="block font-mono text-[11px] text-slate-400 uppercase mb-1">Transmission Headline *</label>
+                                <input type="text" id="msg-title" required maxlength="52" placeholder="e.g. CAPITOL DIRECTIVE" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-edge text-sm text-white placeholder-slate-600 focus:outline-none focus:border-gold">
+                            </div>
+
+                            <div>
+                                <label class="block font-mono text-[11px] text-slate-400 uppercase mb-1">Message Body *</label>
+                                <textarea id="msg-body" rows="3" required maxlength="280" placeholder="Enter directive or private whisper intel..." class="w-full p-3.5 rounded-xl bg-obsidian border border-edge text-sm text-white placeholder-slate-600 focus:outline-none focus:border-gold"></textarea>
+                            </div>
+                        </div>
+
+                        <!-- Submit & Clear Active Banners -->
+                        <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+                            <button type="submit" class="flex-1 py-3.5 px-4 rounded-xl bg-gradient-to-r from-gold to-amber-500 hover:from-amber-400 hover:to-yellow-400 text-obsidian font-bold text-xs sm:text-sm tracking-wide transition shadow-lg shadow-gold/20 flex items-center justify-center gap-2">
+                                <i data-lucide="send" class="w-4 h-4"></i>
+                                <span>TRANSMIT MESSAGE</span>
+                            </button>
+                            <button type="button" onclick="clearActivePlayerBanners()" class="py-3.5 px-4 rounded-xl bg-slate-800 hover:bg-red-950 border border-edge hover:border-crimson/40 text-slate-300 hover:text-red-300 font-mono text-xs font-bold transition">
+                                CLEAR ACTIVE PLAYER BANNERS
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- RIGHT: TRANSMISSION HISTORY LOG (6 COLS) -->
+            <div class="lg:col-span-6">
+                <div class="bg-panel border border-edge rounded-2xl p-5 sm:p-6 shadow-xl space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="font-display text-lg font-bold text-white uppercase">TRANSMISSION HISTORY LOG</h3>
+                            <p class="text-xs text-slate-400">All broadcasts &amp; private whispers sent in <span class="text-gold font-mono" id="history-room-span">ARENA-01</span>.</p>
+                        </div>
+                        <span id="history-count-badge" class="px-2.5 py-1 rounded-lg bg-obsidian border border-edge font-mono text-xs text-slate-300">
+                            0 SENT
+                        </span>
+                    </div>
+
+                    <div id="transmission-history-list" class="space-y-3 max-h-[640px] overflow-y-auto pr-1">
+                        <p class="text-xs text-slate-500 italic text-center py-12">No broadcasts or whispers transmitted yet.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- TAB 3: KILL FEED & LOGS                                             -->
+        <!-- =================================================================== -->
+        <section id="view-killfeed" class="hidden space-y-6">
+            <div class="bg-panel border border-edge rounded-2xl p-5 sm:p-6 shadow-xl">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                    <div>
+                        <h2 class="font-display text-xl font-bold text-white uppercase flex items-center gap-2">
+                            <i data-lucide="flame" class="w-5 h-5 text-crimson"></i>
+                            <span>CHRONOLOGICAL ARENA AUDIT LOGS</span>
+                        </h2>
+                        <p class="text-xs text-slate-400">Real-time record of QR scan eliminations, Gamemaker overrides, and system events.</p>
+                    </div>
+                    <span id="killfeed-pill" class="px-3 py-1 rounded-full font-mono text-xs bg-crimson/15 text-crimson border border-crimson/30">
+                        0 EVENTS RECORDED
+                    </span>
+                </div>
+
+                <div id="killfeed-list" class="space-y-2.5">
+                    <p class="text-xs text-slate-500 italic text-center py-12">No eliminations or system events logged yet.</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== FIREBASE FIRESTORE V10 ENGINE ==================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import {
+            getFirestore,
+            doc,
+            collection,
+            setDoc,
+            updateDoc,
+            deleteDoc,
+            onSnapshot,
+            addDoc,
+            serverTimestamp,
+            query,
+            orderBy,
+            limit,
+            getDocs,
+            writeBatch
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        // =====================================================================
+        // 1. HARDCODED FIREBASE CONFIG (REPLACE WITH YOUR PROJECT KEYS)
+        // =====================================================================
+        const firebaseConfig = {
+            apiKey: "AIzaSyCWYOQ3YNIwn7PGcA_DEd0R_wmXmePT8u4",
+    authDomain: "arena-protocol-games.firebaseapp.com",
+    projectId: "arena-protocol-games",
+    storageBucket: "arena-protocol-games.firebasestorage.app",
+    messagingSenderId: "50818113423",
+    appId: "1:50818113423:web:a2aa46b002cb8e473f35fa"
+        };
+
+        // =====================================================================
+        // 2. APPLICATION STATE & REAL-TIME LISTENERS
+        // =====================================================================
+        let db = null;
+        let isLiveFirebase = false;
+        let unsubArena = null;
+        let unsubPlayers = null;
+        let unsubAnnouncements = null;
+        let unsubLogs = null;
+
+        let currentRoomId = (localStorage.getItem("arena_gm_room") || "ARENA-01").toUpperCase();
+        let activeTab = "roster";
+        let rosterFilter = "ALL";
+        let targetAudienceMode = "ALL"; // 'ALL' | 'ALIVE' | 'DEAD' | 'SPECIFIC'
+        let selectedRecipients = new Set();
+        let pendingConfirmAction = null;
+
+        let arenaDoc = {
+            roomId: currentRoomId,
+            status: "REGISTRATION_OPEN", // 'REGISTRATION_OPEN' | 'GAME_ACTIVE' | 'GAME_ENDED'
+            maxTributes: 24
+        };
+        let players = [];
+        let announcements = [];
+        let logs = [];
+
+        const sandboxChannel = typeof BroadcastChannel !== "undefined"
+            ? new BroadcastChannel("arena_protocol_sync")
+            : null;
+
+        // =====================================================================
+        // 3. BOOT FIREBASE OR LOCAL SANDBOX FALLBACK
+        // =====================================================================
+        function initCommandCenter() {
+            lucide.createIcons();
+            document.getElementById("room-id-input").value = currentRoomId;
+
+            if (firebaseConfig.apiKey && firebaseConfig.apiKey !== "YOUR_API_KEY") {
+                try {
+                    const app = initializeApp(firebaseConfig);
+                    db = getFirestore(app);
+                    isLiveFirebase = true;
+                    setSyncBadge("FIREBASE LIVE", "emerald");
+                    subscribeToRoom(currentRoomId);
+                } catch (err) {
+                    console.error("Firebase init failed:", err);
+                    enableLocalSandbox();
+                }
+            } else {
+                enableLocalSandbox();
+            }
+        }
+
+        function setSyncBadge(label, tone) {
+            const badge = document.getElementById("sync-status-badge");
+            if (!badge) return;
+            if (tone === "emerald") {
+                badge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-emerald/15 text-emerald border border-emerald/30";
+                badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald animate-pulse"></span> ${label}`;
+            } else {
+                badge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-gold/15 text-gold border border-gold/30";
+                badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-gold animate-pulse"></span> ${label}`;
+            }
+        }
+
+        function enableLocalSandbox() {
+            isLiveFirebase = false;
+            setSyncBadge("LOCAL SANDBOX — PASTE CONFIG IN CODE", "gold");
+            loadSandboxData(currentRoomId);
+
+            window.addEventListener("storage", (e) => {
+                if (e.key === `arena_protocol_room_${currentRoomId}`) {
+                    loadSandboxData(currentRoomId);
+                }
+            });
+            if (sandboxChannel) {
+                sandboxChannel.onmessage = (ev) => {
+                    if (ev.data && ev.data.roomId === currentRoomId) {
+                        loadSandboxData(currentRoomId);
+                    }
+                };
+            }
+        }
+
+        function getSandboxStorageKey(room) {
+            return `arena_protocol_room_${room}`;
+        }
+
+        function saveSandboxData() {
+            if (isLiveFirebase) return;
+            localStorage.setItem(getSandboxStorageKey(currentRoomId), JSON.stringify({
+                arenaDoc,
+                players,
+                announcements,
+                logs
+            }));
+            if (sandboxChannel) {
+                sandboxChannel.postMessage({ roomId: currentRoomId });
+            }
+        }
+
+        function loadSandboxData(room) {
+            const raw = localStorage.getItem(getSandboxStorageKey(room));
+            if (raw) {
+                try {
+                    const parsed = JSON.parse(raw);
+                    arenaDoc = { roomId: room, status: "REGISTRATION_OPEN", maxTributes: 24, ...(parsed.arenaDoc || {}) };
+                    players = parsed.players || [];
+                    announcements = parsed.announcements || [];
+                    logs = parsed.logs || [];
+                    document.getElementById("input-max-tributes").value = arenaDoc.maxTributes || 24;
+                    renderAll();
+                    return;
+                } catch (e) {}
+            }
+            arenaDoc = { roomId: room, status: "REGISTRATION_OPEN", maxTributes: 24 };
+            players = [];
+            announcements = [];
+            logs = [];
+            document.getElementById("input-max-tributes").value = 24;
+            renderAll();
+        }
+
+        // =====================================================================
+        // 4. FIRESTORE REAL-TIME SUBSCRIPTIONS
+        // =====================================================================
+        function subscribeToRoom(roomId) {
+            currentRoomId = roomId.toUpperCase().trim() || "ARENA-01";
+            localStorage.setItem("arena_gm_room", currentRoomId);
+            document.getElementById("room-id-input").value = currentRoomId;
+            selectedRecipients.clear();
+
+            if (!isLiveFirebase || !db) {
+                loadSandboxData(currentRoomId);
+                return;
+            }
+
+            if (unsubArena) unsubArena();
+            if (unsubPlayers) unsubPlayers();
+            if (unsubAnnouncements) unsubAnnouncements();
+            if (unsubLogs) unsubLogs();
+
+            // 1. Arena Config Document: arenas/{roomId}
+            const arenaRef = doc(db, "arenas", currentRoomId);
+            unsubArena = onSnapshot(arenaRef, (snap) => {
+                if (snap.exists()) {
+                    arenaDoc = { ...arenaDoc, ...snap.data(), roomId: currentRoomId };
+                    document.getElementById("input-max-tributes").value = arenaDoc.maxTributes || 24;
+                    renderAll();
+                } else {
+                    const initialDoc = {
+                        roomId: currentRoomId,
+                        status: "REGISTRATION_OPEN",
+                        maxTributes: 24,
+                        updatedAt: serverTimestamp()
+                    };
+                    setDoc(arenaRef, initialDoc).catch(console.error);
+                }
+            }, (err) => {
+                showToast("Firestore sync error: " + err.message, "crimson");
+            });
+
+            // 2. Players Subcollection: arenas/{roomId}/players
+            const playersQ = query(collection(db, "arenas", currentRoomId, "players"), orderBy("createdOrder", "asc"));
+            unsubPlayers = onSnapshot(playersQ, (snap) => {
+                const list = [];
+                snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+                players = list;
+                renderAll();
+            });
+
+            // 3. Announcements Subcollection: arenas/{roomId}/announcements
+            const annQ = query(collection(db, "arenas", currentRoomId, "announcements"), orderBy("createdAtMs", "desc"), limit(40));
+            unsubAnnouncements = onSnapshot(annQ, (snap) => {
+                const list = [];
+                snap.forEach(d => list.push({ docId: d.id, ...d.data() }));
+                announcements = list;
+                renderTransmissionHistory();
+            });
+
+            // 4. Logs Subcollection: arenas/{roomId}/logs
+            const logsQ = query(collection(db, "arenas", currentRoomId, "logs"), orderBy("createdAtMs", "desc"), limit(60));
+            unsubLogs = onSnapshot(logsQ, (snap) => {
+                const list = [];
+                snap.forEach(d => list.push({ docId: d.id, ...d.data() }));
+                logs = list;
+                renderKillFeed();
+            });
+        }
+
+        window.switchArenaRoom = function() {
+            const clean = document.getElementById("room-id-input").value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+            if (!clean) {
+                showToast("Enter a valid Arena Room ID.", "gold");
+                return;
+            }
+            subscribeToRoom(clean);
+            showToast(`Connected to Room ${clean}`, "emerald");
+        };
+
+        window.copyRoomId = function() {
+            const inp = document.getElementById("room-id-input");
+            inp.select();
+            document.execCommand("copy");
+            showToast(`Copied Room ID: ${inp.value}`, "gold");
+        };
+
+        // =====================================================================
+        // 5. NAVIGATION TABS
+        // =====================================================================
+        window.switchTab = function(tabName) {
+            activeTab = tabName;
+            const views = {
+                roster: document.getElementById("view-roster"),
+                announcement: document.getElementById("view-announcement"),
+                killfeed: document.getElementById("view-killfeed")
+            };
+            const btns = {
+                roster: document.getElementById("tab-btn-roster"),
+                announcement: document.getElementById("tab-btn-announcement"),
+                killfeed: document.getElementById("tab-btn-killfeed")
+            };
+
+            Object.entries(views).forEach(([k, el]) => {
+                if (!el) return;
+                if (k === tabName) {
+                    el.classList.remove("hidden");
+                    if (k === "announcement") el.classList.add("grid");
+                } else {
+                    el.classList.add("hidden");
+                    el.classList.remove("grid");
+                }
+            });
+
+            Object.entries(btns).forEach(([k, btn]) => {
+                if (!btn) return;
+                btn.className = k === tabName
+                    ? "px-4 py-2 rounded-xl font-mono text-xs font-bold bg-gold/20 text-gold border border-gold/40 flex items-center gap-2 whitespace-nowrap transition"
+                    : "px-4 py-2 rounded-xl font-mono text-xs font-bold text-slate-400 hover:text-white flex items-center gap-2 whitespace-nowrap transition";
+            });
+
+            if (tabName === "announcement") {
+                renderRecipientSelector();
+                renderTransmissionHistory();
+            }
+            lucide.createIcons();
+        };
+
+        // =====================================================================
+        // 6. LIFECYCLE & QR FACTORY LOGIC
+        // =====================================================================
+        async function writeSystemLog(message, category = "SYSTEM") {
+            const nowMs = Date.now();
+            const timeStr = new Date(nowMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+            const entry = {
+                message,
+                category,
+                timestamp: timeStr,
+                createdAtMs: nowMs
+            };
+            if (isLiveFirebase && db) {
+                await addDoc(collection(db, "arenas", currentRoomId, "logs"), {
+                    ...entry,
+                    createdAt: serverTimestamp()
+                });
+            } else {
+                logs.unshift(entry);
+                saveSandboxData();
+                renderKillFeed();
+            }
+        }
+
+        window.setArenaStatus = async function(newStatus) {
+            arenaDoc.status = newStatus;
+            if (isLiveFirebase && db) {
+                await setDoc(doc(db, "arenas", currentRoomId), {
+                    status: newStatus,
+                    updatedAt: serverTimestamp()
+                }, { merge: true });
+            } else {
+                saveSandboxData();
+                renderAll();
+            }
+
+            await writeSystemLog(`Gamemaker set Arena State to ${newStatus}`, "SYSTEM");
+
+            if (newStatus === "GAME_ACTIVE") {
+                showToast("QR FACTORY LOCKED — ARENA IS NOW LIVE!", "emerald");
+            } else if (newStatus === "REGISTRATION_OPEN") {
+                showToast("Registration reopened. QR Factory unlocked.", "gold");
+            } else {
+                showToast("Match ended. Arena locked.", "crimson");
+            }
+        };
+
+        window.updateMaxTributesCap = async function() {
+            if (arenaDoc.status !== "REGISTRATION_OPEN") {
+                showToast("Cannot modify cap while arena is locked.", "crimson");
+                return;
+            }
+            const val = parseInt(document.getElementById("input-max-tributes").value, 10);
+            if (isNaN(val) || val < 2 || val > 500) {
+                showToast("Max Tribute Cap must be between 2 and 500.", "gold");
+                return;
+            }
+            arenaDoc.maxTributes = val;
+            if (isLiveFirebase && db) {
+                await setDoc(doc(db, "arenas", currentRoomId), {
+                    maxTributes: val,
+                    updatedAt: serverTimestamp()
+                }, { merge: true });
+            } else {
+                saveSandboxData();
+                renderAll();
+            }
+            showToast(`Max Tribute Cap updated to ${val}`, "emerald");
+        };
+
+        function generateCryptographicSecret() {
+            const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+            const arr = new Uint32Array(6);
+            window.crypto.getRandomValues(arr);
+            let out = "";
+            for (let i = 0; i < 6; i++) {
+                out += chars[arr[i] % chars.length];
+            }
+            return out;
+        }
+
+        function getNextAutoBadgeId(offset = 0) {
+            let num = players.length + 1 + offset;
+            let candidate = `TRB-${String(num).padStart(3, "0")}`;
+            while (players.some(p => p.id === candidate)) {
+                num++;
+                candidate = `TRB-${String(num).padStart(3, "0")}`;
+            }
+            return candidate;
+        }
+
+        function canIssueBadges() {
+            if (arenaDoc.status !== "REGISTRATION_OPEN") {
+                showToast("QR FACTORY LOCKED — GAME IN PROGRESS.", "crimson");
+                return false;
+            }
+            if (players.length >= (arenaDoc.maxTributes || 24)) {
+                showToast(`Max Tribute Cap (${arenaDoc.maxTributes}) reached!`, "gold");
+                return false;
+            }
+            return true;
+        }
+
+        window.createSingleTribute = async function() {
+            if (!canIssueBadges()) return;
+
+            const nameInp = document.getElementById("single-name");
+            const groupInp = document.getElementById("single-group");
+            const customIdInp = document.getElementById("single-custom-id");
+
+            const name = nameInp.value.trim();
+            const group = groupInp.value.trim() || "District Unassigned";
+            let badgeId = customIdInp.value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+
+            if (!name) return;
+
+            if (!badgeId) {
+                badgeId = getNextAutoBadgeId(0);
+            } else if (players.some(p => p.id === badgeId)) {
+                showToast(`Badge ID "${badgeId}" already exists!`, "crimson");
+                return;
+            }
+
+            const secret = generateCryptographicSecret();
+            const newPlayer = {
+                id: badgeId,
+                name: name,
+                district: group,
+                secret: secret,
+                qrPayload: `ARENA|${currentRoomId}|${badgeId}|${secret}`,
+                status: "ALIVE",
+                kills: 0,
+                eliminatedBy: null,
+                eliminatedAt: null,
+                createdOrder: Date.now()
+            };
+
+            nameInp.value = "";
+            groupInp.value = "";
+            customIdInp.value = "";
+
+            if (isLiveFirebase && db) {
+                await setDoc(doc(db, "arenas", currentRoomId, "players", newPlayer.id), newPlayer);
+            } else {
+                players.push(newPlayer);
+                saveSandboxData();
+                renderAll();
+            }
+
+            showToast(`Issued QR Badge ${newPlayer.id} (${newPlayer.name})`, "emerald");
+        };
+
+        window.bulkGenerateTributes = async function() {
+            if (!canIssueBadges()) return;
+
+            const reqCount = parseInt(document.getElementById("bulk-count").value, 10) || 1;
+            const groupPrefix = document.getElementById("bulk-group-prefix").value.trim();
+            const cap = arenaDoc.maxTributes || 24;
+            const availableSlots = cap - players.length;
+            const count = Math.min(reqCount, availableSlots);
+
+            const batch = isLiveFirebase && db ? writeBatch(db) : null;
+            const usedIds = new Set(players.map(p => p.id));
+            let nextNum = players.length + 1;
+
+            for (let i = 0; i < count; i++) {
+                while (usedIds.has(`TRB-${String(nextNum).padStart(3, "0")}`)) {
+                    nextNum++;
+                }
+                const badgeId = `TRB-${String(nextNum).padStart(3, "0")}`;
+                usedIds.add(badgeId);
+
+                const secret = generateCryptographicSecret();
+                const assignedGroup = groupPrefix || `District ${((nextNum - 1) % 12) + 1}`;
+                const tribute = {
+                    id: badgeId,
+                    name: `Tribute ${String(nextNum).padStart(2, "0")}`,
+                    district: assignedGroup,
+                    secret: secret,
+                    qrPayload: `ARENA|${currentRoomId}|${badgeId}|${secret}`,
+                    status: "ALIVE",
+                    kills: 0,
+                    eliminatedBy: null,
+                    eliminatedAt: null,
+                    createdOrder: Date.now() + i
+                };
+
+                if (batch) {
+                    batch.set(doc(db, "arenas", currentRoomId, "players", badgeId), tribute);
+                } else {
+                    players.push(tribute);
+                }
+                nextNum++;
+            }
+
+            if (batch) {
+                await batch.commit();
+            } else {
+                saveSandboxData();
+                renderAll();
+            }
+            showToast(`Bulk generated ${count} tribute QR badges!`, "emerald");
+        };
+
+        window.togglePlayerStatusOverride = async function(playerId) {
+            const target = players.find(p => p.id === playerId);
+            if (!target) return;
+
+            const nowMs = Date.now();
+            const timeStr = new Date(nowMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+
+            if (target.status === "ALIVE") {
+                if (isLiveFirebase && db) {
+                    await updateDoc(doc(db, "arenas", currentRoomId, "players", playerId), {
+                        status: "DEAD",
+                        eliminatedBy: "GAMEMAKER OVERRIDE",
+                        eliminatedAt: timeStr
+                    });
+                } else {
+                    target.status = "DEAD";
+                    target.eliminatedBy = "GAMEMAKER OVERRIDE";
+                    target.eliminatedAt = timeStr;
+                    saveSandboxData();
+                    renderAll();
+                }
+                await writeSystemLog(`${target.name} (${target.id}) eliminated via Gamemaker Override`, "OVERRIDE");
+                showToast(`Eliminated ${target.name} (${target.id})`, "crimson");
+            } else {
+                if (isLiveFirebase && db) {
+                    await updateDoc(doc(db, "arenas", currentRoomId, "players", playerId), {
+                        status: "ALIVE",
+                        eliminatedBy: null,
+                        eliminatedAt: null
+                    });
+                } else {
+                    target.status = "ALIVE";
+                    target.eliminatedBy = null;
+                    target.eliminatedAt = null;
+                    saveSandboxData();
+                    renderAll();
+                }
+                await writeSystemLog(`${target.name} (${target.id}) revived by Gamemaker`, "OVERRIDE");
+                showToast(`Revived ${target.name} back into the arena`, "emerald");
+            }
+        };
+
+        window.deleteTribute = async function(playerId) {
+            if (arenaDoc.status !== "REGISTRATION_OPEN") {
+                showToast("Unlock registration to delete tributes.", "gold");
+                return;
+            }
+            if (isLiveFirebase && db) {
+                await deleteDoc(doc(db, "arenas", currentRoomId, "players", playerId));
+            } else {
+                players = players.filter(p => p.id !== playerId);
+                saveSandboxData();
+                renderAll();
+            }
+            selectedRecipients.delete(playerId);
+            showToast(`Removed badge ${playerId}`, "gold");
+        };
+
+        window.confirmResetArena = function() {
+            openConfirmModal(
+                `Reset Arena "${currentRoomId}"?`,
+                "This will permanently clear all tributes, QR badges, transmissions, and kill logs in this room and reopen registration.",
+                async () => {
+                    if (isLiveFirebase && db) {
+                        const [pSnap, aSnap, lSnap] = await Promise.all([
+                            getDocs(collection(db, "arenas", currentRoomId, "players")),
+                            getDocs(collection(db, "arenas", currentRoomId, "announcements")),
+                            getDocs(collection(db, "arenas", currentRoomId, "logs"))
+                        ]);
+                        const deletes = [];
+                        pSnap.forEach(d => deletes.push(deleteDoc(d.ref)));
+                        aSnap.forEach(d => deletes.push(deleteDoc(d.ref)));
+                        lSnap.forEach(d => deletes.push(deleteDoc(d.ref)));
+                        await Promise.all(deletes);
+
+                        await setDoc(doc(db, "arenas", currentRoomId), {
+                            roomId: currentRoomId,
+                            status: "REGISTRATION_OPEN",
+                            maxTributes: arenaDoc.maxTributes || 24,
+                            updatedAt: serverTimestamp()
+                        });
+                    } else {
+                        players = [];
+                        announcements = [];
+                        logs = [];
+                        arenaDoc = {
+                            roomId: currentRoomId,
+                            status: "REGISTRATION_OPEN",
+                            maxTributes: arenaDoc.maxTributes || 24
+                        };
+                        saveSandboxData();
+                        renderAll();
+                    }
+                    selectedRecipients.clear();
+                    showToast(`Arena ${currentRoomId} reset complete.`, "gold");
+                }
+            );
+        };
+
+        // =====================================================================
+        // 7. TARGETED ANNOUNCEMENTS & WHISPERS SYSTEM
+        // =====================================================================
+        window.whisperSinglePlayer = function(playerId) {
+            switchTab("announcement");
+            setTargetMode("SPECIFIC");
+            selectedRecipients.clear();
+            selectedRecipients.add(playerId);
+
+            // Auto-select PRIVATE WHISPER category
+            const whisperRadio = document.querySelector('input[name="msg-category"][value="WHISPER"]');
+            if (whisperRadio) whisperRadio.checked = true;
+
+            renderRecipientSelector();
+            const targetObj = players.find(p => p.id === playerId);
+            document.getElementById("msg-title").value = targetObj
+                ? `PRIVATE INTEL // ${targetObj.name.toUpperCase()}`
+                : "PRIVATE CAPITOL WHISPER";
+            document.getElementById("msg-body").focus();
+        };
+
+        window.setTargetMode = function(mode) {
+            targetAudienceMode = mode;
+            const modes = ["ALL", "ALIVE", "DEAD", "SPECIFIC"];
+            modes.forEach(m => {
+                const btn = document.getElementById(`target-mode-${m}`);
+                if (!btn) return;
+                if (m === mode) {
+                    btn.className = m === "SPECIFIC"
+                        ? "p-3 rounded-xl border text-left font-mono text-xs font-bold transition flex items-center justify-between bg-whisper/20 border-whisper text-whisper"
+                        : "p-3 rounded-xl border text-left font-mono text-xs font-bold transition flex items-center justify-between bg-gold/15 border-gold text-gold";
+                } else {
+                    btn.className = "p-3 rounded-xl border text-left font-mono text-xs font-bold transition flex items-center justify-between bg-obsidian border-edge text-slate-400 hover:text-white";
+                }
+            });
+
+            const recipientBox = document.getElementById("specific-recipient-box");
+            if (mode === "SPECIFIC") {
+                recipientBox.classList.remove("hidden");
+                const whisperRadio = document.querySelector('input[name="msg-category"][value="WHISPER"]');
+                if (whisperRadio) whisperRadio.checked = true;
+                renderRecipientSelector();
+            } else {
+                recipientBox.classList.add("hidden");
+                const stdRadio = document.querySelector('input[name="msg-category"][value="STANDARD"]');
+                if (stdRadio && document.querySelector('input[name="msg-category"]:checked')?.value === "WHISPER") {
+                    stdRadio.checked = true;
+                }
+            }
+            lucide.createIcons();
+        };
+
+        window.toggleRecipient = function(playerId) {
+            if (selectedRecipients.has(playerId)) {
+                selectedRecipients.delete(playerId);
+            } else {
+                selectedRecipients.add(playerId);
+            }
+            renderRecipientSelector();
+        };
+
+        window.selectAllAliveRecipients = function() {
+            players.filter(p => p.status === "ALIVE").forEach(p => selectedRecipients.add(p.id));
+            renderRecipientSelector();
+        };
+
+        window.clearSelectedRecipients = function() {
+            selectedRecipients.clear();
+            renderRecipientSelector();
+        };
+
+        window.toggleGroupRecipients = function(groupName) {
+            const members = players.filter(p => (p.district || "District Unassigned") === groupName);
+            const allSelected = members.length > 0 && members.every(m => selectedRecipients.has(m.id));
+            if (allSelected) {
+                members.forEach(m => selectedRecipients.delete(m.id));
+            } else {
+                members.forEach(m => selectedRecipients.add(m.id));
+            }
+            renderRecipientSelector();
+        };
+
+        window.renderRecipientSelector = function() {
+            const counterEl = document.getElementById("selected-recipients-counter");
+            const groupPillsEl = document.getElementById("dynamic-group-pills");
+            const gridEl = document.getElementById("recipient-chips-grid");
+            const searchStr = (document.getElementById("recipient-search-input")?.value || "").trim().toLowerCase();
+
+            counterEl.textContent = `${selectedRecipients.size} TRIBUTE(S) SELECTED`;
+
+            // Dynamic One-Click Group / District Pills
+            const distinctGroups = [...new Set(players.map(p => p.district || "District Unassigned"))];
+            groupPillsEl.innerHTML = distinctGroups.map(grp => {
+                const members = players.filter(p => (p.district || "District Unassigned") === grp);
+                const isGroupChecked = members.length > 0 && members.every(m => selectedRecipients.has(m.id));
+                return `
+                    <button type="button" onclick="toggleGroupRecipients('${escapeAttr(grp)}')" class="px-2.5 py-1 rounded-lg border font-mono text-[10px] font-bold transition ${isGroupChecked ? "bg-whisper/25 border-whisper text-whisper" : "bg-panel hover:bg-slate-800 border-edge text-slate-300"}">
+                        Group: ${escapeHtml(grp)} (${members.length})
+                    </button>
+                `;
+            }).join("");
+
+            // Filter Tribute Multi-Select Chips
+            const filtered = players.filter(p =>
+                !searchStr ||
+                p.name.toLowerCase().includes(searchStr) ||
+                p.id.toLowerCase().includes(searchStr) ||
+                (p.district || "").toLowerCase().includes(searchStr)
+            );
+
+            if (filtered.length === 0) {
+                gridEl.innerHTML = `<p class="col-span-full text-xs text-slate-500 italic text-center py-4">No matching tributes found.</p>`;
+                return;
+            }
+
+            gridEl.innerHTML = filtered.map(p => {
+                const isChecked = selectedRecipients.has(p.id);
+                const isAlive = p.status === "ALIVE";
+                return `
+                    <button type="button" onclick="toggleRecipient('${p.id}')" class="p-2.5 rounded-xl border text-left transition flex items-center justify-between gap-2 ${isChecked ? "bg-whisper/20 border-whisper shadow-[0_0_12px_rgba(168,85,247,0.2)]" : "bg-panel hover:bg-slate-900 border-edge"}">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-1.5">
+                                <span class="font-mono text-[11px] font-bold ${isChecked ? "text-whisper" : "text-gold"}">${p.id}</span>
+                                <span class="text-xs font-bold text-white truncate">${escapeHtml(p.name)}</span>
+                            </div>
+                            <p class="font-mono text-[10px] text-slate-400 truncate mt-0.5">${escapeHtml(p.district)}</p>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <span class="px-1.5 py-0.5 rounded font-mono text-[9px] font-bold ${isAlive ? "bg-emerald/15 text-emerald" : "bg-crimson/15 text-crimson"}">
+                                ${isAlive ? "ALIVE" : "DEAD"}
+                            </span>
+                            <div class="w-4 h-4 rounded border flex items-center justify-center ${isChecked ? "bg-whisper border-whisper text-obsidian" : "border-slate-600"}">
+                                ${isChecked ? `<i data-lucide="check" class="w-3 h-3 stroke-[3]"></i>` : ""}
+                            </div>
+                        </div>
+                    </button>
+                `;
+            }).join("");
+
+            lucide.createIcons();
+        };
+
+        window.applyQuickTemplate = function(category, title, message) {
+            const radio = document.querySelector(`input[name="msg-category"][value="${category}"]`);
+            if (radio) radio.checked = true;
+            document.getElementById("msg-title").value = title;
+            document.getElementById("msg-body").value = message;
+        };
+
+        window.transmitMessage = async function() {
+            const titleInp = document.getElementById("msg-title");
+            const bodyInp = document.getElementById("msg-body");
+            const categoryEl = document.querySelector('input[name="msg-category"]:checked');
+
+            const title = titleInp.value.trim();
+            const message = bodyInp.value.trim();
+            const type = categoryEl ? categoryEl.value : "STANDARD";
+
+            if (!title || !message) return;
+
+            let recipientsArray = [];
+            let recipientLabels = "ALL TRIBUTES";
+
+            if (targetAudienceMode === "SPECIFIC") {
+                if (selectedRecipients.size === 0) {
+                    showToast("Select at least 1 tribute or group in the Recipient Selector!", "crimson");
+                    return;
+                }
+                recipientsArray = Array.from(selectedRecipients);
+                recipientLabels = recipientsArray.map(id => {
+                    const p = players.find(pl => pl.id === id);
+                    return p ? `${p.id} (${p.name})` : id;
+                }).join(", ");
+            } else if (targetAudienceMode === "ALIVE") {
+                recipientLabels = "ALIVE ONLY";
+            } else if (targetAudienceMode === "DEAD") {
+                recipientLabels = "FALLEN ONLY";
+            }
+
+            const nowMs = Date.now();
+            const timeStr = new Date(nowMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+
+            const payload = {
+                title,
+                message,
+                type,
+                targetType: targetAudienceMode,
+                recipients: recipientsArray,
+                recipientLabels,
+                cleared: false,
+                timestamp: timeStr,
+                createdAtMs: nowMs
+            };
+
+            titleInp.value = "";
+            bodyInp.value = "";
+
+            if (isLiveFirebase && db) {
+                await addDoc(collection(db, "arenas", currentRoomId, "announcements"), {
+                    ...payload,
+                    createdAt: serverTimestamp()
+                });
+            } else {
+                announcements.unshift({ docId: `ANN-${nowMs}`, ...payload });
+                saveSandboxData();
+                renderTransmissionHistory();
+            }
+
+            showToast(
+                targetAudienceMode === "SPECIFIC"
+                    ? `Private whisper sent to ${recipientsArray.length} tribute(s)!`
+                    : `Broadcast transmitted (${recipientLabels})!`,
+                targetAudienceMode === "SPECIFIC" ? "whisper" : "emerald"
+            );
+        };
+
+        window.retransmitMessage = async function(index) {
+            const item = announcements[index];
+            if (!item) return;
+
+            const nowMs = Date.now();
+            const timeStr = new Date(nowMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+            const cloned = {
+                title: item.title,
+                message: item.message,
+                type: item.type || "STANDARD",
+                targetType: item.targetType || "ALL",
+                recipients: item.recipients || [],
+                recipientLabels: item.recipientLabels || "ALL TRIBUTES",
+                cleared: false,
+                timestamp: timeStr,
+                createdAtMs: nowMs
+            };
+
+            if (isLiveFirebase && db) {
+                await addDoc(collection(db, "arenas", currentRoomId, "announcements"), {
+                    ...cloned,
+                    createdAt: serverTimestamp()
+                });
+            } else {
+                announcements.unshift({ docId: `ANN-${nowMs}`, ...cloned });
+                saveSandboxData();
+                renderTransmissionHistory();
+            }
+            showToast(`Re-transmitted "${item.title}"`, "gold");
+        };
+
+        window.clearActivePlayerBanners = async function() {
+            if (isLiveFirebase && db) {
+                const snap = await getDocs(collection(db, "arenas", currentRoomId, "announcements"));
+                const batch = writeBatch(db);
+                snap.forEach(d => {
+                    if (!d.data().cleared) {
+                        batch.update(d.ref, { cleared: true });
+                    }
+                });
+                await batch.commit();
+            } else {
+                announcements.forEach(a => { a.cleared = true; });
+                saveSandboxData();
+                renderTransmissionHistory();
+            }
+            showToast("All active player announcement banners cleared.", "emerald");
+        };
+
+        // =====================================================================
+        // 8. UI RENDERING FUNCTIONS
+        // =====================================================================
+        window.setRosterFilter = function(f) {
+            rosterFilter = f;
+            ["ALL", "ALIVE", "DEAD"].forEach(k => {
+                const btn = document.getElementById(`filter-${k}`);
+                if (btn) {
+                    btn.className = k === f
+                        ? "px-2.5 py-1 rounded-lg bg-gold/20 text-gold font-bold"
+                        : "px-2.5 py-1 rounded-lg text-slate-400 hover:text-white";
+                }
+            });
+            renderRosterAndBadges();
+        };
+
+        function renderAll() {
+            const aliveCount = players.filter(p => p.status === "ALIVE").length;
+            const fallenCount = players.filter(p => p.status === "DEAD").length;
+            const maxCap = arenaDoc.maxTributes || 24;
+
+            // Header Telemetry
+            document.getElementById("header-alive-count").textContent = aliveCount;
+            document.getElementById("header-fallen-count").textContent = fallenCount;
+            document.getElementById("header-total-count").textContent = players.length;
+            document.getElementById("cap-counter-label").textContent = `${players.length} / ${maxCap}`;
+
+            const stateEl = document.getElementById("header-arena-state");
+            const barStatusEl = document.getElementById("bar-status-label");
+            document.getElementById("bar-room-label").textContent = currentRoomId;
+            document.getElementById("history-room-span").textContent = currentRoomId;
+
+            const stateColors = {
+                REGISTRATION_OPEN: "text-emerald",
+                GAME_ACTIVE: "text-gold",
+                GAME_ENDED: "text-crimson"
+            };
+            const stCls = stateColors[arenaDoc.status] || "text-emerald";
+            stateEl.textContent = arenaDoc.status;
+            stateEl.className = stCls;
+            barStatusEl.textContent = arenaDoc.status;
+            barStatusEl.className = stCls;
+
+            // Lifecycle Buttons Highlight
+            const phaseButtons = {
+                REGISTRATION_OPEN: document.getElementById("btn-lifecycle-open"),
+                GAME_ACTIVE: document.getElementById("btn-lifecycle-active"),
+                GAME_ENDED: document.getElementById("btn-lifecycle-ended")
+            };
+            Object.entries(phaseButtons).forEach(([key, btn]) => {
+                if (!btn) return;
+                btn.className = arenaDoc.status === key
+                    ? "px-3.5 py-2 rounded-xl font-mono text-xs font-bold border bg-gold text-obsidian border-gold shadow-lg shadow-gold/20 transition flex items-center gap-1.5"
+                    : "px-3.5 py-2 rounded-xl font-mono text-xs font-bold border bg-obsidian text-slate-400 border-edge hover:text-white transition flex items-center gap-1.5";
+            });
+
+            // Strict QR Factory Lock Check
+            const isPhaseLocked = arenaDoc.status !== "REGISTRATION_OPEN";
+            const isCapReached = players.length >= maxCap;
+            const isFactoryLocked = isPhaseLocked || isCapReached;
+
+            const lockBanner = document.getElementById("qr-factory-lock-banner");
+            const lockText = document.getElementById("qr-factory-lock-text");
+            const factoryPill = document.getElementById("factory-pill");
+
+            if (isFactoryLocked) {
+                lockBanner.classList.remove("hidden");
+                lockText.textContent = isPhaseLocked
+                    ? "QR FACTORY LOCKED — GAME IN PROGRESS (NO NEW QR CODES CAN BE GENERATED)"
+                    : `QR FACTORY LOCKED — MAX TRIBUTE CAP (${players.length}/${maxCap}) REACHED`;
+                factoryPill.textContent = "LOCKED";
+                factoryPill.className = "px-2 py-0.5 rounded font-mono text-[10px] font-bold bg-crimson/15 text-crimson border border-crimson/30";
+            } else {
+                lockBanner.classList.add("hidden");
+                factoryPill.textContent = "UNLOCKED";
+                factoryPill.className = "px-2 py-0.5 rounded font-mono text-[10px] font-bold bg-emerald/15 text-emerald border border-emerald/30";
+            }
+
+            ["single-name", "single-group", "single-custom-id", "btn-single-create", "bulk-count", "bulk-group-prefix", "btn-bulk-create"].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.disabled = isFactoryLocked;
+            });
+            ["input-max-tributes", "btn-update-cap"].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.disabled = isPhaseLocked;
+            });
+
+            renderRosterAndBadges();
+            if (activeTab === "announcement") renderRecipientSelector();
+            renderKillFeed();
+            lucide.createIcons();
+        }
+
+        window.renderRosterAndBadges = function() {
+            const q = (document.getElementById("roster-search")?.value || "").trim().toLowerCase();
+            const filtered = players.filter(p => {
+                const statusOk = rosterFilter === "ALL" ? true : p.status === rosterFilter;
+                const searchOk = !q ||
+                    p.name.toLowerCase().includes(q) ||
+                    p.id.toLowerCase().includes(q) ||
+                    (p.district || "").toLowerCase().includes(q);
+                return statusOk && searchOk;
+            });
+
+            const tbody = document.getElementById("roster-tbody");
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="py-10 text-center text-slate-500 text-xs">No tributes match current filter.</td></tr>`;
+            } else {
+                tbody.innerHTML = filtered.map(p => {
+                    const isAlive = p.status === "ALIVE";
+                    const killerObj = !isAlive ? players.find(k => k.id === p.eliminatedBy) : null;
+                    const killerName = killerObj ? `${killerObj.name} (${killerObj.id})` : (p.eliminatedBy || "Gamemaker");
+
+                    return `
+                        <tr class="hover:bg-obsidian/50 transition">
+                            <td class="py-3 px-3">
+                                <div class="font-bold text-white">${escapeHtml(p.name)}</div>
+                                <div class="text-[11px] font-mono text-slate-400">${escapeHtml(p.district)}</div>
+                            </td>
+                            <td class="py-3 px-3">
+                                <div class="font-mono text-xs font-bold text-gold">${p.id}</div>
+                                <div class="font-mono text-[10px] text-slate-500">KEY: ${p.secret}</div>
+                            </td>
+                            <td class="py-3 px-3">
+                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold ${isAlive ? "bg-emerald/15 text-emerald border border-emerald/30" : "bg-crimson/15 text-crimson border border-crimson/30"}">
+                                    ${isAlive ? "ALIVE" : "FALLEN"}
+                                </span>
+                            </td>
+                            <td class="py-3 px-3 text-xs">
+                                <div class="font-mono text-slate-300">Eliminations: <strong class="text-gold">${p.kills || 0}</strong></div>
+                                ${!isAlive ? `<div class="text-[11px] text-red-300 mt-0.5">Fallen to ${escapeHtml(killerName)}</div>` : ""}
+                            </td>
+                            <td class="py-3 px-3 text-right space-x-1.5 whitespace-nowrap">
+                                <button onclick="whisperSinglePlayer('${p.id}')" title="Send Private Whisper" class="px-2.5 py-1.5 rounded-lg bg-whisper/15 hover:bg-whisper/30 text-whisper border border-whisper/30 font-mono text-[11px] font-bold transition">
+                                    WHISPER
+                                </button>
+                                <button onclick="togglePlayerStatusOverride('${p.id}')" class="px-2.5 py-1.5 rounded-lg font-mono text-[11px] font-bold transition ${isAlive ? "bg-crimson/15 hover:bg-crimson/30 text-crimson border border-crimson/30" : "bg-emerald/15 hover:bg-emerald/30 text-emerald border border-emerald/30"}">
+                                    ${isAlive ? "ELIMINATE" : "REVIVE"}
+                                </button>
+                                ${arenaDoc.status === "REGISTRATION_OPEN" ? `
+                                    <button onclick="deleteTribute('${p.id}')" title="Delete Badge" class="p-1.5 rounded-lg bg-slate-800 hover:bg-red-950 text-slate-400 hover:text-crimson transition align-middle">
+                                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                ` : ""}
+                            </td>
+                        </tr>
+                    `;
+                }).join("");
+            }
+
+            // Printable Shirt QR Badges Grid
+            const badgeGrid = document.getElementById("printable-badges-grid");
+            if (players.length === 0) {
+                badgeGrid.innerHTML = `<p class="col-span-full text-center text-slate-500 text-xs py-8">Issue tributes above to generate printable shirt QR badges.</p>`;
+            } else {
+                badgeGrid.innerHTML = players.map(p => `
+                    <div class="shirt-badge-item bg-obsidian border-2 ${p.status === "ALIVE" ? "border-edge" : "border-crimson/40 opacity-75"} rounded-2xl p-4 text-center flex flex-col items-center justify-between">
+                        <div class="w-full border-b border-edge pb-2 mb-3">
+                            <p class="font-mono text-[10px] tracking-widest text-gold font-bold uppercase">ROOM: ${escapeHtml(currentRoomId)}</p>
+                            <h4 class="font-display text-lg font-bold text-white truncate mt-0.5">${escapeHtml(p.name)}</h4>
+                            <p class="font-mono text-[11px] text-slate-400 truncate">${escapeHtml(p.district)}</p>
+                        </div>
+                        <div id="qr-box-${p.id}" class="qr-canvas-wrap bg-white p-2.5 rounded-xl my-1"></div>
+                        <div class="w-full mt-3 pt-2 border-t border-edge">
+                            <p class="font-mono text-sm font-bold tracking-wider text-white">${p.id}</p>
+                            <p class="font-mono text-[10px] text-slate-400">SECRET: ${p.secret}</p>
+                        </div>
+                    </div>
+                `).join("");
+
+                players.forEach(p => {
+                    const box = document.getElementById(`qr-box-${p.id}`);
+                    if (box && typeof QRCode !== "undefined") {
+                        box.innerHTML = "";
+                        new QRCode(box, {
+                            text: p.qrPayload,
+                            width: 148,
+                            height: 148,
+                            colorDark: "#000000",
+                            colorLight: "#ffffff",
+                            correctLevel: QRCode.CorrectLevel.H
+                        });
+                    }
+                });
+            }
+            lucide.createIcons();
+        };
+
+        function renderTransmissionHistory() {
+            const listEl = document.getElementById("transmission-history-list");
+            const countEl = document.getElementById("history-count-badge");
+            countEl.textContent = `${announcements.length} SENT`;
+
+            if (announcements.length === 0) {
+                listEl.innerHTML = `<p class="text-xs text-slate-500 italic text-center py-12">No broadcasts or whispers transmitted yet.</p>`;
+                return;
+            }
+
+            const catStyles = {
+                STANDARD: { badge: "bg-gold/15 text-gold border-gold/40", label: "STANDARD BROADCAST" },
+                WHISPER: { badge: "bg-whisper/20 text-whisper border-whisper/40", label: "PRIVATE WHISPER" },
+                HAZARD: { badge: "bg-crimson/15 text-crimson border-crimson/40", label: "ARENA HAZARD" },
+                SUPPLY: { badge: "bg-emerald/15 text-emerald border-emerald/40", label: "SUPPLY DROP" }
+            };
+
+            listEl.innerHTML = announcements.map((a, idx) => {
+                const st = catStyles[a.type] || catStyles.STANDARD;
+                const isSpecific = a.targetType === "SPECIFIC";
+                const recBadgeCls = isSpecific
+                    ? "bg-whisper/15 text-whisper border-whisper/30"
+                    : "bg-slate-800 text-slate-300 border-edge";
+
+                return `
+                    <div class="p-4 rounded-xl bg-obsidian border ${a.cleared ? "border-edge opacity-60" : (isSpecific ? "border-whisper/50" : "border-edge")} space-y-2">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span class="px-2 py-0.5 rounded border font-mono text-[10px] font-bold ${st.badge}">${st.label}</span>
+                                <span class="px-2 py-0.5 rounded border font-mono text-[10px] font-bold ${recBadgeCls}">
+                                    TO: ${escapeHtml(a.recipientLabels || a.targetType || "ALL TRIBUTES")}
+                                </span>
+                                ${a.cleared ? `<span class="font-mono text-[10px] text-slate-500">[CLEARED]</span>` : ""}
+                            </div>
+                            <span class="font-mono text-[10px] text-slate-500">${escapeHtml(a.timestamp || "")}</span>
+                        </div>
+                        <h4 class="font-display text-sm font-bold text-white uppercase">${escapeHtml(a.title)}</h4>
+                        <p class="text-xs text-slate-300 leading-relaxed">${escapeHtml(a.message)}</p>
+                        <div class="pt-1 flex justify-end">
+                            <button onclick="retransmitMessage(${idx})" class="px-2.5 py-1 rounded-lg bg-panel hover:bg-gold/20 border border-edge hover:border-gold/40 text-slate-300 hover:text-gold font-mono text-[10px] font-bold transition">
+                                RE-TRANSMIT
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function renderKillFeed() {
+            const listEl = document.getElementById("killfeed-list");
+            const pill = document.getElementById("killfeed-pill");
+            const tabBadge = document.getElementById("tab-kill-badge");
+
+            const fallenCount = players.filter(p => p.status === "DEAD").length;
+            tabBadge.textContent = fallenCount;
+            pill.textContent = `${logs.length} EVENTS RECORDED`;
+
+            if (logs.length === 0) {
+                listEl.innerHTML = `<p class="text-xs text-slate-500 italic text-center py-12">No eliminations or system events logged yet.</p>`;
+                return;
+            }
+
+            listEl.innerHTML = logs.map(l => {
+                const isKill = l.victimId || l.category === "OVERRIDE" || l.method === "QR Scan";
+                const text = l.message
+                    ? escapeHtml(l.message)
+                    : `<span class="text-crimson font-bold">${escapeHtml(l.victimName || l.victimId)}</span> eliminated by <span class="text-gold font-bold">${escapeHtml(l.killerName || l.killerId || "Hunter")}</span> (${escapeHtml(l.method || "QR Scan")})`;
+
+                return `
+                    <div class="p-3.5 rounded-xl bg-obsidian border ${isKill ? "border-crimson/35" : "border-edge"} flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-8 h-8 rounded-lg ${isKill ? "bg-crimson/15 text-crimson" : "bg-gold/15 text-gold"} flex items-center justify-center shrink-0">
+                                <i data-lucide="${isKill ? "skull" : "radio"}" class="w-4 h-4"></i>
+                            </div>
+                            <p class="text-xs sm:text-sm text-slate-200 truncate">${text}</p>
+                        </div>
+                        <span class="font-mono text-[11px] text-slate-500 shrink-0">${escapeHtml(l.timestamp || "")}</span>
+                    </div>
+                `;
+            }).join("");
+
+            lucide.createIcons();
+        }
+
+        // =====================================================================
+        // 9. TOASTS, CONFIRMATION MODAL & ESCAPE HELPERS
+        // =====================================================================
+        function showToast(msg, tone = "emerald") {
+            const container = document.getElementById("toast-container");
+            const styles = {
+                emerald: "bg-panel border-emerald/60 text-emerald",
+                gold: "bg-panel border-gold/60 text-gold",
+                crimson: "bg-panel border-crimson/60 text-crimson",
+                whisper: "bg-panel border-whisper/60 text-whisper"
+            };
+            const el = document.createElement("div");
+            el.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-2xl font-mono text-xs font-bold ${styles[tone] || styles.emerald}`;
+            el.textContent = msg;
+            container.appendChild(el);
+
+            setTimeout(() => {
+                el.style.opacity = "0";
+                setTimeout(() => el.remove(), 300);
+            }, 3400);
+        }
+
+        function openConfirmModal(title, message, onYes) {
+            document.getElementById("confirm-title").textContent = title;
+            document.getElementById("confirm-message").textContent = message;
+            pendingConfirmAction = onYes;
+            const modal = document.getElementById("confirm-modal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+        }
+
+        window.resolveConfirm = function(confirmed) {
+            const modal = document.getElementById("confirm-modal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+            if (confirmed && typeof pendingConfirmAction === "function") {
+                pendingConfirmAction();
+            }
+            pendingConfirmAction = null;
+        };
+
+        function escapeHtml(str) {
+            if (!str) return "";
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        function escapeAttr(str) {
+            return String(str || "").replace(/'/g, "\\'").replace(/"/g, "&quot;");
+        }
+
+        window.addEventListener("load", initCommandCenter);
+    </script>
+</body>
+</html>
