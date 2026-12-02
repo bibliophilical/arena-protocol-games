@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>ARENA // TRIBUTE TERMINAL</title>
+    <title>ARENA // TRIBUTE FIELD TERMINAL</title>
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -16,7 +16,7 @@
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
 
-    <!-- HTML5-QRCode Scanner -->
+    <!-- HTML5-QRCode Camera Scanner -->
     <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 
     <script>
@@ -68,7 +68,7 @@
                 linear-gradient(to bottom, rgba(28, 37, 56, 0.35) 1px, transparent 1px);
         }
 
-        /* HTML5-QRCode Clean Tactical Overrides */
+        /* HTML5-QRCode Tactical Viewfinder Styling */
         #elim-qr-reader, #self-qr-reader {
             border: none !important;
             border-radius: 0.75rem;
@@ -81,7 +81,7 @@
         }
         #elim-qr-reader__dashboard_section_csr button,
         #self-qr-reader__dashboard_section_csr button {
-            background-color: #06b6d4 !important;
+            background-color: #10b981 !important;
             color: #041318 !important;
             font-weight: 700 !important;
             padding: 8px 14px !important;
@@ -98,7 +98,7 @@
         }
     </style>
 </head>
-<body class="bg-hud-grid min-h-screen flex flex-col font-sans antialiased selection:bg-cyan/30 selection:text-cyan-200">
+<body class="bg-hud-grid min-h-screen flex flex-col font-sans antialiased selection:bg-emerald/30 selection:text-emerald-200">
 
     <!-- ==================== TOAST FEEDBACK STACK ==================== -->
     <div id="toast-container" class="fixed bottom-4 inset-x-4 sm:left-auto sm:right-4 sm:max-w-sm z-50 flex flex-col gap-2 pointer-events-none"></div>
@@ -161,7 +161,7 @@
             <p id="comms-modal-time" class="font-mono text-[10px] text-slate-500">RECEIVED JUST NOW</p>
 
             <button type="button" onclick="dismissCommsModal()" id="comms-modal-btn" class="w-full py-3.5 rounded-2xl bg-cyan hover:bg-cyan-400 text-obsidian font-display text-sm font-bold tracking-wider uppercase transition">
-                UNDERSTOOD
+                ACKNOWLEDGE
             </button>
         </div>
     </div>
@@ -192,12 +192,12 @@
     <header class="sticky top-0 z-30 bg-obsidian/95 backdrop-blur-md border-b border-edge">
         <div class="max-w-xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
             <div class="flex items-center gap-2.5 min-w-0">
-                <div class="w-9 h-9 rounded-xl bg-cyan/15 border border-cyan/40 flex items-center justify-center text-cyan shrink-0">
+                <div class="w-9 h-9 rounded-xl bg-emerald/15 border border-emerald/40 flex items-center justify-center text-emerald shrink-0">
                     <i data-lucide="crosshair" class="w-5 h-5"></i>
                 </div>
                 <div class="min-w-0">
                     <div class="flex items-center gap-2">
-                        <span class="font-display text-sm font-bold tracking-wider text-white truncate">ARENA // TERMINAL</span>
+                        <span class="font-display text-sm font-bold tracking-wider text-white truncate">ARENA // FIELD TERMINAL</span>
                         <span id="header-room-pill" class="px-2 py-0.5 rounded bg-panel border border-edge font-mono text-[10px] font-bold text-gold">
                             ARENA-01
                         </span>
@@ -217,12 +217,12 @@
             </button>
         </div>
 
-        <!-- Mandatory Non-Toggleable Cannon & Haptics Lock Bar -->
+        <!-- Mandatory Non-Toggleable Audio & Haptics Lock Bar -->
         <div class="bg-panel/90 border-t border-edge/60 px-4 py-1.5">
             <div class="max-w-xl mx-auto flex items-center justify-between gap-2 font-mono text-[10px]">
                 <span class="inline-flex items-center gap-1.5 text-amber-400 font-bold">
                     <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
-                    <span>CANNON AUDIO &amp; HAPTICS: LOCKED-ON</span>
+                    <span>CANNON &amp; COMMS AUDIO + HAPTICS: LOCKED-ON</span>
                 </span>
                 <span id="header-survivor-counter" class="text-emerald font-bold">ALIVE: -- / --</span>
             </div>
@@ -253,7 +253,7 @@
         <!-- ================================================================= -->
         <section id="screen-login" class="my-auto bg-panel border border-edge rounded-3xl p-6 sm:p-7 shadow-2xl space-y-5">
             <div class="text-center space-y-1.5">
-                <div class="w-14 h-14 mx-auto rounded-2xl bg-cyan/15 border border-cyan/40 flex items-center justify-center text-cyan mb-2">
+                <div class="w-14 h-14 mx-auto rounded-2xl bg-emerald/15 border border-emerald/40 flex items-center justify-center text-emerald mb-2">
                     <i data-lucide="fingerprint" class="w-7 h-7"></i>
                 </div>
                 <h1 class="font-display text-2xl font-bold text-white uppercase tracking-wide">TRIBUTE DEPLOYMENT</h1>
@@ -275,15 +275,15 @@
             <div class="space-y-4">
                 <div>
                     <label class="block font-mono text-[11px] text-slate-400 uppercase mb-1.5">Arena Room ID</label>
-                    <input type="text" id="login-room-id" value="ARENA-01" maxlength="20" oninput="this.value = this.value.toUpperCase()" class="w-full px-4 py-3 rounded-2xl bg-obsidian border border-edge font-mono text-base font-bold text-gold uppercase focus:outline-none focus:border-cyan">
+                    <input type="text" id="login-room-id" value="ARENA-01" maxlength="20" oninput="this.value = this.value.toUpperCase()" class="w-full px-4 py-3 rounded-2xl bg-obsidian border border-edge font-mono text-base font-bold text-gold uppercase focus:outline-none focus:border-emerald">
                 </div>
 
                 <div>
                     <label class="block font-mono text-[11px] text-slate-400 uppercase mb-1.5">Your Shirt Badge ID</label>
-                    <input type="text" id="login-badge-id" placeholder="e.g. TRB-001" maxlength="64" oninput="this.value = this.value.toUpperCase()" onkeydown="if(event.key==='Enter') handleDeployLogin()" class="w-full px-4 py-3 rounded-2xl bg-obsidian border border-edge font-mono text-base font-bold text-white uppercase placeholder-slate-600 focus:outline-none focus:border-cyan">
+                    <input type="text" id="login-badge-id" placeholder="e.g. TRB-001" maxlength="64" oninput="this.value = this.value.toUpperCase()" onkeydown="if(event.key==='Enter') handleDeployLogin()" class="w-full px-4 py-3 rounded-2xl bg-obsidian border border-edge font-mono text-base font-bold text-white uppercase placeholder-slate-600 focus:outline-none focus:border-emerald">
                 </div>
 
-                <button type="button" id="btn-deploy-login" onclick="handleDeployLogin()" class="w-full py-3.5 rounded-2xl bg-cyan hover:bg-cyan-400 text-obsidian font-display text-sm font-bold tracking-wider uppercase transition shadow-lg shadow-cyan/25 flex items-center justify-center gap-2">
+                <button type="button" id="btn-deploy-login" onclick="handleDeployLogin()" class="w-full py-3.5 rounded-2xl bg-emerald hover:bg-emerald-400 text-obsidian font-display text-sm font-bold tracking-wider uppercase transition shadow-lg shadow-emerald/25 flex items-center justify-center gap-2">
                     <i data-lucide="log-in" class="w-4 h-4"></i>
                     <span>BIND DEVICE &amp; ENTER ARENA</span>
                 </button>
@@ -295,7 +295,7 @@
                 </div>
 
                 <button type="button" onclick="startSelfBadgeScanner()" class="w-full py-3 rounded-2xl bg-obsidian hover:bg-slate-900 border border-edge text-slate-200 font-mono text-xs font-bold transition flex items-center justify-center gap-2">
-                    <i data-lucide="qr-code" class="w-4 h-4 text-cyan"></i>
+                    <i data-lucide="qr-code" class="w-4 h-4 text-emerald"></i>
                     <span>SCAN OWN BADGE QR TO JOIN</span>
                 </button>
 
@@ -314,12 +314,28 @@
         <!-- ================================================================= -->
         <section id="screen-hud" class="hidden flex-col gap-5">
 
-            <!-- Tribute Identity & Kill Telemetry Card -->
-            <div id="hud-identity-card" class="bg-panel border-2 border-cyan/50 rounded-3xl p-5 shadow-xl space-y-4 transition-all">
+            <!-- Live Arena Survival Counters Strip -->
+            <div class="grid grid-cols-3 gap-2.5">
+                <div class="bg-panel border border-emerald/35 rounded-2xl p-3 text-center">
+                    <p class="font-mono text-[10px] text-emerald uppercase">ALIVE</p>
+                    <p id="hud-stat-alive" class="font-display text-2xl font-bold text-emerald mt-0.5">0</p>
+                </div>
+                <div class="bg-panel border border-crimson/35 rounded-2xl p-3 text-center">
+                    <p class="font-mono text-[10px] text-crimson uppercase">FALLEN</p>
+                    <p id="hud-stat-dead" class="font-display text-2xl font-bold text-crimson mt-0.5">0</p>
+                </div>
+                <div class="bg-panel border border-gold/35 rounded-2xl p-3 text-center">
+                    <p class="font-mono text-[10px] text-gold uppercase">YOUR KILLS</p>
+                    <p id="hud-stat-kills" class="font-display text-2xl font-bold text-gold mt-0.5">0</p>
+                </div>
+            </div>
+
+            <!-- Tribute Identity & Arena State Card -->
+            <div id="hud-identity-card" class="bg-panel border-2 border-emerald/50 rounded-3xl p-5 shadow-xl space-y-4 transition-all">
                 <div class="flex items-start justify-between gap-3">
                     <div class="min-w-0">
                         <div class="flex flex-wrap items-center gap-1.5">
-                            <span id="hud-status-pill" class="px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold bg-cyan/15 text-cyan border border-cyan/40">
+                            <span id="hud-status-pill" class="px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold bg-emerald/15 text-emerald border border-emerald/40">
                                 STATUS: ALIVE
                             </span>
                             <span id="hud-district-pill" class="px-2.5 py-0.5 rounded-full font-mono text-[10px] bg-obsidian text-slate-300 border border-edge">
@@ -330,7 +346,7 @@
                             TRIBUTE NAME
                         </h2>
                         <p class="font-mono text-xs text-slate-400 mt-0.5">
-                            BADGE: <span id="hud-badge-id" class="text-white font-bold">TRB-001</span> • ELIMINATIONS: <span id="hud-kills-count" class="text-gold font-bold">0</span>
+                            BADGE ID: <span id="hud-badge-id" class="text-white font-bold">TRB-001</span>
                         </p>
                     </div>
 
@@ -344,9 +360,9 @@
                     <div class="w-11 h-11 mx-auto rounded-xl bg-gold/20 border border-gold/40 flex items-center justify-center text-gold">
                         <i data-lucide="hourglass" class="w-6 h-6 animate-pulse"></i>
                     </div>
-                    <h3 class="font-display text-lg font-bold text-gold uppercase">PRE-MATCH STANDBY</h3>
+                    <h3 class="font-display text-lg font-bold text-gold uppercase">ARENA STANDBY</h3>
                     <p class="text-xs text-amber-100/90 leading-relaxed">
-                        Your device is locked to your Badge ID. Keep your shirt QR badge visible and await Capitol Command's start signal.
+                        Awaiting Gamemaker to lock badges and initiate the Games. Keep your shirt QR badge visible and stay alert.
                     </p>
                 </div>
 
@@ -360,11 +376,11 @@
                         Eliminated by <strong class="text-gold">HUNTER</strong>
                     </p>
                     <p class="font-mono text-[11px] text-red-300/80 pt-1">
-                        Your scanner is permanently deactivated and this device is locked from re-entering this Arena. Remove your shirt badge and proceed to the spectator zone.
+                        Your camera scanner is permanently deactivated and this device is locked from re-entering this Arena. Remove your shirt badge and proceed to the spectator zone.
                     </p>
                 </div>
 
-                <!-- STATE 4A: VICTOR OF THE ARENA (arena.status === 'ENDED' && I am victor) -->
+                <!-- STATE 4A: VICTOR OF THE ARENA (arena.status === 'ENDED' && victorId === myPlayerId) -->
                 <div id="state-victor-me-card" class="hidden p-6 rounded-2xl bg-gradient-to-b from-amber-900/60 to-yellow-950/70 border-2 border-gold text-center space-y-2.5 shadow-[0_0_40px_rgba(234,179,8,0.3)]">
                     <div class="w-14 h-14 mx-auto rounded-2xl bg-gold/25 border-2 border-gold flex items-center justify-center text-gold">
                         <i data-lucide="crown" class="w-8 h-8"></i>
@@ -376,7 +392,7 @@
                     </p>
                 </div>
 
-                <!-- STATE 4B: GAMES CONCLUDED — VICTOR CROWNED (arena.status === 'ENDED' && another victor) -->
+                <!-- STATE 4B: GAMES CONCLUDED — VICTOR CROWNED (arena.status === 'ENDED' && another tribute won) -->
                 <div id="state-victor-other-card" class="hidden p-5 rounded-2xl bg-amber-950/50 border border-gold/60 text-center space-y-2">
                     <div class="w-11 h-11 mx-auto rounded-xl bg-gold/20 border border-gold/40 flex items-center justify-center text-gold">
                         <i data-lucide="trophy" class="w-6 h-6"></i>
@@ -388,57 +404,49 @@
                     <p class="text-xs text-slate-300">All scanners are locked. Report to the Capitol Assembly Zone.</p>
                 </div>
 
-                <!-- STATE 4C: GAMES HALTED BY CAPITOL COMMAND (arena.status === 'ENDED' && no victor) -->
+                <!-- STATE 4C: GAMES CONCLUDED — CEASEFIRE ORDERED BY GAMEMAKER -->
                 <div id="state-halted-card" class="hidden p-5 rounded-2xl bg-slate-900/90 border border-gold/50 text-center space-y-2">
                     <div class="w-11 h-11 mx-auto rounded-xl bg-gold/15 border border-gold/40 flex items-center justify-center text-gold">
                         <i data-lucide="flag" class="w-6 h-6"></i>
                     </div>
-                    <h3 class="font-display text-lg font-bold text-gold uppercase">GAMES HALTED BY CAPITOL COMMAND</h3>
-                    <p class="text-xs text-slate-300">Ceasefire declared by Gamemakers. Proceed to the assembly zone.</p>
+                    <h3 class="font-display text-lg font-bold text-gold uppercase">GAMES CONCLUDED — CEASEFIRE ORDERED BY GAMEMAKER</h3>
+                    <p class="text-xs text-slate-300">All scanners are deactivated. Proceed to the assembly zone.</p>
                 </div>
             </div>
 
-            <!-- STATE 2: ACTIVE HUNTER QR ELIMINATION SCANNER (arena.status === 'GAME_ACTIVE' && me.status === 'ALIVE') -->
-            <div id="state-scanner-card" class="hidden bg-panel border border-cyan/40 rounded-3xl p-5 shadow-xl space-y-4">
+            <!-- STATE 2: CAMERA-ONLY QR ELIMINATION SCANNER (arena.status === 'GAME_ACTIVE' && me.status === 'ALIVE') -->
+            <div id="state-scanner-card" class="hidden bg-panel border border-emerald/45 rounded-3xl p-5 shadow-xl space-y-4">
                 <div class="flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2.5">
-                        <div class="w-9 h-9 rounded-xl bg-cyan/15 border border-cyan/40 flex items-center justify-center text-cyan">
+                        <div class="w-9 h-9 rounded-xl bg-emerald/15 border border-emerald/40 flex items-center justify-center text-emerald">
                             <i data-lucide="scan-line" class="w-5 h-5"></i>
                         </div>
                         <div>
                             <h3 class="font-display text-base font-bold text-white uppercase">ELIMINATION SCANNER</h3>
-                            <p class="text-[11px] text-slate-400">Scan a target's shirt QR badge to eliminate</p>
+                            <p class="text-[11px] text-slate-400">Scan a rival tribute's shirt QR badge with your camera</p>
                         </div>
                     </div>
 
-                    <button type="button" id="btn-toggle-elim-cam" onclick="toggleEliminationCamera()" class="px-3.5 py-2 rounded-xl bg-cyan hover:bg-cyan-400 text-obsidian font-mono text-xs font-bold transition flex items-center gap-1.5">
+                    <button type="button" id="btn-toggle-elim-cam" onclick="toggleEliminationCamera()" class="px-3.5 py-2 rounded-xl bg-emerald hover:bg-emerald-400 text-obsidian font-mono text-xs font-bold transition flex items-center gap-1.5">
                         <i data-lucide="camera" class="w-4 h-4"></i>
                         <span id="elim-cam-btn-label">START CAMERA</span>
                     </button>
                 </div>
 
                 <!-- Rear Camera Viewfinder -->
-                <div class="relative rounded-2xl overflow-hidden bg-obsidian border border-edge min-h-[230px] flex flex-col items-center justify-center">
+                <div class="relative rounded-2xl overflow-hidden bg-obsidian border border-edge min-h-[250px] flex flex-col items-center justify-center">
                     <div id="elim-qr-reader" class="w-full"></div>
                     <div id="elim-cam-placeholder" class="p-6 text-center space-y-2">
                         <i data-lucide="qr-code" class="w-12 h-12 text-slate-600 mx-auto"></i>
-                        <p class="text-xs text-slate-400">Rear camera viewfinder standby.</p>
-                        <p class="font-mono text-[10px] text-slate-500">Tap START CAMERA to scan a rival's QR badge.</p>
+                        <p class="text-xs text-slate-300 font-medium">Rear camera viewfinder standby.</p>
+                        <p class="font-mono text-[10px] text-slate-500">Tap START CAMERA and point at a rival's shirt QR badge to eliminate them.</p>
                     </div>
                 </div>
 
-                <!-- Manual Fallback (Target Badge ID + 4-Char/6-Char Secret Code) -->
-                <div class="pt-3 border-t border-edge space-y-2.5">
-                    <label class="block font-mono text-[10px] text-slate-400 uppercase">
-                        Manual Badge Fallback (Target ID + Secret Key)
-                    </label>
-                    <div class="grid grid-cols-12 gap-2">
-                        <input type="text" id="manual-target-id" placeholder="TRB-002" maxlength="16" oninput="this.value = this.value.toUpperCase()" class="col-span-5 px-3 py-2.5 rounded-xl bg-obsidian border border-edge font-mono text-xs font-bold text-white uppercase placeholder-slate-600 focus:outline-none focus:border-cyan">
-                        <input type="text" id="manual-target-secret" placeholder="SECRET KEY" maxlength="10" oninput="this.value = this.value.toUpperCase()" onkeydown="if(event.key==='Enter') handleManualElimination()" class="col-span-4 px-3 py-2.5 rounded-xl bg-obsidian border border-edge font-mono text-xs font-bold text-gold uppercase placeholder-slate-600 focus:outline-none focus:border-cyan">
-                        <button type="button" onclick="handleManualElimination()" class="col-span-3 py-2.5 rounded-xl bg-crimson hover:bg-red-500 text-white font-mono text-xs font-bold transition">
-                            KILL
-                        </button>
-                    </div>
+                <!-- Live Scan Status Feedback Strip -->
+                <div id="scanner-feedback-strip" class="px-3.5 py-2.5 rounded-xl bg-obsidian border border-edge flex items-center justify-between gap-2 font-mono text-[11px]">
+                    <span class="text-slate-400">OPTICAL SENSOR:</span>
+                    <span id="scanner-feedback-text" class="text-emerald font-bold">READY FOR TARGET QR</span>
                 </div>
             </div>
 
@@ -450,7 +458,7 @@
                         <span>ARENA ROSTER</span>
                     </h3>
                     <div class="flex items-center bg-obsidian p-1 rounded-xl border border-edge font-mono text-[10px]">
-                        <button type="button" onclick="setRosterFilter('ALL')" id="tab-roster-ALL" class="px-2.5 py-1 rounded-lg bg-cyan/20 text-cyan font-bold">ALL</button>
+                        <button type="button" onclick="setRosterFilter('ALL')" id="tab-roster-ALL" class="px-2.5 py-1 rounded-lg bg-emerald/20 text-emerald font-bold">ALL</button>
                         <button type="button" onclick="setRosterFilter('ALIVE')" id="tab-roster-ALIVE" class="px-2.5 py-1 rounded-lg text-slate-400">ALIVE</button>
                         <button type="button" onclick="setRosterFilter('DEAD')" id="tab-roster-DEAD" class="px-2.5 py-1 rounded-lg text-slate-400">FALLEN</button>
                     </div>
@@ -509,11 +517,11 @@
         const myDeviceUuid = getOrCreateDeviceUuid();
 
         function isDeviceEliminatedInRoom(roomId) {
-            return localStorage.getItem(`arena_eliminated_${roomId}`) === "true";
+            return localStorage.getItem("arena_eliminated_" + roomId) === "true";
         }
 
         function markDeviceEliminatedInRoom(roomId) {
-            localStorage.setItem(`arena_eliminated_${roomId}`, "true");
+            localStorage.setItem("arena_eliminated_" + roomId, "true");
         }
 
         // =====================================================================
@@ -523,6 +531,7 @@
         let isLiveFirebase = false;
         let unsubArena = null;
         let unsubPlayers = null;
+        let unsubWatchdog = null;
         let unsubAnnouncements = null;
 
         const urlParams = new URLSearchParams(window.location.search);
@@ -534,7 +543,8 @@
             victorId: null,
             victorName: null,
             winnerId: null,
-            winnerName: null
+            winnerName: null,
+            updatedAt: null
         };
         let playersList = [];
         let allAnnouncements = [];
@@ -547,7 +557,7 @@
         let unreadCommsCount = 0;
         let cannonDismissTimer = null;
 
-        // QR Scanners
+        // QR Camera Scanners
         let elimScanner = null;
         let isElimCamActive = false;
         let elimScanCooldown = false;
@@ -636,22 +646,33 @@
                         victorName: null,
                         winnerId: null,
                         winnerName: null,
+                        updatedAt: null,
                         ...(parsed.arenaDoc || {})
                     };
+
+                    // Watchdog check in sandbox mode
+                    if (myPlayerId && Array.isArray(parsed.players)) {
+                        const meObj = parsed.players.find(p => p.id === myPlayerId);
+                        if (!meObj || meObj.boundDeviceId !== myDeviceUuid) {
+                            forceLogoutFromWatchdog("Gamemaker unbound this badge or session expired.");
+                            return;
+                        }
+                    }
+
                     handlePlayersUpdate(parsed.players || []);
                     handleAnnouncementsUpdate(parsed.announcements || []);
                     renderHud();
                     return;
                 } catch (e) {}
             }
-            arenaDoc = { status: "REGISTRATION_OPEN", victorId: null, victorName: null, winnerId: null, winnerName: null };
+            arenaDoc = { status: "REGISTRATION_OPEN", victorId: null, victorName: null, winnerId: null, winnerName: null, updatedAt: null };
             handlePlayersUpdate([]);
             handleAnnouncementsUpdate([]);
             renderHud();
         }
 
         // =====================================================================
-        // 5. MANDATORY NON-TOGGLEABLE CANNON AUDIO & HAPTICS
+        // 5. MANDATORY NON-TOGGLEABLE AUDIO (CANNON + ANNOUNCEMENT CHIMES) & HAPTICS
         // =====================================================================
         function unlockAudioContext() {
             try {
@@ -670,13 +691,81 @@
             } catch (e) {}
         }
 
+        // Synthesized Web Audio Capitol Announcement / Transmission Notification Chime
+        function playAnnouncementNotificationSound(msgType = "STANDARD", isPrivateWhisper = false) {
+            try {
+                unlockAudioContext();
+                if (!audioCtx) return;
+                const now = audioCtx.currentTime;
+
+                if (msgType === "HAZARD") {
+                    // Urgent double-pulse Capitol siren/warning tone
+                    [0, 0.24].forEach((offset) => {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = "sawtooth";
+                        osc.frequency.setValueAtTime(680, now + offset);
+                        osc.frequency.exponentialRampToValueAtTime(420, now + offset + 0.19);
+
+                        gain.gain.setValueAtTime(0.001, now + offset);
+                        gain.gain.linearRampToValueAtTime(0.32, now + offset + 0.02);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.21);
+
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.start(now + offset);
+                        osc.stop(now + offset + 0.22);
+                    });
+                } else if (isPrivateWhisper || msgType === "WHISPER") {
+                    // Mysterious three-note sponsor whisper chime
+                    const notes = [587.33, 880, 1174.66]; // D5 -> A5 -> D6
+                    notes.forEach((freq, idx) => {
+                        const start = now + idx * 0.11;
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = "sine";
+                        osc.frequency.setValueAtTime(freq, start);
+
+                        gain.gain.setValueAtTime(0.001, start);
+                        gain.gain.linearRampToValueAtTime(0.28, start + 0.02);
+                        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.45);
+
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.start(start);
+                        osc.stop(start + 0.48);
+                    });
+                } else {
+                    // Classic 4-note Capitol Arena Anthem / Transmission Beacon
+                    const notes = [523.25, 659.25, 783.99, 1046.50]; // C5 -> E5 -> G5 -> C6
+                    notes.forEach((freq, idx) => {
+                        const start = now + idx * 0.12;
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = "triangle";
+                        osc.frequency.setValueAtTime(freq, start);
+
+                        gain.gain.setValueAtTime(0.001, start);
+                        gain.gain.linearRampToValueAtTime(0.34, start + 0.02);
+                        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.42);
+
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.start(start);
+                        osc.stop(start + 0.45);
+                    });
+                }
+            } catch (e) {}
+        }
+
+        // Synthesized Multi-Layered Capitol Cannon Blast
         function playCapitolCannonBoom() {
             try {
                 unlockAudioContext();
                 if (!audioCtx) return;
                 const now = audioCtx.currentTime;
 
-                // Layer 1: Deep Sub-Bass Sine Sweep
+                // Layer 1: Deep Sub-Bass Thump
                 const subOsc = audioCtx.createOscillator();
                 const subGain = audioCtx.createGain();
                 subOsc.type = "sine";
@@ -689,7 +778,7 @@
                 subOsc.start(now);
                 subOsc.stop(now + 1.65);
 
-                // Layer 2: Filtered White-Noise Shockwave
+                // Layer 2: Filtered Noise Blast
                 const bufferLen = Math.floor(audioCtx.sampleRate * 1.5);
                 const noiseBuffer = audioCtx.createBuffer(1, bufferLen, audioCtx.sampleRate);
                 const data = noiseBuffer.getChannelData(0);
@@ -713,7 +802,7 @@
                 noiseGain.connect(audioCtx.destination);
                 noiseSrc.start(now);
 
-                // Layer 3: Metallic Arena Echo Resonance
+                // Layer 3: Metallic Arena Echo
                 const echoOsc = audioCtx.createOscillator();
                 const echoGain = audioCtx.createGain();
                 echoOsc.type = "triangle";
@@ -728,7 +817,6 @@
             } catch (e) {}
         }
 
-        // Unlock audio context on first screen tap anywhere
         document.addEventListener("pointerdown", unlockAudioContext, { once: true });
 
         // =====================================================================
@@ -749,9 +837,8 @@
         function parseQrPayload(rawText) {
             if (!rawText) return null;
             const clean = rawText.trim().toUpperCase();
-            const sep = clean.includes("|") ? "|" : (clean.includes(":") ? ":" : null);
-            if (!sep) return null;
-            const parts = clean.split(sep);
+            if (!clean.includes("|")) return null;
+            const parts = clean.split("|");
             if (parts[0] !== "ARENA" || parts.length !== 4) return null;
             return {
                 roomId: parts[1].trim(),
@@ -762,60 +849,57 @@
 
         window.handleDeployLogin = async function() {
             unlockAudioContext();
-            triggerHaptics([60]);
             hideLoginLockBox();
 
             const roomVal = document.getElementById("login-room-id").value.trim().toUpperCase();
-            const rawBadge = document.getElementById("login-badge-id").value.trim().toUpperCase();
+            let rawBadge = document.getElementById("login-badge-id").value.trim().toUpperCase();
 
-            if (!roomVal || !rawBadge) {
-                showToast("Enter both Arena Room ID and Badge ID.", "gold");
+            // Support pasting full QR payload into badge field if scanned by external app
+            const parsed = parseQrPayload(rawBadge);
+            const targetRoom = parsed ? parsed.roomId : (roomVal || "ARENA-01");
+            const targetBadgeId = parsed ? parsed.playerId : rawBadge;
+
+            if (!targetBadgeId) {
+                showToast("Enter your Shirt Badge ID or scan your badge QR.", "gold");
                 return;
             }
 
-            const parsed = parseQrPayload(rawBadge);
-            const targetRoom = parsed ? parsed.roomId : roomVal;
-            const targetBadge = parsed ? parsed.playerId : rawBadge;
-
-            await deployWithDeviceLock(targetRoom, targetBadge, false);
+            await deployWithDeviceLock(targetRoom, targetBadgeId, false);
         };
 
         async function deployWithDeviceLock(roomId, badgeId, isAutoRestore = false) {
+            // 1. Check Anti-Reentry Device Lockout for this Arena Room
+            if (isDeviceEliminatedInRoom(roomId)) {
+                clearActiveSessionStorage();
+                showLoginLockBox(
+                    "DEVICE LOCKED OUT OF ARENA",
+                    `This phone was already eliminated in ${roomId}. Eliminated devices cannot re-enter the Games with another tribute's Badge ID.`
+                );
+                return;
+            }
+
             const btn = document.getElementById("btn-deploy-login");
-            if (btn) btn.disabled = true;
+            if (btn) {
+                btn.disabled = true;
+                btn.classList.add("opacity-60");
+            }
 
             try {
-                // Step 1: Anti-Reentry Check (Block eliminated phones from entering same arena)
-                if (isDeviceEliminatedInRoom(roomId)) {
-                    const msg = "ACCESS DENIED: You have already been eliminated in this Arena. Re-entry with another tribute's Badge ID is prohibited.";
-                    sessionStorage.removeItem("arena_player_id");
-                    myPlayerId = null;
-                    showLoginLockBox("ANTI-REENTRY LOCK ACTIVE", msg);
-                    if (!isAutoRestore) showToast(msg, "crimson");
-                    return;
-                }
-
                 if (isLiveFirebase && db) {
-                    const arenaRef = doc(db, "arenas", roomId);
                     const playerRef = doc(db, "arenas", roomId, "players", badgeId);
-
-                    // Step 2: Atomic Firestore Transaction for 1-Device-Per-Badge-ID Binding
-                    const boundTribute = await runTransaction(db, async (tx) => {
-                        const arenaSnap = await tx.get(arenaRef);
-                        const playerSnap = await tx.get(playerRef);
-
-                        if (!arenaSnap.exists()) {
-                            throw new Error(`Arena Room "${roomId}" does not exist.`);
+                    const result = await runTransaction(db, async (tx) => {
+                        const pSnap = await tx.get(playerRef);
+                        if (!pSnap.exists()) {
+                            return { ok: false, reason: "NOT_FOUND" };
                         }
-                        if (!playerSnap.exists()) {
-                            throw new Error(`Badge ID "${badgeId}" not found in Room ${roomId}.`);
-                        }
-
-                        const pData = { id: playerSnap.id, ...playerSnap.data() };
+                        const pData = pSnap.data();
 
                         if (pData.status === "DEAD") {
-                            markDeviceEliminatedInRoom(roomId);
-                            throw new Error("ACCESS DENIED: This tribute has already been eliminated.");
+                            return { ok: false, reason: "DEAD", name: pData.name };
+                        }
+
+                        if (pData.boundDeviceId && pData.boundDeviceId !== myDeviceUuid) {
+                            return { ok: false, reason: "ALREADY_BOUND", name: pData.name };
                         }
 
                         if (!pData.boundDeviceId) {
@@ -823,128 +907,141 @@
                                 boundDeviceId: myDeviceUuid,
                                 boundAt: serverTimestamp()
                             });
-                            pData.boundDeviceId = myDeviceUuid;
-                        } else if (pData.boundDeviceId !== myDeviceUuid) {
-                            throw new Error("BADGE LOCKED: This Badge ID is already bound to another device. Ask a Gamemaker to unbind it if you switched phones.");
                         }
 
-                        return pData;
+                        return { ok: true, player: pData };
                     });
 
-                    hideLoginLockBox();
+                    if (!result.ok) {
+                        clearActiveSessionStorage();
+                        if (result.reason === "NOT_FOUND") {
+                            showLoginLockBox("BADGE NOT REGISTERED", `Badge ID "${badgeId}" was not found in Arena Room ${roomId}.`);
+                        } else if (result.reason === "DEAD") {
+                            markDeviceEliminatedInRoom(roomId);
+                            showLoginLockBox("TRIBUTE ALREADY FALLEN", `${result.name} has already been eliminated. This device is now locked out of ${roomId}.`);
+                        } else if (result.reason === "ALREADY_BOUND") {
+                            showLoginLockBox("BADGE BOUND TO ANOTHER PHONE", `Badge ID "${badgeId}" (${result.name}) is already locked to another device. Ask the Gamemaker to UNBIND if switching phones.`);
+                        }
+                        return;
+                    }
+
+                    // Bind succeeded — mount live terminal
                     currentRoomId = roomId;
-                    myPlayerId = boundTribute.id;
+                    myPlayerId = badgeId;
                     sessionStorage.setItem("arena_player_room", currentRoomId);
                     sessionStorage.setItem("arena_player_id", myPlayerId);
+                    document.getElementById("header-room-pill").textContent = currentRoomId;
 
-                    previousAliveIds = null;
-                    hasLoadedInitialComms = false;
-                    subscribeToArena(currentRoomId);
-
+                    subscribeFirebaseArena(currentRoomId, myPlayerId);
+                    switchToHudScreen();
                     if (!isAutoRestore) {
-                        triggerHaptics([90, 60, 120]);
-                        showToast(`Deployed as ${boundTribute.name}`, "emerald");
+                        showToast(`Device bound to ${result.player.name}`, "emerald");
                     }
                 } else {
-                    // Local Sandbox Mode Equivalent
-                    const raw = localStorage.getItem(`arena_protocol_room_${roomId}`);
-                    const store = raw ? JSON.parse(raw) : null;
-                    const match = store && Array.isArray(store.players)
-                        ? store.players.find(p => p.id === badgeId)
-                        : null;
-
-                    if (!match) {
-                        sessionStorage.removeItem("arena_player_id");
-                        myPlayerId = null;
-                        if (!isAutoRestore) showToast(`Badge "${badgeId}" not found in Local Room ${roomId}.`, "crimson");
+                    // Local Sandbox Mode Atomic Check
+                    const key = `arena_protocol_room_${roomId}`;
+                    const raw = localStorage.getItem(key);
+                    if (!raw) {
+                        clearActiveSessionStorage();
+                        showLoginLockBox("ARENA ROOM NOT FOUND", `No local sandbox room "${roomId}" found. Open gamemaker.html first and mint badges.`);
                         return;
                     }
-
-                    if (match.status === "DEAD") {
+                    const store = JSON.parse(raw);
+                    const pIdx = (store.players || []).findIndex(p => p.id === badgeId);
+                    if (pIdx === -1) {
+                        clearActiveSessionStorage();
+                        showLoginLockBox("BADGE NOT REGISTERED", `Badge ID "${badgeId}" was not found in ${roomId}.`);
+                        return;
+                    }
+                    const pData = store.players[pIdx];
+                    if (pData.status === "DEAD") {
+                        clearActiveSessionStorage();
                         markDeviceEliminatedInRoom(roomId);
-                        const deadMsg = "ACCESS DENIED: This tribute has already been eliminated.";
-                        sessionStorage.removeItem("arena_player_id");
-                        myPlayerId = null;
-                        showLoginLockBox("TRIBUTE FALLEN", deadMsg);
-                        if (!isAutoRestore) showToast(deadMsg, "crimson");
+                        showLoginLockBox("TRIBUTE ALREADY FALLEN", `${pData.name} has already been eliminated. This device is now locked out of ${roomId}.`);
+                        return;
+                    }
+                    if (pData.boundDeviceId && pData.boundDeviceId !== myDeviceUuid) {
+                        clearActiveSessionStorage();
+                        showLoginLockBox("BADGE BOUND TO ANOTHER PHONE", `Badge ID "${badgeId}" (${pData.name}) is already locked to another device.`);
                         return;
                     }
 
-                    if (!match.boundDeviceId) {
-                        match.boundDeviceId = myDeviceUuid;
-                        match.boundAt = Date.now();
-                        localStorage.setItem(`arena_protocol_room_${roomId}`, JSON.stringify(store));
+                    if (!pData.boundDeviceId) {
+                        store.players[pIdx].boundDeviceId = myDeviceUuid;
+                        store.players[pIdx].boundAt = Date.now();
+                        localStorage.setItem(key, JSON.stringify(store));
                         if (sandboxChannel) sandboxChannel.postMessage({ roomId });
-                    } else if (match.boundDeviceId !== myDeviceUuid) {
-                        const lockMsg = "BADGE LOCKED: This Badge ID is already bound to another device. Ask a Gamemaker to unbind it if you switched phones.";
-                        sessionStorage.removeItem("arena_player_id");
-                        myPlayerId = null;
-                        showLoginLockBox("DEVICE LOCK CONFLICT", lockMsg);
-                        if (!isAutoRestore) showToast(lockMsg, "crimson");
-                        return;
                     }
 
-                    hideLoginLockBox();
                     currentRoomId = roomId;
-                    myPlayerId = match.id;
+                    myPlayerId = badgeId;
                     sessionStorage.setItem("arena_player_room", currentRoomId);
                     sessionStorage.setItem("arena_player_id", myPlayerId);
-                    previousAliveIds = null;
-                    hasLoadedInitialComms = false;
-                    loadSandboxState(currentRoomId);
 
+                    loadSandboxState(currentRoomId);
+                    switchToHudScreen();
                     if (!isAutoRestore) {
-                        triggerHaptics([90, 60, 120]);
-                        showToast(`Deployed as ${match.name}`, "emerald");
+                        showToast(`Device bound to ${pData.name}`, "emerald");
                     }
                 }
             } catch (err) {
-                sessionStorage.removeItem("arena_player_id");
-                myPlayerId = null;
-                const msg = err.message || "Deployment rejected.";
-                showLoginLockBox("ACCESS BLOCKED", msg);
-                if (!isAutoRestore) showToast(msg, "crimson");
+                console.error("Deployment lock error:", err);
+                showToast("Connection error while binding device.", "crimson");
             } finally {
-                if (btn) btn.disabled = false;
+                if (btn) {
+                    btn.disabled = false;
+                    btn.classList.remove("opacity-60");
+                }
             }
         }
 
-        function revokeUnboundSession() {
-            stopEliminationCamera();
-            if (unsubArena) { unsubArena(); unsubArena = null; }
-            if (unsubPlayers) { unsubPlayers(); unsubPlayers = null; }
-            if (unsubAnnouncements) { unsubAnnouncements(); unsubAnnouncements = null; }
-
-            myPlayerId = null;
-            previousAliveIds = null;
+        function clearActiveSessionStorage() {
             sessionStorage.removeItem("arena_player_id");
-            document.getElementById("pinned-banner").classList.add("hidden");
-            renderHud();
+            myPlayerId = null;
+        }
 
-            const msg = "SESSION UNBOUND: A Gamemaker unbound your Badge ID from this device.";
-            showLoginLockBox("SESSION UNBOUND", msg);
-            showToast(msg, "gold");
+        function forceLogoutFromWatchdog(reasonText) {
+            if (isElimCamActive) stopEliminationCamera();
+            unsubscribeAll();
+            clearActiveSessionStorage();
+            switchToLoginScreen();
+            showLoginLockBox("DEVICE UNBOUND BY GAMEMAKER", reasonText);
         }
 
         window.handleExitSession = function() {
-            stopEliminationCamera();
-            if (unsubArena) { unsubArena(); unsubArena = null; }
-            if (unsubPlayers) { unsubPlayers(); unsubPlayers = null; }
-            if (unsubAnnouncements) { unsubAnnouncements(); unsubAnnouncements = null; }
-
-            myPlayerId = null;
-            previousAliveIds = null;
-            sessionStorage.removeItem("arena_player_id");
-            document.getElementById("pinned-banner").classList.add("hidden");
-            renderHud();
+            if (isElimCamActive) stopEliminationCamera();
+            unsubscribeAll();
+            clearActiveSessionStorage();
+            switchToLoginScreen();
+            showToast("Exited terminal view. Your badge remains bound to this device.", "gold");
         };
 
-        // Self-Badge QR Join Scanner
+        function switchToHudScreen() {
+            document.getElementById("screen-login").classList.add("hidden");
+            const hud = document.getElementById("screen-hud");
+            hud.classList.remove("hidden");
+            hud.classList.add("flex");
+            const commsBtn = document.getElementById("header-comms-btn");
+            commsBtn.classList.remove("hidden");
+            commsBtn.classList.add("flex");
+        }
+
+        function switchToLoginScreen() {
+            const hud = document.getElementById("screen-hud");
+            hud.classList.add("hidden");
+            hud.classList.remove("flex");
+            document.getElementById("screen-login").classList.remove("hidden");
+            const commsBtn = document.getElementById("header-comms-btn");
+            commsBtn.classList.add("hidden");
+            commsBtn.classList.remove("flex");
+            document.getElementById("pinned-banner").classList.add("hidden");
+        }
+
+        // Self-Badge QR Scanner on Login Screen
         window.startSelfBadgeScanner = async function() {
             unlockAudioContext();
-            hideLoginLockBox();
-            const wrap = document.getElementById("self-scanner-wrapper");
-            wrap.classList.remove("hidden");
+            const wrapper = document.getElementById("self-scanner-wrapper");
+            wrapper.classList.remove("hidden");
 
             try {
                 if (!selfScanner) {
@@ -956,44 +1053,52 @@
                     { fps: 10, qrbox: { width: 210, height: 210 } },
                     async (decodedText) => {
                         const parsed = parseQrPayload(decodedText);
-                        if (parsed) {
-                            await stopSelfBadgeScanner();
-                            document.getElementById("login-room-id").value = parsed.roomId;
-                            document.getElementById("login-badge-id").value = parsed.playerId;
-                            await deployWithDeviceLock(parsed.roomId, parsed.playerId, false);
-                        } else {
-                            showToast("Invalid Arena QR badge format.", "crimson");
+                        if (!parsed) {
+                            showToast("Invalid Arena QR Badge.", "crimson");
+                            return;
                         }
+                        await stopSelfBadgeScanner();
+                        document.getElementById("login-room-id").value = parsed.roomId;
+                        document.getElementById("login-badge-id").value = parsed.playerId;
+                        await deployWithDeviceLock(parsed.roomId, parsed.playerId, false);
                     },
                     () => {}
                 );
             } catch (err) {
                 isSelfCamActive = false;
-                wrap.classList.add("hidden");
-                showToast("Camera unavailable. Enter Room ID and Badge ID manually.", "gold");
+                wrapper.classList.add("hidden");
+                showToast("Rear camera permission denied or unavailable.", "crimson");
             }
         };
 
         window.stopSelfBadgeScanner = async function() {
             if (selfScanner && isSelfCamActive) {
-                try { await selfScanner.stop(); } catch (e) {}
+                try {
+                    await selfScanner.stop();
+                } catch (e) {}
             }
             isSelfCamActive = false;
             document.getElementById("self-scanner-wrapper").classList.add("hidden");
         };
 
         // =====================================================================
-        // 7. REAL-TIME FIRESTORE SUBSCRIPTIONS & WATCHDOG
+        // 7. FIREBASE REAL-TIME SUBSCRIPTIONS & SESSION WATCHDOG
         // =====================================================================
-        function subscribeToArena(roomId) {
-            document.getElementById("header-room-pill").textContent = roomId;
+        function unsubscribeAll() {
+            if (unsubArena) { unsubArena(); unsubArena = null; }
+            if (unsubPlayers) { unsubPlayers(); unsubPlayers = null; }
+            if (unsubWatchdog) { unsubWatchdog(); unsubWatchdog = null; }
+            if (unsubAnnouncements) { unsubAnnouncements(); unsubAnnouncements = null; }
+            previousAliveIds = null;
+            hasLoadedInitialComms = false;
+        }
 
-            if (unsubArena) unsubArena();
-            if (unsubPlayers) unsubPlayers();
-            if (unsubAnnouncements) unsubAnnouncements();
+        function subscribeFirebaseArena(roomId, playerId) {
+            unsubscribeAll();
 
-            // 1. Arena Config Document
-            unsubArena = onSnapshot(doc(db, "arenas", roomId), (snap) => {
+            // 1. Arena Config Listener
+            const arenaRef = doc(db, "arenas", roomId);
+            unsubArena = onSnapshot(arenaRef, (snap) => {
                 if (snap.exists()) {
                     arenaDoc = {
                         status: "REGISTRATION_OPEN",
@@ -1007,93 +1112,79 @@
                 }
             });
 
-            // 2. Players Collection
+            // 2. Session Watchdog on Own Tribute Document
+            const myDocRef = doc(db, "arenas", roomId, "players", playerId);
+            unsubWatchdog = onSnapshot(myDocRef, (snap) => {
+                if (!snap.exists()) {
+                    forceLogoutFromWatchdog("Your tribute record was removed by Capitol Command.");
+                    return;
+                }
+                const data = snap.data();
+                if (data.boundDeviceId !== myDeviceUuid) {
+                    forceLogoutFromWatchdog("Gamemaker unbound your device lock. Another phone may now claim this badge.");
+                }
+            });
+
+            // 3. All Players Listener (Cannon Elimination Detection + Roster)
             const playersQ = query(collection(db, "arenas", roomId, "players"), orderBy("createdOrder", "asc"));
-            unsubPlayers = onSnapshot(playersQ, (snap) => {
-                const list = [];
-                snap.forEach(d => list.push({ id: d.id, ...d.data() }));
-                handlePlayersUpdate(list);
+            unsubPlayers = onSnapshot(playersQ, (colSnap) => {
+                const arr = [];
+                colSnap.forEach(d => arr.push({ id: d.id, ...d.data() }));
+                handlePlayersUpdate(arr);
                 renderHud();
             });
 
-            // 3. Announcements Collection
-            const annQ = query(collection(db, "arenas", roomId, "announcements"), orderBy("createdAt", "desc"), limit(30));
-            unsubAnnouncements = onSnapshot(annQ, (snap) => {
-                const list = [];
-                snap.forEach(d => list.push({ docId: d.id, ...d.data() }));
-                handleAnnouncementsUpdate(list);
+            // 4. Announcements Listener (Targeted Comms + Chime Notification)
+            const annQ = query(collection(db, "arenas", roomId, "announcements"), orderBy("createdAtMs", "desc"), limit(30));
+            unsubAnnouncements = onSnapshot(annQ, (colSnap) => {
+                const arr = [];
+                colSnap.forEach(d => arr.push({ docId: d.id, ...d.data() }));
+                handleAnnouncementsUpdate(arr);
             });
         }
 
-        function handlePlayersUpdate(updatedPlayers) {
-            // Real-Time Session Watchdog: Kick device immediately if Gamemaker unbinds boundDeviceId
+        // =====================================================================
+        // 8. CANNON DETECTION & TARGETED ANNOUNCEMENT RECEIVER
+        // =====================================================================
+        function handlePlayersUpdate(newList) {
+            const currentAliveSet = new Set(newList.filter(p => p.status === "ALIVE").map(p => p.id));
+
+            // Check if my own tribute just became DEAD -> engage permanent device anti-reentry lock
             if (myPlayerId) {
-                const currentMe = updatedPlayers.find(p => p.id === myPlayerId);
-                if (currentMe && (!currentMe.boundDeviceId || currentMe.boundDeviceId !== myDeviceUuid)) {
-                    revokeUnboundSession();
-                    return;
-                }
-            }
-
-            // Detect ALIVE -> DEAD transitions for Cannon Elimination Alert
-            if (previousAliveIds !== null) {
-                const newlyFallen = updatedPlayers.filter(
-                    p => p.status === "DEAD" && previousAliveIds.has(p.id)
-                );
-
-                if (newlyFallen.length > 0) {
-                    const victim = newlyFallen[newlyFallen.length - 1];
-                    const remainingAlive = updatedPlayers.filter(p => p.status === "ALIVE").length;
-
-                    // Resolve name-only killer label (NO bracketed Badge IDs)
-                    const killerObj = updatedPlayers.find(p => p.id === victim.eliminatedBy);
-                    const killerName = victim.eliminatedByName
-                        ? victim.eliminatedByName
-                        : (killerObj ? killerObj.name : (victim.eliminatedBy || "Capitol Gamemaker"));
-
-                    triggerCannonAlert(victim, killerName, remainingAlive);
-
-                    // Lock this device out of re-entering this arena if I was eliminated
-                    if (myPlayerId && newlyFallen.some(f => f.id === myPlayerId)) {
-                        markDeviceEliminatedInRoom(currentRoomId);
-                        if (isElimCamActive) stopEliminationCamera();
-                    }
-                }
-            }
-
-            // Persist anti-reentry lock if logged-in tribute is already DEAD
-            if (myPlayerId) {
-                const me = updatedPlayers.find(p => p.id === myPlayerId);
+                const me = newList.find(p => p.id === myPlayerId);
                 if (me && me.status === "DEAD") {
                     markDeviceEliminatedInRoom(currentRoomId);
                 }
             }
 
-            previousAliveIds = new Set(
-                updatedPlayers.filter(p => p.status === "ALIVE").map(p => p.id)
-            );
-            playersList = updatedPlayers;
-
-            if (allAnnouncements.length > 0) {
-                handleAnnouncementsUpdate(allAnnouncements, true);
+            if (previousAliveIds !== null) {
+                const newlyFallen = newList.filter(p => p.status === "DEAD" && previousAliveIds.has(p.id));
+                if (newlyFallen.length > 0) {
+                    const latestVictim = newlyFallen[newlyFallen.length - 1];
+                    const remainingAlive = currentAliveSet.size;
+                    triggerCannonBroadcastModal(latestVictim, remainingAlive);
+                }
             }
+
+            previousAliveIds = currentAliveSet;
+            playersList = newList;
         }
 
-        function triggerCannonAlert(victim, killerName, remainingAlive) {
+        function triggerCannonBroadcastModal(victim, remainingAliveCount) {
             playCapitolCannonBoom();
             triggerHaptics([450, 120, 650, 150, 900]);
 
-            // Name-only display (NO bracketed Badge IDs)
+            // Name-only display (no bracketed Badge IDs)
             document.getElementById("cannon-victim-name").textContent = victim.name;
-            document.getElementById("cannon-victim-district").textContent = victim.district || "DISTRICT";
+            document.getElementById("cannon-victim-district").textContent = (victim.district || "District").toUpperCase();
+            const killerName = victim.eliminatedByName || victim.eliminatedBy || "Capitol Command";
             document.getElementById("cannon-killer-text").innerHTML = `Eliminated by <span class="text-gold font-bold">${escapeHtml(killerName)}</span>`;
-            document.getElementById("cannon-remaining-text").textContent = `${remainingAlive} TRIBUTES REMAINING`;
+            document.getElementById("cannon-remaining-text").textContent = `${remainingAliveCount} TRIBUTE${remainingAliveCount === 1 ? "" : "S"} REMAINING`;
 
             const modal = document.getElementById("cannon-modal");
             const card = document.getElementById("cannon-card");
             modal.classList.remove("hidden");
             modal.classList.add("flex");
-
             card.classList.remove("animate-cannon-shake");
             void card.offsetWidth;
             card.classList.add("animate-cannon-shake");
@@ -1101,7 +1192,7 @@
             if (cannonDismissTimer) clearTimeout(cannonDismissTimer);
             cannonDismissTimer = setTimeout(() => {
                 dismissCannonModal();
-            }, 6500);
+            }, 9000);
         }
 
         window.dismissCannonModal = function() {
@@ -1110,340 +1201,71 @@
             modal.classList.remove("flex");
         };
 
-        // =====================================================================
-        // 8. ATOMIC QR ELIMINATION & AUTOMATIC LAST-TRIBUTE VICTORY
-        // =====================================================================
-        window.toggleEliminationCamera = function() {
-            if (isElimCamActive) {
-                stopEliminationCamera();
-            } else {
-                startEliminationCamera();
-            }
-        };
-
-        async function startEliminationCamera() {
-            unlockAudioContext();
-            const me = playersList.find(p => p.id === myPlayerId);
-            if (!me || me.status !== "ALIVE" || arenaDoc.status !== "GAME_ACTIVE") {
-                showToast("Scanner is locked.", "crimson");
-                return;
-            }
-
-            const placeholder = document.getElementById("elim-cam-placeholder");
-            const btnLabel = document.getElementById("elim-cam-btn-label");
-
-            try {
-                if (!elimScanner) {
-                    elimScanner = new Html5Qrcode("elim-qr-reader");
-                }
-                placeholder.classList.add("hidden");
-                btnLabel.textContent = "STOP CAMERA";
-                isElimCamActive = true;
-
-                await elimScanner.start(
-                    { facingMode: "environment" },
-                    { fps: 12, qrbox: { width: 220, height: 220 } },
-                    async (decodedText) => {
-                        if (elimScanCooldown) return;
-                        elimScanCooldown = true;
-                        setTimeout(() => { elimScanCooldown = false; }, 2400);
-
-                        const parsed = parseQrPayload(decodedText);
-                        if (!parsed) {
-                            showToast("Invalid QR Code — Not an Arena Badge.", "crimson");
-                            return;
-                        }
-                        if (parsed.roomId !== currentRoomId) {
-                            showToast(`Wrong Arena Room (${parsed.roomId})!`, "crimson");
-                            return;
-                        }
-                        await executeAtomicElimination(parsed.playerId, parsed.secret);
-                    },
-                    () => {}
-                );
-            } catch (err) {
-                isElimCamActive = false;
-                placeholder.classList.remove("hidden");
-                btnLabel.textContent = "START CAMERA";
-                showToast("Rear camera unavailable. Use Manual Badge Fallback below.", "gold");
-            }
-        }
-
-        async function stopEliminationCamera() {
-            if (elimScanner && isElimCamActive) {
-                try { await elimScanner.stop(); } catch (e) {}
-            }
-            isElimCamActive = false;
-            const placeholder = document.getElementById("elim-cam-placeholder");
-            const btnLabel = document.getElementById("elim-cam-btn-label");
-            if (placeholder) placeholder.classList.remove("hidden");
-            if (btnLabel) btnLabel.textContent = "START CAMERA";
-        }
-
-        window.handleManualElimination = async function() {
-            unlockAudioContext();
-            const idInp = document.getElementById("manual-target-id");
-            const secInp = document.getElementById("manual-target-secret");
-
-            const rawId = idInp.value.trim().toUpperCase();
-            const rawSec = secInp.value.trim().toUpperCase();
-
-            if (!rawId) {
-                showToast("Enter target Badge ID.", "gold");
-                return;
-            }
-
-            const parsed = parseQrPayload(rawId);
-            const targetId = parsed ? parsed.playerId : rawId;
-            const targetSecret = parsed ? parsed.secret : rawSec;
-
-            if (!targetSecret) {
-                showToast("Enter the Secret Key printed on the target's badge.", "gold");
-                return;
-            }
-
-            idInp.value = "";
-            secInp.value = "";
-            await executeAtomicElimination(targetId, targetSecret);
-        };
-
-        async function executeAtomicElimination(targetId, targetSecret) {
-            if (arenaDoc.status !== "GAME_ACTIVE") {
-                showToast("Eliminations are disabled outside active gameplay.", "gold");
-                return;
-            }
-
-            const me = playersList.find(p => p.id === myPlayerId);
-            if (!me || me.status !== "ALIVE") {
-                showToast("Fallen tributes cannot eliminate others.", "crimson");
-                return;
-            }
-
-            if (targetId === me.id) {
-                showToast("You cannot eliminate yourself!", "crimson");
-                return;
-            }
-
-            if (isLiveFirebase && db) {
-                try {
-                    const arenaRef = doc(db, "arenas", currentRoomId);
-                    const hunterRef = doc(db, "arenas", currentRoomId, "players", me.id);
-                    const targetRef = doc(db, "arenas", currentRoomId, "players", targetId);
-                    const logRef = doc(collection(db, "arenas", currentRoomId, "logs"));
-                    const victoryAnnRef = doc(db, "arenas", currentRoomId, "announcements", "GAME_ENDED_VICTORY");
-
-                    const totalCount = playersList.length;
-                    const currentAliveCount = playersList.filter(p => p.status === "ALIVE").length;
-                    const projectedRemaining = currentAliveCount - 1;
-
-                    const txOutcome = await runTransaction(db, async (tx) => {
-                        const arenaSnap = await tx.get(arenaRef);
-                        const hunterSnap = await tx.get(hunterRef);
-                        const targetSnap = await tx.get(targetRef);
-
-                        if (!arenaSnap.exists() || arenaSnap.data().status !== "GAME_ACTIVE") {
-                            throw new Error("Arena is not active.");
-                        }
-                        if (!hunterSnap.exists() || hunterSnap.data().status !== "ALIVE") {
-                            throw new Error("Your tribute is no longer alive.");
-                        }
-                        if (!targetSnap.exists()) {
-                            throw new Error("Target Badge ID not found.");
-                        }
-
-                        const hunterData = hunterSnap.data();
-                        const targetData = targetSnap.data();
-
-                        if (targetData.status !== "ALIVE") {
-                            throw new Error(`${targetData.name} is already eliminated!`);
-                        }
-                        if ((targetData.secret || "").toUpperCase() !== targetSecret.toUpperCase()) {
-                            throw new Error("Invalid QR secret signature!");
-                        }
-
-                        const nowMs = Date.now();
-                        const timeStr = new Date(nowMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-
-                        tx.update(targetRef, {
-                            status: "DEAD",
-                            eliminatedBy: hunterData.name,
-                            eliminatedByName: hunterData.name,
-                            eliminatedAt: serverTimestamp()
-                        });
-
-                        tx.update(hunterRef, {
-                            kills: (hunterData.kills || 0) + 1
-                        });
-
-                        // Name-only log entry (NO bracketed Badge IDs)
-                        tx.set(logRef, {
-                            type: "ELIMINATION",
-                            killerId: me.id,
-                            killerName: hunterData.name,
-                            victimId: targetId,
-                            victimName: targetData.name,
-                            message: `${hunterData.name} eliminated ${targetData.name}`,
-                            timestamp: timeStr,
-                            createdAtMs: nowMs,
-                            createdAt: serverTimestamp()
-                        });
-
-                        // Automatic Last-Tribute-Standing Victor Check
-                        if (totalCount >= 2 && projectedRemaining === 1) {
-                            tx.update(arenaRef, {
-                                status: "ENDED",
-                                victorId: me.id,
-                                victorName: hunterData.name,
-                                winnerId: me.id,
-                                winnerName: hunterData.name,
-                                endReason: "LAST_TRIBUTE_STANDING",
-                                endedAt: serverTimestamp()
-                            });
-
-                            tx.set(victoryAnnRef, {
-                                title: "VICTOR CROWNED",
-                                message: `${hunterData.name} is the last tribute standing and has won the Games!`,
-                                type: "VICTORY",
-                                targetType: "ALL",
-                                recipients: [],
-                                cleared: false,
-                                timestamp: timeStr,
-                                createdAtMs: nowMs + 1,
-                                createdAt: serverTimestamp()
-                            });
-                        }
-
-                        return { victimName: targetData.name };
-                    });
-
-                    triggerHaptics([140, 80, 220]);
-                    showToast(`ELIMINATED: ${txOutcome.victimName}`, "emerald");
-                } catch (err) {
-                    showToast(err.message || "Elimination rejected.", "crimson");
-                }
-            } else {
-                // Local Sandbox Atomic Equivalent
-                const raw = localStorage.getItem(`arena_protocol_room_${currentRoomId}`);
-                if (!raw) return;
-                const store = JSON.parse(raw);
-                const hunterObj = (store.players || []).find(p => p.id === me.id);
-                const targetObj = (store.players || []).find(p => p.id === targetId);
-
-                if (!targetObj) {
-                    showToast("Target Badge ID not found.", "crimson");
-                    return;
-                }
-                if ((targetObj.secret || "").toUpperCase() !== targetSecret.toUpperCase()) {
-                    showToast("Invalid QR secret signature!", "crimson");
-                    return;
-                }
-                if (targetObj.status !== "ALIVE") {
-                    showToast(`${targetObj.name} is already eliminated!`, "gold");
-                    return;
-                }
-
-                const nowMs = Date.now();
-                const timeStr = new Date(nowMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-
-                targetObj.status = "DEAD";
-                targetObj.eliminatedBy = hunterObj.name;
-                targetObj.eliminatedByName = hunterObj.name;
-                targetObj.eliminatedAt = timeStr;
-                hunterObj.kills = (hunterObj.kills || 0) + 1;
-
-                store.logs = store.logs || [];
-                store.logs.unshift({
-                    type: "ELIMINATION",
-                    killerId: hunterObj.id,
-                    killerName: hunterObj.name,
-                    victimId: targetObj.id,
-                    victimName: targetObj.name,
-                    message: `${hunterObj.name} eliminated ${targetObj.name}`,
-                    timestamp: timeStr,
-                    createdAtMs: nowMs
-                });
-
-                const aliveAfter = store.players.filter(p => p.status === "ALIVE");
-                if (store.players.length >= 2 && aliveAfter.length === 1) {
-                    store.arenaDoc = {
-                        ...(store.arenaDoc || {}),
-                        status: "ENDED",
-                        victorId: hunterObj.id,
-                        victorName: hunterObj.name,
-                        winnerId: hunterObj.id,
-                        winnerName: hunterObj.name,
-                        endReason: "LAST_TRIBUTE_STANDING"
-                    };
-                    store.announcements = store.announcements || [];
-                    if (!store.announcements.some(a => a.docId === "GAME_ENDED_VICTORY")) {
-                        store.announcements.unshift({
-                            docId: "GAME_ENDED_VICTORY",
-                            title: "VICTOR CROWNED",
-                            message: `${hunterObj.name} is the last tribute standing and has won the Games!`,
-                            type: "VICTORY",
-                            targetType: "ALL",
-                            recipients: [],
-                            cleared: false,
-                            timestamp: timeStr,
-                            createdAtMs: nowMs + 1
-                        });
-                    }
-                }
-
-                localStorage.setItem(`arena_protocol_room_${currentRoomId}`, JSON.stringify(store));
-                if (sandboxChannel) sandboxChannel.postMessage({ roomId: currentRoomId });
-                loadSandboxState(currentRoomId);
-                triggerHaptics([140, 80, 220]);
-                showToast(`ELIMINATED: ${targetObj.name}`, "emerald");
-            }
-        }
-
-        // =====================================================================
-        // 9. TARGETED & GROUP ANNOUNCEMENTS RECEIVER
-        // =====================================================================
-        function handleAnnouncementsUpdate(list, skipPopups = false) {
-            allAnnouncements = list;
-            if (!myPlayerId) return;
-
+        function handleAnnouncementsUpdate(rawAnnouncements) {
+            allAnnouncements = rawAnnouncements;
             const me = playersList.find(p => p.id === myPlayerId);
             const myStatus = me ? me.status : "ALIVE";
 
-            filteredAnnouncements = list.filter(msg => {
-                const t = msg.targetType || "ALL";
-                if (t === "ALL") return true;
-                if (t === "ALIVE" && myStatus === "ALIVE") return true;
-                if (t === "DEAD" && myStatus === "DEAD") return true;
-                if (t === "SPECIFIC" && Array.isArray(msg.recipients) && msg.recipients.includes(myPlayerId)) {
-                    return true;
+            // Filter messages targeted to this player
+            filteredAnnouncements = rawAnnouncements.filter(msg => {
+                const tType = msg.targetType || "ALL";
+                if (tType === "ALL") return true;
+                if (tType === "ALIVE") return myStatus === "ALIVE";
+                if (tType === "DEAD") return myStatus === "DEAD";
+                if (tType === "SPECIFIC") {
+                    return Array.isArray(msg.recipients) && myPlayerId && msg.recipients.includes(myPlayerId);
                 }
                 return false;
             });
 
-            // Detect newly arrived transmissions
-            if (!hasLoadedInitialComms) {
-                filteredAnnouncements.forEach(m => seenCommsIds.add(m.docId));
-                sessionStorage.setItem("arena_seen_comms", JSON.stringify(Array.from(seenCommsIds)));
-                hasLoadedInitialComms = true;
-            } else if (!skipPopups) {
-                const fresh = filteredAnnouncements.filter(m => !seenCommsIds.has(m.docId));
-                if (fresh.length > 0) {
-                    fresh.forEach(m => seenCommsIds.add(m.docId));
-                    sessionStorage.setItem("arena_seen_comms", JSON.stringify(Array.from(seenCommsIds)));
-                    unreadCommsCount += fresh.length;
-                    triggerCommsModal(fresh[0]);
+            // Pinned Top Banner (newest non-cleared targeted message)
+            const latestActive = filteredAnnouncements.find(m => !m.cleared);
+            const banner = document.getElementById("pinned-banner");
+            if (latestActive && myPlayerId) {
+                const isWhisper = latestActive.targetType === "SPECIFIC" || latestActive.type === "WHISPER";
+                const isHazard = latestActive.type === "HAZARD";
+                banner.className = isHazard
+                    ? "bg-red-950/95 border-b border-crimson px-4 py-2.5"
+                    : (isWhisper
+                        ? "bg-purple-950/95 border-b border-whisper px-4 py-2.5"
+                        : "bg-amber-950/90 border-b border-gold/50 px-4 py-2.5");
+
+                document.getElementById("pinned-banner-tag").textContent = isWhisper ? "PRIVATE INTEL" : (latestActive.type || "BROADCAST");
+                document.getElementById("pinned-banner-title").textContent = latestActive.title || "CAPITOL DIRECTIVE";
+                document.getElementById("pinned-banner-body").textContent = latestActive.message || "";
+                banner.classList.remove("hidden");
+            } else {
+                banner.classList.add("hidden");
+            }
+
+            // Detect newly arrived announcement -> play notification chime, vibrate, and pop modal
+            if (filteredAnnouncements.length > 0 && myPlayerId) {
+                const newest = filteredAnnouncements[0];
+                const msgId = newest.docId || String(newest.createdAtMs);
+
+                if (!hasLoadedInitialComms) {
+                    // Mark existing historical messages as seen on first load
+                    filteredAnnouncements.forEach(m => seenCommsIds.add(m.docId || String(m.createdAtMs)));
+                    persistSeenComms();
+                } else if (!seenCommsIds.has(msgId)) {
+                    seenCommsIds.add(msgId);
+                    persistSeenComms();
+                    unreadCommsCount += 1;
+                    triggerIncomingCommsAlert(newest);
                 }
             }
 
-            updatePinnedBanner();
-            renderCommsDrawer();
+            hasLoadedInitialComms = true;
+            updateCommsBadgeAndDrawer();
         }
 
-        function triggerCommsModal(msg) {
-            triggerHaptics([180, 90, 180]);
+        function triggerIncomingCommsAlert(msg) {
+            const isWhisper = msg.targetType === "SPECIFIC" || msg.type === "WHISPER";
+            const isHazard = msg.type === "HAZARD";
 
-            const isWhisper = msg.targetType === "SPECIFIC";
-            const isHazard = msg.type === "HAZARD" || msg.type === "ENDED";
-            const isVictory = msg.type === "VICTORY";
+            // Play restored Capitol Announcement Notification Sound + Haptics
+            playAnnouncementNotificationSound(msg.type || "STANDARD", isWhisper);
+            triggerHaptics(isHazard ? [250, 90, 250, 90, 350] : [180, 90, 220]);
 
             const card = document.getElementById("comms-modal-card");
             const badge = document.getElementById("comms-modal-badge");
@@ -1452,26 +1274,21 @@
             if (isWhisper) {
                 card.className = "max-w-md w-full bg-panel border-2 border-whisper rounded-3xl p-6 sm:p-7 text-center shadow-[0_0_50px_rgba(168,85,247,0.4)] space-y-4";
                 badge.className = "px-3 py-1 rounded-full font-mono text-[10px] font-bold uppercase tracking-widest bg-whisper/20 text-whisper border border-whisper/40";
-                badge.textContent = "PRIVATE CAPITOL WHISPER";
-                btn.className = "w-full py-3.5 rounded-2xl bg-whisper hover:bg-purple-400 text-white font-display text-sm font-bold tracking-wider uppercase transition";
+                badge.textContent = "PRIVATE CAPITOL TRANSMISSION // TARGETED INTEL";
+                btn.className = "w-full py-3.5 rounded-2xl bg-whisper hover:bg-purple-500 text-white font-display text-sm font-bold tracking-wider uppercase transition";
             } else if (isHazard) {
                 card.className = "max-w-md w-full bg-panel border-2 border-crimson rounded-3xl p-6 sm:p-7 text-center shadow-[0_0_50px_rgba(239,68,68,0.4)] space-y-4";
                 badge.className = "px-3 py-1 rounded-full font-mono text-[10px] font-bold uppercase tracking-widest bg-crimson/20 text-crimson border border-crimson/40";
-                badge.textContent = msg.type === "ENDED" ? "CAPITOL CEASEFIRE" : "ARENA HAZARD ALERT";
+                badge.textContent = "ARENA HAZARD ALERT";
                 btn.className = "w-full py-3.5 rounded-2xl bg-crimson hover:bg-red-500 text-white font-display text-sm font-bold tracking-wider uppercase transition";
-            } else if (isVictory) {
-                card.className = "max-w-md w-full bg-panel border-2 border-gold rounded-3xl p-6 sm:p-7 text-center shadow-[0_0_50px_rgba(234,179,8,0.4)] space-y-4";
-                badge.className = "px-3 py-1 rounded-full font-mono text-[10px] font-bold uppercase tracking-widest bg-gold/20 text-gold border border-gold/40";
-                badge.textContent = "VICTOR CROWNED";
-                btn.className = "w-full py-3.5 rounded-2xl bg-gold hover:bg-amber-400 text-obsidian font-display text-sm font-bold tracking-wider uppercase transition";
             } else {
                 card.className = "max-w-md w-full bg-panel border-2 border-cyan rounded-3xl p-6 sm:p-7 text-center shadow-[0_0_50px_rgba(6,182,212,0.35)] space-y-4";
                 badge.className = "px-3 py-1 rounded-full font-mono text-[10px] font-bold uppercase tracking-widest bg-cyan/20 text-cyan border border-cyan/40";
-                badge.textContent = "CAPITOL BROADCAST";
+                badge.textContent = msg.type === "VICTORY" ? "VICTOR CROWNED" : "CAPITOL BROADCAST";
                 btn.className = "w-full py-3.5 rounded-2xl bg-cyan hover:bg-cyan-400 text-obsidian font-display text-sm font-bold tracking-wider uppercase transition";
             }
 
-            document.getElementById("comms-modal-title").textContent = msg.title || "CAPITOL TRANSMISSION";
+            document.getElementById("comms-modal-title").textContent = msg.title || "CAPITOL DIRECTIVE";
             document.getElementById("comms-modal-body").textContent = msg.message || "";
             document.getElementById("comms-modal-time").textContent = msg.timestamp ? `TRANSMITTED AT ${msg.timestamp}` : "LIVE TRANSMISSION";
 
@@ -1486,36 +1303,9 @@
             modal.classList.remove("flex");
         };
 
-        function updatePinnedBanner() {
-            const banner = document.getElementById("pinned-banner");
-            const activeLatest = filteredAnnouncements.find(m => !m.cleared);
-
-            if (!activeLatest || !myPlayerId) {
-                banner.classList.add("hidden");
-                return;
-            }
-
-            const isWhisper = activeLatest.targetType === "SPECIFIC";
-            const isHazard = activeLatest.type === "HAZARD" || activeLatest.type === "ENDED";
-
-            banner.className = isWhisper
-                ? "bg-purple-950/90 border-b border-whisper/60 px-4 py-2.5"
-                : (isHazard ? "bg-red-950/90 border-b border-crimson/60 px-4 py-2.5" : "bg-amber-950/90 border-b border-gold/50 px-4 py-2.5");
-
-            const tag = document.getElementById("pinned-banner-tag");
-            tag.textContent = isWhisper ? "PRIVATE WHISPER" : (activeLatest.type || "BROADCAST");
-            tag.className = isWhisper
-                ? "px-1.5 py-0.5 rounded font-mono text-[9px] font-bold bg-whisper/25 text-whisper uppercase"
-                : (isHazard ? "px-1.5 py-0.5 rounded font-mono text-[9px] font-bold bg-crimson/25 text-crimson uppercase" : "px-1.5 py-0.5 rounded font-mono text-[9px] font-bold bg-gold/20 text-gold uppercase");
-
-            document.getElementById("pinned-banner-title").textContent = activeLatest.title || "CAPITOL DIRECTIVE";
-            document.getElementById("pinned-banner-body").textContent = activeLatest.message || "";
-            banner.classList.remove("hidden");
-        }
-
         window.openCommsDrawer = function() {
             unreadCommsCount = 0;
-            renderCommsDrawer();
+            updateCommsBadgeAndDrawer();
             const drawer = document.getElementById("comms-drawer");
             drawer.classList.remove("hidden");
             drawer.classList.add("flex");
@@ -1527,7 +1317,11 @@
             drawer.classList.remove("flex");
         };
 
-        function renderCommsDrawer() {
+        function persistSeenComms() {
+            sessionStorage.setItem("arena_seen_comms", JSON.stringify(Array.from(seenCommsIds).slice(-60)));
+        }
+
+        function updateCommsBadgeAndDrawer() {
             const badge = document.getElementById("comms-unread-badge");
             if (unreadCommsCount > 0) {
                 badge.textContent = unreadCommsCount;
@@ -1543,163 +1337,413 @@
             }
 
             listEl.innerHTML = filteredAnnouncements.map(m => {
-                const isWhisper = m.targetType === "SPECIFIC";
+                const isWhisper = m.targetType === "SPECIFIC" || m.type === "WHISPER";
+                const isHazard = m.type === "HAZARD";
                 return `
-                    <div class="p-3.5 rounded-2xl bg-obsidian border ${isWhisper ? "border-whisper/50" : "border-edge"} space-y-1.5">
+                    <div class="p-3.5 rounded-2xl bg-obsidian border ${isWhisper ? "border-whisper/50" : (isHazard ? "border-crimson/50" : "border-edge")} space-y-1.5">
                         <div class="flex items-center justify-between gap-2">
-                            <span class="px-2 py-0.5 rounded font-mono text-[9px] font-bold uppercase ${isWhisper ? "bg-whisper/20 text-whisper" : "bg-cyan/15 text-cyan"}">
-                                ${isWhisper ? "PRIVATE WHISPER" : escapeHtml(m.type || "BROADCAST")}
+                            <span class="px-2 py-0.5 rounded font-mono text-[9px] font-bold uppercase ${isWhisper ? "bg-whisper/20 text-whisper" : (isHazard ? "bg-crimson/20 text-crimson" : "bg-cyan/15 text-cyan")}">
+                                ${isWhisper ? "PRIVATE INTEL" : escapeHtml(m.type || "BROADCAST")}
                             </span>
                             <span class="font-mono text-[10px] text-slate-500">${escapeHtml(m.timestamp || "")}</span>
                         </div>
-                        <h4 class="font-display text-xs font-bold text-white uppercase">${escapeHtml(m.title)}</h4>
-                        <p class="text-xs text-slate-300 leading-relaxed whitespace-pre-line">${escapeHtml(m.message)}</p>
+                        <h4 class="font-display text-xs font-bold text-white uppercase">${escapeHtml(m.title || "CAPITOL DIRECTIVE")}</h4>
+                        <p class="text-xs text-slate-300 leading-relaxed whitespace-pre-line">${escapeHtml(m.message || "")}</p>
                     </div>
                 `;
             }).join("");
         }
 
         // =====================================================================
+        // 9. CAMERA-ONLY QR ELIMINATION SCANNER & ATOMIC TRANSACTION
+        // =====================================================================
+        window.toggleEliminationCamera = function() {
+            unlockAudioContext();
+            if (isElimCamActive) {
+                stopEliminationCamera();
+            } else {
+                startEliminationCamera();
+            }
+        };
+
+        async function startEliminationCamera() {
+            const me = playersList.find(p => p.id === myPlayerId);
+            if (!me || me.status !== "ALIVE" || arenaDoc.status !== "GAME_ACTIVE") {
+                showToast("Scanner is locked.", "crimson");
+                return;
+            }
+
+            const placeholder = document.getElementById("elim-cam-placeholder");
+            const label = document.getElementById("elim-cam-btn-label");
+            const feedback = document.getElementById("scanner-feedback-text");
+
+            try {
+                if (!elimScanner) {
+                    elimScanner = new Html5Qrcode("elim-qr-reader");
+                }
+                placeholder.classList.add("hidden");
+                label.textContent = "STOP CAMERA";
+                feedback.textContent = "SCANNING FOR TARGET QR...";
+                feedback.className = "text-cyan font-bold animate-pulse";
+                isElimCamActive = true;
+
+                await elimScanner.start(
+                    { facingMode: "environment" },
+                    { fps: 12, qrbox: { width: 230, height: 230 } },
+                    async (decodedText) => {
+                        if (elimScanCooldown) return;
+                        elimScanCooldown = true;
+                        setTimeout(() => { elimScanCooldown = false; }, 2400);
+
+                        await handleScannedEliminationQr(decodedText);
+                    },
+                    () => {}
+                );
+            } catch (err) {
+                isElimCamActive = false;
+                placeholder.classList.remove("hidden");
+                label.textContent = "START CAMERA";
+                feedback.textContent = "CAMERA PERMISSION REQUIRED";
+                feedback.className = "text-crimson font-bold";
+                showToast("Unable to access rear camera. Enable camera permissions in browser settings.", "crimson");
+            }
+        }
+
+        async function stopEliminationCamera() {
+            if (elimScanner && isElimCamActive) {
+                try {
+                    await elimScanner.stop();
+                } catch (e) {}
+            }
+            isElimCamActive = false;
+            const placeholder = document.getElementById("elim-cam-placeholder");
+            const label = document.getElementById("elim-cam-btn-label");
+            const feedback = document.getElementById("scanner-feedback-text");
+            if (placeholder) placeholder.classList.remove("hidden");
+            if (label) label.textContent = "START CAMERA";
+            if (feedback) {
+                feedback.textContent = "READY FOR TARGET QR";
+                feedback.className = "text-emerald font-bold";
+            }
+        }
+
+        async function handleScannedEliminationQr(rawQrText) {
+            const feedback = document.getElementById("scanner-feedback-text");
+            const parsed = parseQrPayload(rawQrText);
+
+            if (!parsed) {
+                feedback.textContent = "INVALID QR FORMAT";
+                feedback.className = "text-crimson font-bold";
+                showToast("Unrecognized QR code. Scan an official Arena shirt badge.", "crimson");
+                return;
+            }
+
+            if (parsed.roomId !== currentRoomId) {
+                feedback.textContent = "WRONG ARENA ROOM";
+                feedback.className = "text-crimson font-bold";
+                showToast(`Badge belongs to ${parsed.roomId}, not ${currentRoomId}.`, "crimson");
+                return;
+            }
+
+            if (parsed.playerId === myPlayerId) {
+                feedback.textContent = "SELF-SCAN BLOCKED";
+                feedback.className = "text-gold font-bold";
+                showToast("You cannot scan your own badge!", "gold");
+                return;
+            }
+
+            feedback.textContent = "VERIFYING TARGET SIGNATURE...";
+            feedback.className = "text-gold font-bold";
+
+            await executeAtomicQrElimination(parsed.playerId, parsed.secret);
+        }
+
+        async function executeAtomicQrElimination(targetId, scannedSecret) {
+            const feedback = document.getElementById("scanner-feedback-text");
+            const nowMs = Date.now();
+            const timeStr = new Date(nowMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+
+            try {
+                if (isLiveFirebase && db) {
+                    const arenaRef = doc(db, "arenas", currentRoomId);
+                    const hunterRef = doc(db, "arenas", currentRoomId, "players", myPlayerId);
+                    const targetRef = doc(db, "arenas", currentRoomId, "players", targetId);
+                    const logRef = doc(collection(db, "arenas", currentRoomId, "logs"));
+                    const victoryAnnRef = doc(db, "arenas", currentRoomId, "announcements", "GAME_ENDED_VICTORY");
+
+                    const aliveSnapshotBeforeTx = playersList.filter(p => p.status === "ALIVE");
+
+                    const txResult = await runTransaction(db, async (tx) => {
+                        const aSnap = await tx.get(arenaRef);
+                        const hSnap = await tx.get(hunterRef);
+                        const tSnap = await tx.get(targetRef);
+
+                        if (!aSnap.exists() || aSnap.data().status !== "GAME_ACTIVE") {
+                            return { ok: false, msg: "Arena is not active." };
+                        }
+                        if (!hSnap.exists() || hSnap.data().status !== "ALIVE") {
+                            return { ok: false, msg: "You are eliminated and cannot score kills." };
+                        }
+                        if (!tSnap.exists()) {
+                            return { ok: false, msg: "Target tribute not found." };
+                        }
+
+                        const hunterData = hSnap.data();
+                        const targetData = tSnap.data();
+
+                        if (targetData.secret !== scannedSecret) {
+                            return { ok: false, msg: "Invalid QR secret signature!" };
+                        }
+                        if (targetData.status === "DEAD") {
+                            return { ok: false, msg: `${targetData.name} is already eliminated!` };
+                        }
+
+                        // Mark target DEAD & credit hunter kill
+                        tx.update(targetRef, {
+                            status: "DEAD",
+                            eliminatedBy: myPlayerId,
+                            eliminatedByName: hunterData.name,
+                            eliminatedAt: serverTimestamp()
+                        });
+
+                        tx.update(hunterRef, {
+                            kills: (hunterData.kills || 0) + 1
+                        });
+
+                        // Name-only kill log
+                        tx.set(logRef, {
+                            type: "ELIMINATION",
+                            message: `${hunterData.name} eliminated ${targetData.name}`,
+                            timestamp: timeStr,
+                            createdAtMs: nowMs,
+                            createdAt: serverTimestamp()
+                        });
+
+                        // Check if this elimination leaves exactly 1 tribute standing
+                        const remainingSurvivors = aliveSnapshotBeforeTx.filter(p => p.id !== targetId);
+                        if (remainingSurvivors.length === 1) {
+                            const soleVictor = remainingSurvivors[0];
+                            tx.update(arenaRef, {
+                                status: "ENDED",
+                                victorId: soleVictor.id,
+                                victorName: soleVictor.name,
+                                winnerId: soleVictor.id,
+                                winnerName: soleVictor.name,
+                                endReason: "LAST_TRIBUTE_STANDING",
+                                endedAt: serverTimestamp()
+                            });
+
+                            tx.set(victoryAnnRef, {
+                                title: "VICTOR CROWNED",
+                                message: `${soleVictor.name} is the last tribute standing and has won the Games!`,
+                                type: "VICTORY",
+                                targetType: "ALL",
+                                recipients: [],
+                                cleared: false,
+                                timestamp: timeStr,
+                                createdAtMs: nowMs,
+                                createdAt: serverTimestamp()
+                            });
+                        }
+
+                        return { ok: true, targetName: targetData.name };
+                    });
+
+                    if (!txResult.ok) {
+                        feedback.textContent = "SCAN REJECTED";
+                        feedback.className = "text-crimson font-bold";
+                        showToast(txResult.msg, "crimson");
+                        return;
+                    }
+
+                    feedback.textContent = `CONFIRMED: ${txResult.targetName.toUpperCase()}`;
+                    feedback.className = "text-emerald font-bold";
+                } else {
+                    // Local Sandbox Mode Elimination
+                    const key = `arena_protocol_room_${currentRoomId}`;
+                    const store = JSON.parse(localStorage.getItem(key));
+                    if (!store || store.arenaDoc.status !== "GAME_ACTIVE") {
+                        showToast("Arena is not active.", "crimson");
+                        return;
+                    }
+                    const hunter = store.players.find(p => p.id === myPlayerId);
+                    const target = store.players.find(p => p.id === targetId);
+                    if (!hunter || hunter.status !== "ALIVE") {
+                        showToast("You are eliminated.", "crimson");
+                        return;
+                    }
+                    if (!target || target.secret !== scannedSecret) {
+                        showToast("Invalid QR secret signature!", "crimson");
+                        return;
+                    }
+                    if (target.status === "DEAD") {
+                        showToast(`${target.name} is already eliminated!`, "gold");
+                        return;
+                    }
+
+                    target.status = "DEAD";
+                    target.eliminatedBy = myPlayerId;
+                    target.eliminatedByName = hunter.name;
+                    target.eliminatedAt = timeStr;
+                    hunter.kills = (hunter.kills || 0) + 1;
+
+                    store.logs.unshift({
+                        type: "ELIMINATION",
+                        message: `${hunter.name} eliminated ${target.name}`,
+                        timestamp: timeStr,
+                        createdAtMs: nowMs
+                    });
+
+                    const remainingAlive = store.players.filter(p => p.status === "ALIVE");
+                    if (remainingAlive.length === 1) {
+                        const soleVictor = remainingAlive[0];
+                        store.arenaDoc.status = "ENDED";
+                        store.arenaDoc.victorId = soleVictor.id;
+                        store.arenaDoc.victorName = soleVictor.name;
+                        store.arenaDoc.winnerId = soleVictor.id;
+                        store.arenaDoc.winnerName = soleVictor.name;
+
+                        store.announcements.unshift({
+                            docId: "GAME_ENDED_VICTORY",
+                            title: "VICTOR CROWNED",
+                            message: `${soleVictor.name} is the last tribute standing and has won the Games!`,
+                            type: "VICTORY",
+                            targetType: "ALL",
+                            recipients: [],
+                            cleared: false,
+                            timestamp: timeStr,
+                            createdAtMs: nowMs
+                        });
+                    }
+
+                    localStorage.setItem(key, JSON.stringify(store));
+                    if (sandboxChannel) sandboxChannel.postMessage({ roomId: currentRoomId });
+                    loadSandboxState(currentRoomId);
+                    feedback.textContent = `CONFIRMED: ${target.name.toUpperCase()}`;
+                    feedback.className = "text-emerald font-bold";
+                }
+            } catch (err) {
+                console.error("Elimination transaction error:", err);
+                feedback.textContent = "TRANSACTION FAILED";
+                feedback.className = "text-crimson font-bold";
+                showToast("Network error during elimination scan. Try again.", "crimson");
+            }
+        }
+
+        // =====================================================================
         // 10. FOUR-STATE HUD & ROSTER RENDERING
         // =====================================================================
-        window.setRosterFilter = function(f) {
-            rosterFilter = f;
-            ["ALL", "ALIVE", "DEAD"].forEach(k => {
-                const btn = document.getElementById(`tab-roster-${k}`);
+        window.setRosterFilter = function(filterVal) {
+            rosterFilter = filterVal;
+            ["ALL", "ALIVE", "DEAD"].forEach(f => {
+                const btn = document.getElementById(`tab-roster-${f}`);
                 if (btn) {
-                    btn.className = k === f
-                        ? "px-2.5 py-1 rounded-lg bg-cyan/20 text-cyan font-bold"
+                    btn.className = f === filterVal
+                        ? "px-2.5 py-1 rounded-lg bg-emerald/20 text-emerald font-bold"
                         : "px-2.5 py-1 rounded-lg text-slate-400";
                 }
             });
-            renderHudRoster();
+            renderRosterList();
         };
 
         function renderHud() {
             const alivePlayers = playersList.filter(p => p.status === "ALIVE");
-            document.getElementById("header-survivor-counter").textContent =
-                playersList.length > 0 ? `ALIVE: ${alivePlayers.length} / ${playersList.length}` : "ALIVE: -- / --";
+            const deadPlayers = playersList.filter(p => p.status === "DEAD");
+            const me = playersList.find(p => p.id === myPlayerId);
 
-            const loginScreen = document.getElementById("screen-login");
-            const hudScreen = document.getElementById("screen-hud");
-            const headerCommsBtn = document.getElementById("header-comms-btn");
+            document.getElementById("header-survivor-counter").textContent = `ALIVE: ${alivePlayers.length} / ${playersList.length}`;
+            document.getElementById("hud-stat-alive").textContent = alivePlayers.length;
+            document.getElementById("hud-stat-dead").textContent = deadPlayers.length;
+            document.getElementById("hud-stat-kills").textContent = me ? (me.kills || 0) : 0;
 
-            const me = myPlayerId ? playersList.find(p => p.id === myPlayerId) : null;
-
-            if (!myPlayerId || !me) {
-                loginScreen.classList.remove("hidden");
-                hudScreen.classList.add("hidden");
-                hudScreen.classList.remove("flex");
-                headerCommsBtn.classList.add("hidden");
-                headerCommsBtn.classList.remove("flex");
-                return;
-            }
-
-            loginScreen.classList.add("hidden");
-            hudScreen.classList.remove("hidden");
-            hudScreen.classList.add("flex");
-            headerCommsBtn.classList.remove("hidden");
-            headerCommsBtn.classList.add("flex");
+            if (!me) return;
 
             document.getElementById("hud-tribute-name").textContent = me.name;
             document.getElementById("hud-badge-id").textContent = me.id;
-            document.getElementById("hud-district-pill").textContent = (me.district || "DISTRICT").toUpperCase();
-            document.getElementById("hud-kills-count").textContent = me.kills || 0;
+            document.getElementById("hud-district-pill").textContent = (me.district || "District").toUpperCase();
 
             const idCard = document.getElementById("hud-identity-card");
             const statusPill = document.getElementById("hud-status-pill");
+
             const standbyCard = document.getElementById("state-standby-card");
-            const scannerCard = document.getElementById("state-scanner-card");
             const fallenCard = document.getElementById("state-fallen-card");
             const victorMeCard = document.getElementById("state-victor-me-card");
             const victorOtherCard = document.getElementById("state-victor-other-card");
             const haltedCard = document.getElementById("state-halted-card");
+            const scannerCard = document.getElementById("state-scanner-card");
 
-            [standbyCard, scannerCard, fallenCard, victorMeCard, victorOtherCard, haltedCard].forEach(el => {
-                el.classList.add("hidden");
-            });
+            // Hide all sub-cards first
+            [standbyCard, fallenCard, victorMeCard, victorOtherCard, haltedCard, scannerCard].forEach(el => el.classList.add("hidden"));
 
-            const status = arenaDoc.status || "REGISTRATION_OPEN";
-            const victorId = arenaDoc.victorId || arenaDoc.winnerId || null;
-            const victorName = arenaDoc.victorName || arenaDoc.winnerName || null;
+            const phase = arenaDoc.status;
+            const victorId = arenaDoc.victorId || arenaDoc.winnerId;
+            const victorName = arenaDoc.victorName || arenaDoc.winnerName;
 
-            if (status === "ENDED") {
+            if (phase === "ENDED") {
                 if (isElimCamActive) stopEliminationCamera();
                 idCard.className = "bg-panel border-2 border-gold rounded-3xl p-5 shadow-xl space-y-4 transition-all";
+                statusPill.className = "px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold bg-gold/20 text-gold border border-gold/50";
+                statusPill.textContent = "GAMES ENDED";
 
-                const amIVictor = (victorId && victorId === me.id) || (me.status === "ALIVE" && alivePlayers.length === 1);
-                if (amIVictor) {
-                    statusPill.className = "px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold bg-gold/20 text-gold border border-gold";
-                    statusPill.textContent = "STATUS: VICTOR";
+                if (victorId && victorId === me.id) {
                     victorMeCard.classList.remove("hidden");
-                } else if (victorId || victorName) {
-                    statusPill.className = me.status === "ALIVE"
-                        ? "px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold bg-emerald/15 text-emerald border border-emerald/40"
-                        : "px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold bg-crimson/15 text-crimson border border-crimson/40";
-                    statusPill.textContent = me.status === "ALIVE" ? "STATUS: SURVIVOR" : "STATUS: FALLEN";
-
-                    const vObj = playersList.find(p => p.id === victorId);
-                    document.getElementById("ended-victor-name").textContent = victorName || (vObj ? vObj.name : "TRIBUTE");
+                } else if (victorName) {
+                    document.getElementById("ended-victor-name").textContent = victorName;
                     victorOtherCard.classList.remove("hidden");
                 } else {
-                    statusPill.className = "px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold bg-gold/15 text-gold border border-gold/40";
-                    statusPill.textContent = "STATUS: CEASEFIRE";
                     haltedCard.classList.remove("hidden");
                 }
             } else if (me.status === "DEAD") {
-                markDeviceEliminatedInRoom(currentRoomId);
                 if (isElimCamActive) stopEliminationCamera();
                 idCard.className = "bg-panel border-2 border-crimson rounded-3xl p-5 shadow-[0_0_35px_rgba(239,68,68,0.25)] space-y-4 transition-all";
                 statusPill.className = "px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold bg-crimson/20 text-crimson border border-crimson/50";
                 statusPill.textContent = "STATUS: FALLEN";
 
-                // Name-only eliminator line (NO bracketed Badge IDs)
-                const killerObj = playersList.find(k => k.id === me.eliminatedBy);
-                const killerLabel = me.eliminatedByName
-                    ? me.eliminatedByName
-                    : (killerObj ? killerObj.name : (me.eliminatedBy || "Capitol Gamemaker"));
-                document.getElementById("fallen-eliminator-line").innerHTML = `Eliminated by <strong class="text-gold">${escapeHtml(killerLabel)}</strong>`;
+                const killerName = me.eliminatedByName || me.eliminatedBy || "Capitol Command";
+                document.getElementById("fallen-eliminator-line").innerHTML = `Eliminated by <strong class="text-gold">${escapeHtml(killerName)}</strong>`;
                 fallenCard.classList.remove("hidden");
-            } else if (status === "REGISTRATION_OPEN") {
+            } else if (phase === "REGISTRATION_OPEN") {
                 if (isElimCamActive) stopEliminationCamera();
-                idCard.className = "bg-panel border-2 border-gold/50 rounded-3xl p-5 shadow-xl space-y-4 transition-all";
+                idCard.className = "bg-panel border-2 border-gold/60 rounded-3xl p-5 shadow-xl space-y-4 transition-all";
                 statusPill.className = "px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold bg-gold/15 text-gold border border-gold/40";
                 statusPill.textContent = "STATUS: STANDBY";
                 standbyCard.classList.remove("hidden");
             } else {
-                // GAME_ACTIVE && ALIVE
-                idCard.className = "bg-panel border-2 border-cyan/50 rounded-3xl p-5 shadow-xl space-y-4 transition-all";
-                statusPill.className = "px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold bg-cyan/15 text-cyan border border-cyan/40";
-                statusPill.textContent = "STATUS: ACTIVE HUNTER";
+                // GAME_ACTIVE & ALIVE -> Unlock Camera QR Elimination Scanner
+                idCard.className = "bg-panel border-2 border-emerald/55 rounded-3xl p-5 shadow-xl space-y-4 transition-all";
+                statusPill.className = "px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold bg-emerald/15 text-emerald border border-emerald/40";
+                statusPill.textContent = "STATUS: ALIVE";
                 scannerCard.classList.remove("hidden");
             }
 
-            renderHudRoster();
+            renderRosterList();
             lucide.createIcons();
         }
 
-        function renderHudRoster() {
+        function renderRosterList() {
             const listEl = document.getElementById("hud-roster-list");
-            const filtered = playersList.filter(p => rosterFilter === "ALL" ? true : p.status === rosterFilter);
+            const visible = playersList.filter(p => rosterFilter === "ALL" || p.status === rosterFilter);
 
-            if (filtered.length === 0) {
-                listEl.innerHTML = `<p class="text-xs text-slate-500 italic text-center py-6">No tributes in this category.</p>`;
+            if (visible.length === 0) {
+                listEl.innerHTML = `<p class="text-xs text-slate-500 italic text-center py-6">No tributes in this filter.</p>`;
                 return;
             }
 
-            listEl.innerHTML = filtered.map(p => {
+            listEl.innerHTML = visible.map(p => {
                 const isAlive = p.status === "ALIVE";
                 const isMe = p.id === myPlayerId;
                 return `
-                    <div class="p-3 rounded-2xl bg-obsidian border ${isMe ? "border-cyan/50" : "border-edge"} flex items-center justify-between gap-2">
+                    <div class="px-3.5 py-2.5 rounded-2xl bg-obsidian border ${isAlive ? "border-edge" : "border-crimson/30 opacity-75"} flex items-center justify-between gap-2">
                         <div class="min-w-0">
                             <div class="flex items-center gap-1.5">
-                                <span class="text-xs font-bold text-white truncate">${escapeHtml(p.name)}</span>
-                                ${isMe ? `<span class="px-1.5 py-0.2 rounded bg-cyan/20 text-cyan font-mono text-[9px] font-bold">YOU</span>` : ""}
+                                <span class="text-xs font-bold ${isAlive ? "text-white" : "text-slate-400 line-through"} truncate">${escapeHtml(p.name)}</span>
+                                ${isMe ? `<span class="px-1.5 py-0.2 rounded bg-emerald/20 text-emerald font-mono text-[9px] font-bold">YOU</span>` : ""}
                             </div>
-                            <p class="font-mono text-[10px] text-slate-400 truncate">${escapeHtml(p.district || "District")} • Kills: ${p.kills || 0}</p>
+                            <p class="font-mono text-[10px] text-slate-500 truncate">
+                                ${escapeHtml(p.district || "District")}${!isAlive && p.eliminatedByName ? ` • Fallen to ${escapeHtml(p.eliminatedByName)}` : ""}
+                            </p>
                         </div>
-                        <span class="px-2 py-0.5 rounded-full font-mono text-[10px] font-bold shrink-0 ${isAlive ? "bg-emerald/15 text-emerald border border-emerald/30" : "bg-crimson/15 text-crimson border border-crimson/30"}">
+                        <span class="px-2 py-0.5 rounded-full font-mono text-[9px] font-bold shrink-0 ${isAlive ? "bg-emerald/15 text-emerald" : "bg-crimson/15 text-crimson"}">
                             ${isAlive ? "ALIVE" : "FALLEN"}
                         </span>
                     </div>
@@ -1708,25 +1752,23 @@
         }
 
         // =====================================================================
-        // 11. TOASTS & ESCAPE HELPER
+        // 11. TOAST & SANITIZATION HELPERS
         // =====================================================================
         function showToast(message, tone = "emerald") {
             const container = document.getElementById("toast-container");
             const styles = {
                 emerald: "bg-panel border-emerald/60 text-emerald",
-                gold: "bg-panel border-gold/60 text-gold",
                 crimson: "bg-panel border-crimson/60 text-crimson",
-                cyan: "bg-panel border-cyan/60 text-cyan"
+                gold: "bg-panel border-gold/60 text-gold"
             };
             const el = document.createElement("div");
-            el.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-2xl font-mono text-xs font-bold ${styles[tone] || styles.emerald}`;
+            el.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-2xl font-mono text-xs font-bold transition-opacity duration-300 ${styles[tone] || styles.emerald}`;
             el.textContent = message;
             container.appendChild(el);
-
             setTimeout(() => {
                 el.style.opacity = "0";
                 setTimeout(() => el.remove(), 300);
-            }, 3400);
+            }, 3500);
         }
 
         function escapeHtml(str) {
