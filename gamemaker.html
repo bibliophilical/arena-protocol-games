@@ -8,15 +8,12 @@
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
 
-    <!-- Google Fonts: Orbitron, Inter, JetBrains Mono -->
+    <!-- Google Fonts: Cinzel, Rajdhani, JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Orbitron:wght@600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=JetBrains+Mono:wght@500;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
 
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-
-    <!-- QRCode.js for High-Contrast Printable Shirt Badges -->
+    <!-- QRCode.js for scannable shirt badges -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
     <script>
@@ -25,17 +22,18 @@
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        display: ['Orbitron', 'sans-serif'],
+                        display: ['Cinzel', 'serif'],
+                        sans: ['Rajdhani', 'sans-serif'],
                         mono: ['JetBrains Mono', 'monospace'],
                     },
                     colors: {
-                        obsidian: '#090b10',
-                        panel: '#10141e',
-                        edge: '#1e2536',
+                        obsidian: '#090d16',
+                        panel: '#101726',
+                        borderline: '#1f2b42',
                         gold: '#eab308',
                         crimson: '#ef4444',
                         emerald: '#10b981',
+                        cyan: '#06b6d4',
                         whisper: '#a855f7',
                     }
                 }
@@ -45,577 +43,439 @@
 
     <style>
         body {
-            background-color: #090b10;
+            background-color: #090d16;
             color: #e2e8f0;
         }
-        .bg-capitol-grid {
+        .bg-command-grid {
             background-size: 32px 32px;
             background-image:
-                linear-gradient(to right, rgba(30, 37, 54, 0.35) 1px, transparent 1px),
-                linear-gradient(to bottom, rgba(30, 37, 54, 0.35) 1px, transparent 1px);
+                linear-gradient(to right, rgba(31, 43, 66, 0.35) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(31, 43, 66, 0.35) 1px, transparent 1px);
         }
-        .qr-canvas-wrap img, .qr-canvas-wrap canvas {
+        .qr-box img, .qr-box canvas {
             margin: 0 auto;
             display: block;
         }
 
-        /* Print Stylesheet: Outputs crisp cut-out white shirt badges with black QR codes */
+        /* Dedicated Print Stylesheet for Physical Shirt Badges */
         @media print {
             body * {
                 visibility: hidden !important;
             }
-            #printable-badges-grid, #printable-badges-grid * {
+            #print-sheet-container, #print-sheet-container * {
                 visibility: visible !important;
             }
-            #printable-badges-grid {
+            #print-sheet-container {
                 position: absolute !important;
                 left: 0 !important;
                 top: 0 !important;
                 width: 100% !important;
                 display: grid !important;
                 grid-template-columns: repeat(2, 1fr) !important;
-                gap: 20px !important;
+                gap: 16px !important;
                 padding: 16px !important;
                 background: #ffffff !important;
             }
-            .shirt-badge-item {
-                border: 3px dashed #000000 !important;
+            .badge-print-card {
+                border: 3px solid #000000 !important;
                 border-radius: 12px !important;
-                padding: 20px !important;
+                padding: 16px !important;
                 background: #ffffff !important;
                 color: #000000 !important;
                 page-break-inside: avoid !important;
-                box-shadow: none !important;
+                text-align: center !important;
             }
-            .shirt-badge-item * {
+            .badge-print-card * {
                 color: #000000 !important;
-                border-color: #000000 !important;
             }
         }
     </style>
 </head>
-<body class="bg-capitol-grid min-h-screen flex flex-col font-sans antialiased selection:bg-gold/30 selection:text-amber-200">
+<body class="bg-command-grid min-h-screen flex flex-col font-sans antialiased selection:bg-gold/30 selection:text-gold">
 
-    <!-- ==================== TOAST NOTIFICATION STACK ==================== -->
-    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+    <!-- ==================== TOAST NOTIFICATION CONTAINER ==================== -->
+    <div id="toast-stack" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
 
     <!-- ==================== CUSTOM CONFIRMATION MODAL ==================== -->
     <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-        <div class="max-w-md w-full bg-panel border border-edge rounded-2xl p-6 shadow-2xl">
-            <div class="flex items-center gap-3 text-gold mb-3">
-                <i data-lucide="alert-triangle" class="w-6 h-6"></i>
-                <h3 id="confirm-title" class="font-display text-lg font-bold text-white uppercase">Confirm Action</h3>
-            </div>
-            <p id="confirm-message" class="text-slate-300 text-sm leading-relaxed mb-6">Are you sure?</p>
-            <div class="flex justify-end gap-3">
-                <button type="button" onclick="resolveConfirm(false)" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition">
-                    Cancel
+        <div class="max-w-md w-full bg-panel border border-gold/40 rounded-2xl p-6 shadow-2xl space-y-4">
+            <h3 id="confirm-modal-title" class="font-display text-lg font-bold text-gold uppercase">Confirm Directive</h3>
+            <p id="confirm-modal-body" class="text-sm text-slate-300 leading-relaxed">Are you sure you want to execute this directive?</p>
+            <div class="flex justify-end gap-3 pt-2">
+                <button type="button" onclick="resolveConfirmModal(false)" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-mono text-xs font-bold transition">
+                    CANCEL
                 </button>
-                <button type="button" id="confirm-yes-btn" onclick="resolveConfirm(true)" class="px-5 py-2.5 rounded-xl bg-crimson hover:bg-red-500 text-white text-xs font-bold transition">
-                    Confirm
+                <button type="button" id="confirm-modal-ok" onclick="resolveConfirmModal(true)" class="px-5 py-2 rounded-xl bg-crimson hover:bg-red-500 text-white font-mono text-xs font-bold transition">
+                    EXECUTE
                 </button>
             </div>
         </div>
     </div>
 
-    <!-- ==================== INDIVIDUAL QR BADGE PREVIEW MODAL ==================== -->
-    <div id="qr-preview-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-sm" onclick="closeQrPreviewModal()">
+    <!-- ==================== QR INSPECT MODAL ==================== -->
+    <div id="qr-inspect-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-sm" onclick="closeQrInspect()">
         <div class="max-w-sm w-full bg-panel border-2 border-gold rounded-2xl p-6 text-center shadow-2xl space-y-4" onclick="event.stopPropagation()">
-            <div class="flex items-center justify-between border-b border-edge pb-3">
-                <span class="font-mono text-xs font-bold text-gold uppercase">TRIBUTE SHIRT BADGE</span>
-                <button type="button" onclick="closeQrPreviewModal()" class="p-1 rounded-lg bg-obsidian text-slate-400 hover:text-white">
-                    <i data-lucide="x" class="w-4 h-4"></i>
-                </button>
+            <p class="font-mono text-[10px] tracking-[0.25em] text-gold uppercase">CAPITOL BADGE CREDENTIAL</p>
+            <h3 id="inspect-tribute-name" class="font-display text-2xl font-bold text-white uppercase">TRIBUTE NAME</h3>
+            <p id="inspect-tribute-district" class="font-mono text-xs text-slate-400">DISTRICT</p>
+            <div class="bg-white p-4 rounded-2xl inline-block mx-auto shadow-inner">
+                <div id="inspect-qr-canvas" class="qr-box"></div>
             </div>
-            <div>
-                <h3 id="preview-tribute-name" class="font-display text-xl font-bold text-white uppercase">Tribute</h3>
-                <p id="preview-tribute-group" class="font-mono text-xs text-slate-400 mt-0.5">District</p>
+            <div class="p-3 rounded-xl bg-obsidian border border-borderline font-mono text-xs space-y-1">
+                <p class="text-gold font-bold" id="inspect-badge-id">TRB-001</p>
+                <p class="text-slate-400 text-[11px]" id="inspect-secret-code">SECRET: XXXXXX</p>
+                <p class="text-slate-500 text-[10px] break-all" id="inspect-payload">ARENA|ARENA-01|TRB-001|XXXXXX</p>
             </div>
-            <div id="preview-qr-target" class="qr-canvas-wrap bg-white p-4 rounded-2xl inline-block mx-auto shadow-inner"></div>
-            <div class="p-3 rounded-xl bg-obsidian border border-edge font-mono text-xs space-y-1">
-                <p class="text-white font-bold" id="preview-tribute-id">TRB-001</p>
-                <p class="text-[10px] text-slate-400 break-all" id="preview-qr-payload">ARENA|ARENA-01|TRB-001|SECRET</p>
-            </div>
-            <button type="button" onclick="closeQrPreviewModal()" class="w-full py-2.5 rounded-xl bg-gold hover:bg-amber-400 text-obsidian font-mono text-xs font-bold transition">
-                CLOSE PREVIEW
+            <button type="button" onclick="closeQrInspect()" class="w-full py-2.5 rounded-xl bg-gold hover:bg-amber-400 text-obsidian font-mono text-xs font-bold uppercase transition">
+                CLOSE
             </button>
         </div>
     </div>
 
-    <!-- ==================== TOP COMMAND HEADER ==================== -->
-    <header class="sticky top-0 z-30 bg-obsidian/95 backdrop-blur-md border-b border-edge">
+    <!-- ==================== TOP CAPITOL HEADER & ROOM BAR ==================== -->
+    <header class="sticky top-0 z-30 bg-obsidian/95 backdrop-blur-md border-b border-borderline">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
-            <!-- Brand & Connection Telemetry -->
             <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-gold to-amber-600 flex items-center justify-center text-obsidian shadow-lg shadow-gold/20 shrink-0">
-                    <i data-lucide="shield-alert" class="w-6 h-6"></i>
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-gold to-amber-600 flex items-center justify-center text-obsidian font-display font-extrabold text-xl shadow-lg shadow-gold/20">
+                    C
                 </div>
                 <div>
-                    <div class="flex flex-wrap items-center gap-2">
-                        <h1 class="font-display text-base sm:text-lg font-extrabold tracking-wider text-white">
-                            CAPITOL COMMAND
-                        </h1>
-                        <span id="sync-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-amber-500/15 text-gold border border-gold/30">
-                            <span class="w-1.5 h-1.5 rounded-full bg-gold animate-pulse"></span> INITIALIZING...
+                    <div class="flex items-center gap-2.5">
+                        <h1 class="font-display text-lg sm:text-xl font-bold tracking-wider text-white">CAPITOL COMMAND</h1>
+                        <span id="conn-pill" class="px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold bg-gold/15 text-gold border border-gold/40">
+                            CONNECTING...
                         </span>
                     </div>
-                    <div class="flex flex-wrap items-center gap-3 mt-1 font-mono text-[11px]">
-                        <span class="text-slate-400">STATE: <strong id="header-arena-state" class="text-emerald">REGISTRATION_OPEN</strong></span>
-                        <span class="text-slate-600">|</span>
-                        <span class="text-emerald">ALIVE: <strong id="header-alive-count">0</strong></span>
-                        <span class="text-crimson">FALLEN: <strong id="header-fallen-count">0</strong></span>
-                        <span class="text-slate-300">TOTAL: <strong id="header-total-count">0</strong></span>
-                    </div>
+                    <p class="font-mono text-[11px] text-slate-400">GAMEMAKER ARENA CONTROL &amp; QR BADGE FACTORY</p>
                 </div>
             </div>
 
             <!-- Room ID Switcher -->
-            <div class="flex items-center gap-2 bg-panel border border-edge rounded-xl px-3 py-1.5">
-                <span class="font-mono text-[11px] text-slate-400 uppercase">ROOM:</span>
-                <input type="text" id="room-id-input" value="ARENA-01" maxlength="20" oninput="this.value = this.value.toUpperCase()" class="w-28 bg-transparent font-mono text-sm font-bold text-gold uppercase focus:outline-none border-b border-dashed border-gold/40 focus:border-gold">
-                <button type="button" onclick="switchArenaRoom()" class="px-3 py-1 rounded-lg bg-gold hover:bg-amber-400 text-obsidian font-mono text-xs font-bold transition">
+            <div class="flex items-center gap-2 bg-panel p-1.5 rounded-xl border border-borderline">
+                <label for="room-id-input" class="font-mono text-[11px] text-slate-400 pl-2 uppercase">ROOM:</label>
+                <input type="text" id="room-id-input" value="ARENA-01" maxlength="20" oninput="this.value = this.value.toUpperCase()" onkeydown="if(event.key==='Enter') connectArenaRoom()" class="w-28 sm:w-32 px-2.5 py-1.5 rounded-lg bg-obsidian border border-borderline font-mono text-xs font-bold text-gold uppercase focus:outline-none focus:border-gold">
+                <button type="button" onclick="connectArenaRoom()" class="px-3.5 py-1.5 rounded-lg bg-gold hover:bg-amber-400 text-obsidian font-mono text-xs font-bold transition">
                     CONNECT
                 </button>
-                <button type="button" onclick="copyRoomId()" title="Copy Arena Room ID" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white transition">
-                    <i data-lucide="copy" class="w-4 h-4"></i>
-                </button>
             </div>
-        </div>
-
-        <!-- Primary 3-Tab Navigation -->
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 border-t border-edge/60 flex overflow-x-auto gap-1.5 py-2">
-            <button type="button" onclick="switchTab('roster')" id="tab-btn-roster" class="px-4 py-2 rounded-xl font-mono text-xs font-bold bg-gold/20 text-gold border border-gold/40 flex items-center gap-2 whitespace-nowrap transition">
-                <i data-lucide="qr-code" class="w-4 h-4"></i>
-                <span>ROSTER &amp; QR FACTORY</span>
-            </button>
-            <button type="button" onclick="switchTab('announcement')" id="tab-btn-announcement" class="px-4 py-2 rounded-xl font-mono text-xs font-bold text-slate-400 hover:text-white flex items-center gap-2 whitespace-nowrap transition">
-                <i data-lucide="megaphone" class="w-4 h-4"></i>
-                <span>ANNOUNCEMENT</span>
-            </button>
-            <button type="button" onclick="switchTab('killfeed')" id="tab-btn-killfeed" class="px-4 py-2 rounded-xl font-mono text-xs font-bold text-slate-400 hover:text-white flex items-center gap-2 whitespace-nowrap transition">
-                <i data-lucide="flame" class="w-4 h-4"></i>
-                <span>KILL FEED &amp; LOGS</span>
-                <span id="tab-kill-badge" class="px-1.5 py-0.2 rounded bg-crimson/20 text-crimson text-[10px]">0</span>
-            </button>
         </div>
     </header>
 
-    <!-- ==================== MAIN COMMAND WORKSPACE ==================== -->
+    <!-- ==================== MAIN COMMAND CONTAINER ==================== -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
 
-        <!-- VICTOR CROWNED / GAMES CONCLUDED GOLDEN BANNER -->
-        <section id="victor-banner" class="hidden rounded-2xl bg-gradient-to-r from-amber-950/90 via-yellow-900/60 to-amber-950/90 border-2 border-gold p-5 sm:p-6 shadow-[0_0_50px_rgba(234,179,8,0.3)] relative overflow-hidden">
-            <div class="flex flex-col md:flex-row items-center justify-between gap-4">
-                <div class="flex items-center gap-4 text-center md:text-left">
-                    <div class="w-14 h-14 rounded-2xl bg-gold/20 border-2 border-gold flex items-center justify-center text-gold shrink-0 shadow-lg shadow-gold/20">
-                        <i data-lucide="crown" class="w-8 h-8"></i>
+        <!-- VICTOR CROWNED CELEBRATION BANNER (Shown when ENDED with a victor) -->
+        <div id="victor-banner" class="hidden rounded-2xl bg-gradient-to-r from-amber-950/90 via-yellow-900/70 to-amber-950/90 border-2 border-gold p-5 sm:p-6 shadow-[0_0_45px_rgba(234,179,8,0.25)] flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="text-center sm:text-left">
+                <p class="font-mono text-xs font-bold tracking-[0.25em] text-gold uppercase">GAMES CONCLUDED // LAST TRIBUTE STANDING</p>
+                <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-white uppercase mt-1">
+                    VICTOR CROWNED: <span id="victor-banner-name" class="text-gold">TRIBUTE</span>
+                </h2>
+                <p class="text-sm text-amber-100/90 mt-0.5">All QR scanners are locked and the Victory Broadcast has been transmitted to every terminal.</p>
+            </div>
+            <span class="px-4 py-2 rounded-xl bg-gold text-obsidian font-mono text-xs font-bold uppercase tracking-wider shrink-0">
+                ARENA CHAMPION
+            </span>
+        </div>
+
+        <!-- LIVE TELEMETRY KPI STRIP & LIFECYCLE CONTROLS -->
+        <section class="bg-panel border border-borderline rounded-2xl p-5 shadow-xl space-y-5">
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+                <div class="p-4 rounded-xl bg-obsidian border border-borderline">
+                    <p class="font-mono text-[11px] text-slate-400 uppercase">TOTAL TRIBUTES</p>
+                    <p id="kpi-total" class="font-display text-3xl font-bold text-white mt-1">0</p>
+                </div>
+                <div class="p-4 rounded-xl bg-obsidian border border-emerald/30">
+                    <p class="font-mono text-[11px] text-emerald uppercase">ALIVE SURVIVORS</p>
+                    <p id="kpi-alive" class="font-display text-3xl font-bold text-emerald mt-1">0</p>
+                </div>
+                <div class="p-4 rounded-xl bg-obsidian border border-crimson/30">
+                    <p class="font-mono text-[11px] text-crimson uppercase">FALLEN TRIBUTES</p>
+                    <p id="kpi-dead" class="font-display text-3xl font-bold text-crimson mt-1">0</p>
+                </div>
+                <div class="p-4 rounded-xl bg-obsidian border border-gold/30">
+                    <p class="font-mono text-[11px] text-gold uppercase">ARENA PHASE</p>
+                    <p id="kpi-status" class="font-mono text-base sm:text-lg font-bold text-gold mt-2 truncate">REGISTRATION_OPEN</p>
+                </div>
+            </div>
+
+            <!-- Lifecycle Control Buttons -->
+            <div class="pt-4 border-t border-borderline flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <button type="button" id="btn-status-reg" onclick="changeArenaStatus('REGISTRATION_OPEN')" class="px-4 py-2.5 rounded-xl font-mono text-xs font-bold border transition">
+                        1. OPEN REGISTRATION
+                    </button>
+                    <button type="button" id="btn-status-active" onclick="changeArenaStatus('GAME_ACTIVE')" class="px-4 py-2.5 rounded-xl font-mono text-xs font-bold border transition">
+                        2. LOCK QR &amp; START GAME
+                    </button>
+                    <button type="button" id="btn-status-ended" onclick="promptEndGame()" class="px-4 py-2.5 rounded-xl font-mono text-xs font-bold border transition">
+                        3. END GAME
+                    </button>
+                </div>
+
+                <button type="button" onclick="promptResetArena()" class="px-4 py-2.5 rounded-xl bg-red-950/70 hover:bg-red-900/80 border border-crimson/50 text-crimson font-mono text-xs font-bold transition">
+                    RESET ARENA
+                </button>
+            </div>
+        </section>
+
+        <!-- THREE-TAB NAVIGATION BAR -->
+        <nav class="flex flex-wrap items-center gap-2 bg-panel p-1.5 rounded-2xl border border-borderline">
+            <button type="button" id="tab-btn-roster" onclick="switchCommandTab('roster')" class="flex-1 sm:flex-initial px-5 py-2.5 rounded-xl font-mono text-xs font-bold bg-gold text-obsidian transition">
+                ROSTER &amp; QR FACTORY
+            </button>
+            <button type="button" id="tab-btn-announcement" onclick="switchCommandTab('announcement')" class="flex-1 sm:flex-initial px-5 py-2.5 rounded-xl font-mono text-xs font-bold text-slate-400 hover:text-white transition">
+                ANNOUNCEMENT
+            </button>
+            <button type="button" id="tab-btn-logs" onclick="switchCommandTab('logs')" class="flex-1 sm:flex-initial px-5 py-2.5 rounded-xl font-mono text-xs font-bold text-slate-400 hover:text-white transition">
+                KILL FEED &amp; LOGS
+            </button>
+        </nav>
+
+        <!-- ===================================================================== -->
+        <!-- TAB 1: ROSTER & QR FACTORY                                            -->
+        <!-- ===================================================================== -->
+        <section id="tab-panel-roster" class="space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+                <!-- Left: QR Factory & Cap Controls (4 cols) -->
+                <div class="lg:col-span-4 space-y-5">
+                    <!-- Max Tribute Cap Card -->
+                    <div class="bg-panel border border-borderline rounded-2xl p-5 shadow-xl space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-display text-sm font-bold text-white uppercase">TRIBUTE QUOTA CAP</h3>
+                            <span id="cap-counter-pill" class="font-mono text-xs font-bold text-gold">0 / 30</span>
+                        </div>
+                        <div class="flex gap-2">
+                            <input type="number" id="max-tributes-input" min="2" max="500" value="30" class="w-full px-3.5 py-2 rounded-xl bg-obsidian border border-borderline font-mono text-sm font-bold text-white focus:outline-none focus:border-gold">
+                            <button type="button" onclick="updateMaxTributesCap()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-borderline font-mono text-xs font-bold text-gold transition">
+                                SET CAP
+                            </button>
+                        </div>
                     </div>
-                    <div>
-                        <p class="font-mono text-xs font-bold uppercase tracking-[0.2em] text-gold">
-                            VICTOR CROWNED // GAMES CONCLUDED
-                        </p>
-                        <h2 id="victor-banner-name" class="font-display text-2xl sm:text-3xl font-extrabold text-white uppercase mt-0.5">
-                            TRIBUTE NAME
-                        </h2>
-                        <p id="victor-banner-meta" class="font-mono text-xs sm:text-sm text-amber-200 mt-1">
-                            BADGE ID: TRB-001 • ELIMINATIONS: 0 • REASON: LAST_TRIBUTE_STANDING
-                        </p>
+
+                    <!-- QR Generator Card -->
+                    <div class="bg-panel border border-borderline rounded-2xl p-5 shadow-xl relative overflow-hidden space-y-5">
+                        <!-- Hard Lock Overlay when game is active/ended or cap reached -->
+                        <div id="qr-factory-lock-overlay" class="hidden absolute inset-0 z-20 bg-obsidian/92 backdrop-blur-sm p-6 flex-col items-center justify-center text-center border-2 border-gold/50 rounded-2xl">
+                            <p class="font-mono text-xs font-bold text-gold uppercase tracking-widest mb-1">QR FACTORY LOCKED</p>
+                            <h4 id="qr-lock-headline" class="font-display text-lg font-bold text-white uppercase">GAME IN PROGRESS</h4>
+                            <p id="qr-lock-subtext" class="text-xs text-slate-400 mt-1 mb-4">No new QR badges can be minted while the arena is locked.</p>
+                            <button type="button" id="btn-unlock-reg-overlay" onclick="changeArenaStatus('REGISTRATION_OPEN')" class="px-4 py-2 rounded-xl bg-gold hover:bg-amber-400 text-obsidian font-mono text-xs font-bold transition">
+                                REOPEN REGISTRATION
+                            </button>
+                        </div>
+
+                        <div>
+                            <h3 class="font-display text-base font-bold text-white uppercase">MINT SINGLE TRIBUTE QR</h3>
+                            <p class="text-xs text-slate-400 mt-0.5">Generates a sequential ID and cryptographic secret.</p>
+                        </div>
+
+                        <div class="space-y-3">
+                            <div>
+                                <label class="block font-mono text-[11px] text-slate-400 uppercase mb-1">Tribute Name *</label>
+                                <input type="text" id="mint-name-input" maxlength="40" placeholder="e.g. Katniss Everdeen" onkeydown="if(event.key==='Enter') mintSingleTribute()" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-borderline text-sm text-white placeholder-slate-600 focus:outline-none focus:border-gold">
+                            </div>
+                            <div>
+                                <label class="block font-mono text-[11px] text-slate-400 uppercase mb-1">District / Squad (Optional)</label>
+                                <input type="text" id="mint-district-input" maxlength="30" placeholder="e.g. District 12" onkeydown="if(event.key==='Enter') mintSingleTribute()" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-borderline text-sm text-white placeholder-slate-600 focus:outline-none focus:border-gold">
+                            </div>
+                            <button type="button" onclick="mintSingleTribute()" class="w-full py-3 rounded-xl bg-gold hover:bg-amber-400 text-obsidian font-mono text-xs font-bold uppercase tracking-wider transition shadow-lg shadow-gold/20">
+                                + ISSUE TRIBUTE QR BADGE
+                            </button>
+                        </div>
+
+                        <div class="pt-4 border-t border-borderline space-y-3">
+                            <h4 class="font-display text-xs font-bold text-slate-300 uppercase">BULK NUMBERED MINTING</h4>
+                            <div class="flex gap-2">
+                                <input type="number" id="bulk-count-input" min="1" max="50" value="4" class="w-24 px-3 py-2 rounded-xl bg-obsidian border border-borderline font-mono text-sm font-bold text-white focus:outline-none focus:border-gold">
+                                <button type="button" onclick="mintBulkTributes()" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-borderline font-mono text-xs font-bold text-white transition">
+                                    MINT BATCH
+                                </button>
+                            </div>
+                        </div>
                     </div>
                 </div>
-                <div class="flex items-center gap-2 shrink-0">
-                    <button type="button" onclick="confirmResetArena()" class="px-4 py-2.5 rounded-xl bg-gold hover:bg-amber-400 text-obsidian font-mono text-xs font-bold transition shadow-lg">
-                        PREPARE NEW MATCH
+
+                <!-- Right: Live Arena Roster Table (8 cols) -->
+                <div class="lg:col-span-8 bg-panel border border-borderline rounded-2xl p-5 shadow-xl space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h3 class="font-display text-base font-bold text-white uppercase">LIVE ARENA ROSTER</h3>
+                            <p class="text-xs text-slate-400">Monitor device bindings, status overrides, and inspect individual QR codes.</p>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2">
+                            <input type="text" id="roster-search-input" oninput="renderRosterAndBadges()" placeholder="Search name or ID..." class="px-3 py-1.5 rounded-xl bg-obsidian border border-borderline text-xs text-white placeholder-slate-500 focus:outline-none focus:border-gold">
+                            <div class="flex bg-obsidian p-1 rounded-xl border border-borderline font-mono text-[11px]">
+                                <button type="button" id="filter-pill-ALL" onclick="setRosterStatusFilter('ALL')" class="px-2.5 py-1 rounded-lg bg-gold text-obsidian font-bold">ALL</button>
+                                <button type="button" id="filter-pill-ALIVE" onclick="setRosterStatusFilter('ALIVE')" class="px-2.5 py-1 rounded-lg text-slate-400">ALIVE</button>
+                                <button type="button" id="filter-pill-DEAD" onclick="setRosterStatusFilter('DEAD')" class="px-2.5 py-1 rounded-lg text-slate-400">DEAD</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-borderline font-mono text-[11px] uppercase text-slate-400">
+                                    <th class="py-3 px-3">Badge ID</th>
+                                    <th class="py-3 px-3">Tribute</th>
+                                    <th class="py-3 px-3">Status</th>
+                                    <th class="py-3 px-3">Device Lock</th>
+                                    <th class="py-3 px-3 text-right">Command Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="gm-roster-tbody" class="divide-y divide-borderline/60 text-sm">
+                                <tr>
+                                    <td colspan="5" class="py-10 text-center text-slate-500 text-xs">No tributes registered in this Arena Room yet.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Printable Cut-Out Shirt Badges Sheet -->
+            <div class="bg-panel border border-borderline rounded-2xl p-5 shadow-xl space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h3 class="font-display text-base font-bold text-white uppercase">PRINTABLE SHIRT QR BADGES</h3>
+                        <p class="text-xs text-slate-400">Print and tape/pin onto players' backs or shoulders. Each badge encodes <code class="text-gold">ARENA|ROOM|ID|SECRET</code>.</p>
+                    </div>
+                    <button type="button" onclick="window.print()" class="px-4 py-2.5 rounded-xl bg-gold hover:bg-amber-400 text-obsidian font-mono text-xs font-bold uppercase transition">
+                        PRINT ALL QR BADGES
+                    </button>
+                </div>
+
+                <div id="print-sheet-container" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                    <p class="col-span-full text-center text-slate-500 text-xs py-8">Minted QR badges will render here automatically.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- TAB 2: ANNOUNCEMENT & TARGETED / GROUP COMMS                          -->
+        <!-- ===================================================================== -->
+        <section id="tab-panel-announcement" class="hidden grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Left: Composer (7 cols) -->
+            <div class="lg:col-span-7 bg-panel border border-borderline rounded-2xl p-5 sm:p-6 shadow-xl space-y-5">
+                <div>
+                    <h3 class="font-display text-lg font-bold text-white uppercase">CAPITOL BROADCAST &amp; WHISPER CONSOLE</h3>
+                    <p class="text-xs text-slate-400 mt-0.5">Transmit global arena directives or private sponsor messages to selected tributes.</p>
+                </div>
+
+                <!-- Quick Preset Templates -->
+                <div class="space-y-1.5">
+                    <span class="block font-mono text-[10px] text-slate-400 uppercase">Tactical Presets</span>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" onclick="applyCommsPreset('HAZARD', 'ARENA BOUNDARY SHRINK', 'Attention Tributes: Outer perimeter sectors close in 3 minutes. Move toward the central zone immediately.')" class="px-3 py-1.5 rounded-lg bg-crimson/15 hover:bg-crimson/25 border border-crimson/40 text-crimson font-mono text-[11px] font-bold transition">
+                            Zone Shrink Alert
+                        </button>
+                        <button type="button" onclick="applyCommsPreset('SUPPLY', 'CORNUCOPIA SUPPLY DROP', 'A high-value sponsor cache has been placed at the central landmark. Approach with caution.')" class="px-3 py-1.5 rounded-lg bg-emerald/15 hover:bg-emerald/25 border border-emerald/40 text-emerald font-mono text-[11px] font-bold transition">
+                            Supply Drop
+                        </button>
+                        <button type="button" onclick="applyCommsPreset('WHISPER', 'SPONSOR INTEL', 'A rival hunter is approaching your sector. Relocate quietly before your badge is scanned.')" class="px-3 py-1.5 rounded-lg bg-whisper/15 hover:bg-whisper/25 border border-whisper/40 text-whisper font-mono text-[11px] font-bold transition">
+                            Sponsor Whisper
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block font-mono text-[11px] text-slate-400 uppercase mb-1.5">Transmission Type</label>
+                        <select id="comms-type-select" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-borderline font-mono text-xs font-bold text-white focus:outline-none focus:border-gold">
+                            <option value="STANDARD">STANDARD BROADCAST</option>
+                            <option value="HAZARD">ARENA HAZARD / ZONE SHRINK</option>
+                            <option value="SUPPLY">SUPPLY DROP / EVENT</option>
+                            <option value="WHISPER">PRIVATE WHISPER / INTEL</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block font-mono text-[11px] text-slate-400 uppercase mb-1.5">Target Audience</label>
+                        <select id="comms-target-select" onchange="toggleSpecificRecipientBox()" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-borderline font-mono text-xs font-bold text-gold focus:outline-none focus:border-gold">
+                            <option value="ALL">ALL TRIBUTES (GLOBAL)</option>
+                            <option value="ALIVE">ALIVE TRIBUTES ONLY</option>
+                            <option value="DEAD">FALLEN TRIBUTES ONLY</option>
+                            <option value="SPECIFIC">SPECIFIC TRIBUTE(S) / GROUP</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Specific Tribute Multi-Select Checklist -->
+                <div id="specific-recipients-box" class="hidden p-4 rounded-2xl bg-obsidian border border-whisper/40 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="font-mono text-[11px] font-bold text-whisper uppercase">Select Target Recipients</span>
+                        <div class="flex gap-2 font-mono text-[10px]">
+                            <button type="button" onclick="selectAllRecipients(true)" class="text-cyan hover:underline">Select All</button>
+                            <span class="text-slate-600">|</span>
+                            <button type="button" onclick="selectAllRecipients(false)" class="text-slate-400 hover:underline">Clear</button>
+                        </div>
+                    </div>
+                    <div id="recipients-checklist" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-44 overflow-y-auto pr-1">
+                        <p class="text-xs text-slate-500 italic col-span-full">No tributes registered yet.</p>
+                    </div>
+                </div>
+
+                <div class="space-y-3">
+                    <div>
+                        <label class="block font-mono text-[11px] text-slate-400 uppercase mb-1">Headline *</label>
+                        <input type="text" id="comms-title-input" maxlength="80" placeholder="e.g. CAPITOL DIRECTIVE" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-borderline text-sm text-white placeholder-slate-600 focus:outline-none focus:border-gold">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between font-mono text-[11px] text-slate-400 uppercase mb-1">
+                            <span>Message Body (Max 500 Chars) *</span>
+                            <span id="comms-char-count">0 / 500</span>
+                        </div>
+                        <textarea id="comms-message-input" rows="4" maxlength="500" oninput="document.getElementById('comms-char-count').textContent = `${this.value.length} / 500`" placeholder="Type announcement or targeted intel..." class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-borderline text-sm text-white placeholder-slate-600 focus:outline-none focus:border-gold"></textarea>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3 pt-1">
+                    <button type="button" onclick="sendCapitolAnnouncement()" class="flex-1 py-3 rounded-xl bg-gold hover:bg-amber-400 text-obsidian font-mono text-xs font-bold uppercase tracking-wider transition shadow-lg shadow-gold/20">
+                        TRANSMIT BROADCAST
+                    </button>
+                    <button type="button" onclick="clearActivePinnedBanner()" class="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-borderline font-mono text-xs font-bold text-slate-300 transition">
+                        CLEAR ACTIVE BANNER
                     </button>
                 </div>
             </div>
-        </section>
 
-        <!-- LIFECYCLE CONTROL BAR (Visible across all tabs for instant command) -->
-        <section class="bg-panel border border-edge rounded-2xl p-4 sm:p-5 shadow-xl flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-            <div>
-                <p class="font-mono text-[10px] uppercase tracking-widest text-gold">CAPITOL ARENA LIFECYCLE</p>
-                <h2 class="font-display text-base sm:text-lg font-bold text-white mt-0.5">
-                    ROOM <span id="bar-room-label" class="text-gold">ARENA-01</span> — <span id="bar-status-label" class="text-emerald">REGISTRATION_OPEN</span>
-                </h2>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-2">
-                <button type="button" id="btn-lifecycle-open" onclick="handleLifecycleClick('REGISTRATION_OPEN')" class="px-3.5 py-2 rounded-xl font-mono text-xs font-bold border transition flex items-center gap-1.5">
-                    <i data-lucide="unlock" class="w-3.5 h-3.5"></i>
-                    <span>OPEN REGISTRATION</span>
-                </button>
-                <button type="button" id="btn-lifecycle-active" onclick="handleLifecycleClick('GAME_ACTIVE')" class="px-3.5 py-2 rounded-xl font-mono text-xs font-bold border transition flex items-center gap-1.5">
-                    <i data-lucide="lock" class="w-3.5 h-3.5"></i>
-                    <span>LOCK QR &amp; START GAME</span>
-                </button>
-                <button type="button" id="btn-lifecycle-ended" onclick="confirmEndGame()" class="px-3.5 py-2 rounded-xl font-mono text-xs font-bold border transition flex items-center gap-1.5">
-                    <i data-lucide="flag" class="w-3.5 h-3.5"></i>
-                    <span>END GAME</span>
-                </button>
-                <button type="button" onclick="confirmResetArena()" class="px-3.5 py-2 rounded-xl font-mono text-xs font-bold bg-red-950/70 hover:bg-red-900 border border-crimson/40 text-red-300 transition flex items-center gap-1.5">
-                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-                    <span>RESET ARENA</span>
-                </button>
-            </div>
-        </section>
-
-        <!-- =================================================================== -->
-        <!-- TAB 1: ROSTER & QR FACTORY                                          -->
-        <!-- =================================================================== -->
-        <section id="view-roster" class="space-y-6">
-
-            <!-- Prominent QR Lock Banner -->
-            <div id="qr-factory-lock-banner" class="hidden p-4 rounded-2xl bg-red-950/90 border-2 border-crimson text-center shadow-[0_0_30px_rgba(239,68,68,0.25)]">
-                <div class="flex items-center justify-center gap-2 text-crimson font-display text-sm sm:text-base font-bold uppercase tracking-wide">
-                    <i data-lucide="lock" class="w-5 h-5"></i>
-                    <span id="qr-factory-lock-text">QR FACTORY LOCKED — ARENA NOT IN REGISTRATION_OPEN</span>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-
-                <!-- LEFT: QR BADGE FACTORY (4 COLS) -->
-                <div class="lg:col-span-4 space-y-6">
-                    <div class="bg-panel border border-edge rounded-2xl p-5 sm:p-6 shadow-xl space-y-5">
-                        <div class="flex items-center justify-between">
-                            <h3 class="font-display text-base font-bold text-white uppercase flex items-center gap-2">
-                                <i data-lucide="qr-code" class="w-5 h-5 text-gold"></i>
-                                <span>QR BADGE FACTORY</span>
-                            </h3>
-                            <span id="factory-pill" class="px-2 py-0.5 rounded font-mono text-[10px] font-bold bg-emerald/15 text-emerald border border-emerald/30">
-                                UNLOCKED
-                            </span>
-                        </div>
-
-                        <!-- Max Tribute Cap Setting -->
-                        <div class="p-3.5 rounded-xl bg-obsidian border border-edge">
-                            <label class="block font-mono text-[11px] text-slate-400 uppercase mb-1.5">Max Tribute Cap</label>
-                            <div class="flex items-center gap-2">
-                                <input type="number" id="input-max-tributes" min="2" max="500" value="30" class="w-24 px-3 py-1.5 rounded-lg bg-panel border border-edge font-mono text-sm font-bold text-gold focus:outline-none focus:border-gold disabled:opacity-40">
-                                <button type="button" id="btn-update-cap" onclick="updateMaxTributesCap()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white transition disabled:opacity-40 disabled:pointer-events-none">
-                                    Save Cap
-                                </button>
-                                <span id="cap-counter-label" class="ml-auto font-mono text-xs text-slate-400">0 / 30</span>
-                            </div>
-                        </div>
-
-                        <!-- Single Tribute Generator Form -->
-                        <div class="space-y-3.5">
-                            <div>
-                                <label class="block font-mono text-[11px] text-slate-400 uppercase mb-1">Tribute Name *</label>
-                                <input type="text" id="single-name" maxlength="30" placeholder="e.g. Katniss Everdeen" onkeydown="if(event.key==='Enter'){event.preventDefault();createSingleTribute();}" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-edge text-sm text-white placeholder-slate-600 focus:outline-none focus:border-gold disabled:opacity-40">
-                            </div>
-
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                <div>
-                                    <label class="block font-mono text-[11px] text-slate-400 uppercase mb-1">District / Group</label>
-                                    <input type="text" id="single-group" maxlength="24" placeholder="e.g. District 12" onkeydown="if(event.key==='Enter'){event.preventDefault();createSingleTribute();}" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-edge text-sm text-white placeholder-slate-600 focus:outline-none focus:border-gold disabled:opacity-40">
-                                </div>
-                                <div>
-                                    <label class="block font-mono text-[11px] text-slate-400 uppercase mb-1">Badge ID (Optional)</label>
-                                    <input type="text" id="single-custom-id" maxlength="16" placeholder="Auto (TRB-001)" oninput="this.value = this.value.toUpperCase()" onkeydown="if(event.key==='Enter'){event.preventDefault();createSingleTribute();}" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-edge font-mono text-sm text-gold uppercase placeholder-slate-600 focus:outline-none focus:border-gold disabled:opacity-40">
-                                </div>
-                            </div>
-
-                            <button type="button" id="btn-single-create" onclick="createSingleTribute()" class="w-full py-3 rounded-xl bg-gold hover:bg-amber-400 text-obsidian font-bold text-xs sm:text-sm tracking-wide transition shadow-lg shadow-gold/20 flex items-center justify-center gap-2 disabled:opacity-40 disabled:pointer-events-none">
-                                <i data-lucide="plus-circle" class="w-4 h-4"></i>
-                                <span>GENERATE TRIBUTE QR</span>
-                            </button>
-                        </div>
-
-                        <!-- Bulk Tribute Generator -->
-                        <div class="pt-4 border-t border-edge space-y-2.5">
-                            <label class="block font-mono text-[11px] text-slate-400 uppercase">Bulk Generate Numbered Tributes</label>
-                            <div class="grid grid-cols-12 gap-2">
-                                <input type="number" id="bulk-count" min="1" max="100" value="10" class="col-span-4 px-3 py-2 rounded-xl bg-obsidian border border-edge font-mono text-sm text-white focus:outline-none focus:border-gold disabled:opacity-40">
-                                <input type="text" id="bulk-group-prefix" maxlength="20" placeholder="Group (Optional)" class="col-span-8 px-3 py-2 rounded-xl bg-obsidian border border-edge text-xs text-white placeholder-slate-600 focus:outline-none focus:border-gold disabled:opacity-40">
-                            </div>
-                            <button type="button" id="btn-bulk-create" onclick="bulkGenerateTributes()" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-edge text-gold font-semibold text-xs transition flex items-center justify-center gap-1.5 disabled:opacity-40 disabled:pointer-events-none">
-                                <i data-lucide="layers" class="w-4 h-4"></i>
-                                <span>BULK ISSUE TRIBUTES</span>
-                            </button>
-                        </div>
-                    </div>
+            <!-- Right: Broadcast History (5 cols) -->
+            <div class="lg:col-span-5 bg-panel border border-borderline rounded-2xl p-5 sm:p-6 shadow-xl space-y-4">
+                <div class="flex items-center justify-between">
+                    <h3 class="font-display text-base font-bold text-white uppercase">TRANSMISSION HISTORY</h3>
+                    <span class="font-mono text-[11px] text-slate-400">LIVE ARCHIVE</span>
                 </div>
 
-                <!-- RIGHT: LIVE ROSTER LIST & PRINTABLE BADGE SHEET (8 COLS) -->
-                <div class="lg:col-span-8 space-y-6">
-
-                    <!-- Live Arena Roster Card -->
-                    <div class="bg-panel border border-edge rounded-2xl p-5 sm:p-6 shadow-xl">
-                        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-                            <div>
-                                <h3 class="font-display text-base font-bold text-white uppercase">LIVE ARENA ROSTER</h3>
-                                <p class="text-xs text-slate-400">Monitor status, preview QR badges, or apply Gamemaker overrides.</p>
-                            </div>
-
-                            <div class="flex flex-wrap items-center gap-2">
-                                <div class="relative">
-                                    <i data-lucide="search" class="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                                    <input type="text" id="roster-search" oninput="renderRosterAndBadges()" placeholder="Search name, ID, group..." class="pl-8 pr-3 py-1.5 rounded-xl bg-obsidian border border-edge text-xs text-white placeholder-slate-600 focus:outline-none focus:border-gold w-44 sm:w-52">
-                                </div>
-                                <div class="flex items-center bg-obsidian p-1 rounded-xl border border-edge font-mono text-[11px]">
-                                    <button type="button" onclick="setRosterFilter('ALL')" id="filter-ALL" class="px-2.5 py-1 rounded-lg bg-gold/20 text-gold font-bold">ALL</button>
-                                    <button type="button" onclick="setRosterFilter('ALIVE')" id="filter-ALIVE" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-white">ALIVE</button>
-                                    <button type="button" onclick="setRosterFilter('DEAD')" id="filter-DEAD" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-white">FALLEN</button>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="overflow-x-auto">
-                            <table class="w-full text-left border-collapse">
-                                <thead>
-                                    <tr class="border-b border-edge font-mono text-[11px] uppercase text-slate-400">
-                                        <th class="py-3 px-3">Tribute &amp; Group</th>
-                                        <th class="py-3 px-3">Badge ID</th>
-                                        <th class="py-3 px-3">Status</th>
-                                        <th class="py-3 px-3">Telemetry</th>
-                                        <th class="py-3 px-3 text-right">Actions</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="roster-tbody" class="divide-y divide-edge/60 text-sm">
-                                    <tr>
-                                        <td colspan="5" class="py-10 text-center text-slate-500 text-xs">No tributes registered in this arena room yet.</td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-
-                    <!-- Printable Shirt QR Badge Grid -->
-                    <div class="bg-panel border border-edge rounded-2xl p-5 sm:p-6 shadow-xl">
-                        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
-                            <div>
-                                <h3 class="font-display text-base font-bold text-white uppercase flex items-center gap-2">
-                                    <i data-lucide="badge-check" class="w-5 h-5 text-gold"></i>
-                                    <span>SHIRT QR BADGES</span>
-                                </h3>
-                                <p class="text-xs text-slate-400">Payload format: <code class="text-gold">ARENA|&lt;roomId&gt;|&lt;playerId&gt;|&lt;secret&gt;</code></p>
-                            </div>
-                            <button type="button" onclick="window.print()" class="px-4 py-2.5 rounded-xl bg-gold hover:bg-amber-400 text-obsidian font-bold text-xs flex items-center gap-2 transition shadow-lg shadow-gold/20">
-                                <i data-lucide="printer" class="w-4 h-4"></i>
-                                <span>PRINT ALL SHIRT QR BADGES</span>
-                            </button>
-                        </div>
-
-                        <div id="printable-badges-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-                            <p class="col-span-full text-center text-slate-500 text-xs py-8">Issue tributes above to generate printable shirt QR badges.</p>
-                        </div>
-                    </div>
+                <div id="gm-announcements-list" class="space-y-3 max-h-[540px] overflow-y-auto pr-1">
+                    <p class="text-xs text-slate-500 italic text-center py-12">No broadcasts transmitted yet.</p>
                 </div>
             </div>
         </section>
 
-        <!-- =================================================================== -->
-        <!-- TAB 2: ANNOUNCEMENT (TARGETED & GROUP MESSAGING)                    -->
-        <!-- =================================================================== -->
-        <section id="view-announcement" class="hidden grid-cols-1 lg:grid-cols-12 gap-6">
-
-            <!-- LEFT: TARGETED TRANSMISSION COMPOSER (6 COLS) -->
-            <div class="lg:col-span-6 space-y-6">
-                <div class="bg-panel border border-edge rounded-2xl p-5 sm:p-6 shadow-xl space-y-5">
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-xl bg-whisper/15 border border-whisper/40 flex items-center justify-center text-whisper">
-                            <i data-lucide="radio" class="w-5 h-5"></i>
-                        </div>
-                        <div>
-                            <h2 class="font-display text-lg font-bold text-white uppercase">CAPITOL ANNOUNCEMENTS</h2>
-                            <p class="text-xs text-slate-400">Broadcast arena-wide directives or whisper intel to specific tributes.</p>
-                        </div>
-                    </div>
-
-                    <div class="space-y-4">
-
-                        <!-- 1. Target Audience Selector (4 Modes) -->
-                        <div>
-                            <label class="block font-mono text-[11px] text-slate-400 uppercase mb-1.5">1. Target Audience Mode</label>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                                <button type="button" onclick="setTargetMode('ALL')" id="target-mode-ALL" class="p-3 rounded-xl border text-left font-mono text-xs font-bold transition flex items-center justify-between bg-gold/15 border-gold text-gold">
-                                    <span>ALL TRIBUTES</span>
-                                    <i data-lucide="users" class="w-4 h-4"></i>
-                                </button>
-                                <button type="button" onclick="setTargetMode('ALIVE')" id="target-mode-ALIVE" class="p-3 rounded-xl border text-left font-mono text-xs font-bold transition flex items-center justify-between bg-obsidian border-edge text-slate-400 hover:text-white">
-                                    <span>ALIVE TRIBUTES ONLY</span>
-                                    <i data-lucide="heart-pulse" class="w-4 h-4"></i>
-                                </button>
-                                <button type="button" onclick="setTargetMode('DEAD')" id="target-mode-DEAD" class="p-3 rounded-xl border text-left font-mono text-xs font-bold transition flex items-center justify-between bg-obsidian border-edge text-slate-400 hover:text-white">
-                                    <span>FALLEN / ELIMINATED ONLY</span>
-                                    <i data-lucide="skull" class="w-4 h-4"></i>
-                                </button>
-                                <button type="button" onclick="setTargetMode('SPECIFIC')" id="target-mode-SPECIFIC" class="p-3 rounded-xl border text-left font-mono text-xs font-bold transition flex items-center justify-between bg-obsidian border-edge text-slate-400 hover:text-white">
-                                    <span>SPECIFIC TRIBUTE(S)</span>
-                                    <i data-lucide="user-check" class="w-4 h-4"></i>
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- Interactive Recipient Selector Box (Shown when SPECIFIC mode is active) -->
-                        <div id="specific-recipient-box" class="hidden p-4 rounded-2xl bg-obsidian border-2 border-whisper/50 space-y-3">
-                            <div class="flex flex-wrap items-center justify-between gap-2">
-                                <span class="font-mono text-xs font-bold text-whisper uppercase flex items-center gap-1.5">
-                                    <i data-lucide="target" class="w-3.5 h-3.5"></i>
-                                    <span>RECIPIENT CHECKLIST</span>
-                                </span>
-                                <span id="selected-recipients-counter" class="px-2.5 py-0.5 rounded-full bg-whisper/20 text-whisper font-mono text-[11px] font-bold">
-                                    0 SELECTED
-                                </span>
-                            </div>
-
-                            <div class="relative">
-                                <i data-lucide="search" class="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                                <input type="text" id="recipient-search-input" oninput="renderRecipientSelector()" placeholder="Filter tributes by Name, Badge ID, or District..." class="w-full pl-8 pr-3 py-2 rounded-xl bg-panel border border-edge text-xs text-white placeholder-slate-600 focus:outline-none focus:border-whisper">
-                            </div>
-
-                            <div class="flex flex-wrap items-center gap-1.5">
-                                <button type="button" onclick="selectAllRecipients()" class="px-2.5 py-1 rounded-lg bg-whisper/20 hover:bg-whisper/30 border border-whisper/40 text-whisper font-mono text-[10px] font-bold transition">
-                                    Select All
-                                </button>
-                                <button type="button" onclick="clearSelectedRecipients()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-mono text-[10px] font-bold transition">
-                                    Clear
-                                </button>
-                                <div id="dynamic-group-pills" class="flex flex-wrap items-center gap-1.5"></div>
-                            </div>
-
-                            <div id="recipient-chips-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-48 overflow-y-auto pr-1">
-                                <p class="col-span-full text-xs text-slate-500 italic text-center py-4">No tributes registered yet.</p>
-                            </div>
-                        </div>
-
-                        <!-- 2. Alert Type Selector -->
-                        <div>
-                            <label class="block font-mono text-[11px] text-slate-400 uppercase mb-1.5">2. Alert Type</label>
-                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                                <label class="cursor-pointer flex items-center justify-between p-2.5 rounded-xl bg-obsidian border border-gold/40 has-[:checked]:bg-gold/15 transition">
-                                    <div class="flex items-center gap-2">
-                                        <input type="radio" name="msg-category" value="STANDARD" checked onchange="updateAnnouncementPreview()" class="accent-yellow-500">
-                                        <span class="font-mono text-[11px] font-bold text-gold">STANDARD</span>
-                                    </div>
-                                    <span class="w-2 h-2 rounded-full bg-gold"></span>
-                                </label>
-
-                                <label class="cursor-pointer flex items-center justify-between p-2.5 rounded-xl bg-obsidian border border-crimson/40 has-[:checked]:bg-crimson/15 transition">
-                                    <div class="flex items-center gap-2">
-                                        <input type="radio" name="msg-category" value="HAZARD" onchange="updateAnnouncementPreview()" class="accent-red-500">
-                                        <span class="font-mono text-[11px] font-bold text-crimson">HAZARD</span>
-                                    </div>
-                                    <span class="w-2 h-2 rounded-full bg-crimson"></span>
-                                </label>
-
-                                <label class="cursor-pointer flex items-center justify-between p-2.5 rounded-xl bg-obsidian border border-emerald/40 has-[:checked]:bg-emerald/15 transition">
-                                    <div class="flex items-center gap-2">
-                                        <input type="radio" name="msg-category" value="SUPPLY" onchange="updateAnnouncementPreview()" class="accent-emerald-500">
-                                        <span class="font-mono text-[11px] font-bold text-emerald">SUPPLY</span>
-                                    </div>
-                                    <span class="w-2 h-2 rounded-full bg-emerald"></span>
-                                </label>
-                            </div>
-                        </div>
-
-                        <!-- 3. Quick Preset Templates -->
-                        <div>
-                            <label class="block font-mono text-[11px] text-slate-400 uppercase mb-1.5">3. Quick Preset Templates</label>
-                            <div class="flex flex-wrap gap-1.5">
-                                <button type="button" onclick="applyQuickTemplate('HAZARD', 'ZONE SHRINK WARNING', 'Arena perimeter shrinking in 3 minutes! Move toward the central landmark immediately.')" class="px-2.5 py-1.5 rounded-lg bg-obsidian hover:bg-slate-900 border border-crimson/40 text-crimson font-mono text-[11px] font-semibold transition">
-                                    Zone Shrink
-                                </button>
-                                <button type="button" onclick="applyQuickTemplate('SUPPLY', 'SPONSOR SUPPLY DROP', 'A Capitol supply cache has landed near the center zone. First tribute to claim it secures the advantage.')" class="px-2.5 py-1.5 rounded-lg bg-obsidian hover:bg-slate-900 border border-emerald/40 text-emerald font-mono text-[11px] font-semibold transition">
-                                    Supply Drop
-                                </button>
-                                <button type="button" onclick="applyQuickTemplate('HAZARD', 'SUDDEN DEATH PROTOCOL', 'SUDDEN DEATH ACTIVE: Safe zones are deactivated. Hunt or be hunted!')" class="px-2.5 py-1.5 rounded-lg bg-obsidian hover:bg-slate-900 border border-gold/40 text-gold font-mono text-[11px] font-semibold transition">
-                                    Sudden Death
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- 4. Headline & Message Body -->
-                        <div class="space-y-3">
-                            <div>
-                                <label class="block font-mono text-[11px] text-slate-400 uppercase mb-1">Headline *</label>
-                                <input type="text" id="msg-title" maxlength="60" oninput="updateAnnouncementPreview()" placeholder="e.g. CAPITOL DIRECTIVE" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-edge text-sm text-white placeholder-slate-600 focus:outline-none focus:border-gold">
-                            </div>
-
-                            <div>
-                                <div class="flex items-center justify-between mb-1">
-                                    <label class="font-mono text-[11px] text-slate-400 uppercase">Message Body (Max 500 chars) *</label>
-                                    <span id="msg-char-counter" class="font-mono text-[10px] text-slate-500">0 / 500</span>
-                                </div>
-                                <textarea id="msg-body" rows="3" maxlength="500" oninput="updateAnnouncementPreview()" placeholder="Enter directive or private whisper intel..." class="w-full p-3.5 rounded-xl bg-obsidian border border-edge text-sm text-white placeholder-slate-600 focus:outline-none focus:border-gold"></textarea>
-                            </div>
-                        </div>
-
-                        <!-- Live Active Banner Preview -->
-                        <div class="p-3.5 rounded-xl bg-obsidian border border-edge space-y-1.5">
-                            <span class="font-mono text-[10px] text-slate-500 uppercase">LIVE PLAYER BANNER PREVIEW</span>
-                            <div id="live-banner-preview" class="p-3 rounded-xl bg-amber-950/60 border border-gold/50">
-                                <div class="flex items-center justify-between gap-2">
-                                    <span id="preview-banner-title" class="font-display text-xs font-bold text-gold uppercase">CAPITOL DIRECTIVE</span>
-                                    <span id="preview-banner-scope" class="font-mono text-[9px] px-1.5 py-0.5 rounded bg-gold/20 text-gold">ALL</span>
-                                </div>
-                                <p id="preview-banner-body" class="text-xs text-amber-100 mt-1">Your broadcast message preview will appear here...</p>
-                            </div>
-                        </div>
-
-                        <!-- Submit & Clear Active Banners -->
-                        <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
-                            <button type="button" onclick="transmitMessage()" class="flex-1 py-3.5 px-4 rounded-xl bg-gradient-to-r from-gold to-amber-500 hover:from-amber-400 hover:to-yellow-400 text-obsidian font-bold text-xs sm:text-sm tracking-wide transition shadow-lg shadow-gold/20 flex items-center justify-center gap-2">
-                                <i data-lucide="send" class="w-4 h-4"></i>
-                                <span>TRANSMIT MESSAGE</span>
-                            </button>
-                            <button type="button" onclick="clearActivePlayerBanners()" class="py-3.5 px-4 rounded-xl bg-slate-800 hover:bg-red-950 border border-edge hover:border-crimson/40 text-slate-300 hover:text-red-300 font-mono text-xs font-bold transition">
-                                CLEAR BANNERS
-                            </button>
-                        </div>
-                    </div>
+        <!-- ===================================================================== -->
+        <!-- TAB 3: KILL FEED & AUDIT LOGS                                         -->
+        <!-- ===================================================================== -->
+        <section id="tab-panel-logs" class="hidden bg-panel border border-borderline rounded-2xl p-5 sm:p-6 shadow-xl space-y-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h3 class="font-display text-base font-bold text-white uppercase">CHRONOLOGICAL ARENA AUDIT LOGS</h3>
+                    <p class="text-xs text-slate-400">Real-time record of QR scan eliminations, Gamemaker overrides, device unbinds, and phase shifts.</p>
                 </div>
+                <span id="logs-total-badge" class="px-3 py-1 rounded-full bg-obsidian border border-borderline font-mono text-xs font-bold text-gold">0 EVENTS</span>
             </div>
 
-            <!-- RIGHT: TRANSMISSION HISTORY LOG (6 COLS) -->
-            <div class="lg:col-span-6">
-                <div class="bg-panel border border-edge rounded-2xl p-5 sm:p-6 shadow-xl space-y-4">
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <h3 class="font-display text-base font-bold text-white uppercase">BROADCAST HISTORY LOG</h3>
-                            <p class="text-xs text-slate-400">Transmissions sent in <span class="text-gold font-mono" id="history-room-span">ARENA-01</span>.</p>
-                        </div>
-                        <span id="history-count-badge" class="px-2.5 py-1 rounded-lg bg-obsidian border border-edge font-mono text-xs text-slate-300">
-                            0 SENT
-                        </span>
-                    </div>
-
-                    <div id="transmission-history-list" class="space-y-3 max-h-[660px] overflow-y-auto pr-1">
-                        <p class="text-xs text-slate-500 italic text-center py-12">No broadcasts or whispers transmitted yet.</p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- =================================================================== -->
-        <!-- TAB 3: KILL FEED & LOGS                                             -->
-        <!-- =================================================================== -->
-        <section id="view-killfeed" class="hidden space-y-6">
-            <div class="bg-panel border border-edge rounded-2xl p-5 sm:p-6 shadow-xl">
-                <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
-                    <div>
-                        <h2 class="font-display text-lg font-bold text-white uppercase flex items-center gap-2">
-                            <i data-lucide="flame" class="w-5 h-5 text-crimson"></i>
-                            <span>CHRONOLOGICAL ARENA AUDIT LOGS</span>
-                        </h2>
-                        <p class="text-xs text-slate-400">Real-time record of QR eliminations, Gamemaker overrides, game lifecycle events, and victor declarations.</p>
-                    </div>
-                    <span id="killfeed-pill" class="px-3 py-1 rounded-full font-mono text-xs bg-crimson/15 text-crimson border border-crimson/30">
-                        0 EVENTS RECORDED
-                    </span>
-                </div>
-
-                <div id="killfeed-list" class="space-y-2.5">
-                    <p class="text-xs text-slate-500 italic text-center py-12">No eliminations or system events logged yet.</p>
-                </div>
+            <div id="gm-logs-list" class="space-y-2.5 max-h-[560px] overflow-y-auto pr-1">
+                <p class="text-xs text-slate-500 italic text-center py-12">No arena events recorded yet.</p>
             </div>
         </section>
 
     </main>
 
-    <!-- ==================== FIREBASE FIRESTORE V10 ENGINE ==================== -->
+    <!-- ==================== FIREBASE FIRESTORE V10 REAL-TIME ENGINE ==================== -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
         import {
@@ -623,17 +483,17 @@
             doc,
             collection,
             setDoc,
+            getDoc,
             updateDoc,
             deleteDoc,
-            onSnapshot,
             addDoc,
-            serverTimestamp,
+            onSnapshot,
             query,
             orderBy,
-            limit,
+            serverTimestamp,
+            runTransaction,
             getDocs,
-            writeBatch,
-            runTransaction
+            writeBatch
         } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
         // =====================================================================
@@ -641,11 +501,11 @@
         // =====================================================================
         const firebaseConfig = {
             apiKey: "AIzaSyCWYOQ3YNIwn7PGcA_DEd0R_wmXmePT8u4",
-    authDomain: "arena-protocol-games.firebaseapp.com",
-    projectId: "arena-protocol-games",
-    storageBucket: "arena-protocol-games.firebasestorage.app",
-    messagingSenderId: "50818113423",
-    appId: "1:50818113423:web:a2aa46b002cb8e473f35fa"
+            authDomain: "arena-protocol-games.firebaseapp.com",
+            projectId: "arena-protocol-games",
+            storageBucket: "arena-protocol-games.firebasestorage.app",
+            messagingSenderId: "50818113423",
+            appId: "1:50818113423:web:a2aa46b002cb8e473f35fa"
         };
 
         // =====================================================================
@@ -658,35 +518,32 @@
         let unsubAnnouncements = null;
         let unsubLogs = null;
 
-        let currentRoomId = (localStorage.getItem("arena_gm_room") || "ARENA-01").toUpperCase();
-        let activeTab = "roster";
-        let rosterFilter = "ALL";
-        let targetAudienceMode = "ALL"; // 'ALL' | 'ALIVE' | 'DEAD' | 'SPECIFIC'
-        let selectedRecipients = new Set();
-        let pendingConfirmAction = null;
-        let isAutoEndingInProgress = false;
-
+        let currentRoomId = (sessionStorage.getItem("gm_arena_room") || "ARENA-01").toUpperCase();
         let arenaDoc = {
-            roomId: currentRoomId,
             status: "REGISTRATION_OPEN", // 'REGISTRATION_OPEN' | 'GAME_ACTIVE' | 'ENDED'
             maxTributes: 30,
+            victorId: null,
+            victorName: null,
             winnerId: null,
-            winnerName: null,
-            endReason: null
+            winnerName: null
         };
-        let players = [];
-        let announcements = [];
-        let logs = [];
+        let playersList = [];
+        let announcementsList = [];
+        let logsList = [];
+
+        let currentTab = "roster";
+        let rosterStatusFilter = "ALL";
+        let pendingConfirmAction = null;
+        let isAutoVictoryInProgress = false;
 
         const sandboxChannel = typeof BroadcastChannel !== "undefined"
             ? new BroadcastChannel("arena_protocol_sync")
             : null;
 
         // =====================================================================
-        // 3. BOOT FIREBASE OR LOCAL SANDBOX FALLBACK
+        // 3. INITIALIZATION & CONNECTION ROUTING
         // =====================================================================
-        function initCommandCenter() {
-            lucide.createIcons();
+        function bootCommandCenter() {
             document.getElementById("room-id-input").value = currentRoomId;
 
             if (firebaseConfig.apiKey && firebaseConfig.apiKey !== "YOUR_API_KEY") {
@@ -694,1005 +551,785 @@
                     const app = initializeApp(firebaseConfig);
                     db = getFirestore(app);
                     isLiveFirebase = true;
-                    setSyncBadge("FIREBASE LIVE", "emerald");
-                    subscribeToRoom(currentRoomId);
+                    setConnStatus("FIREBASE CLOUD LIVE", "emerald");
                 } catch (err) {
-                    console.error("Firebase init failed:", err);
+                    console.error("Firebase initialization error:", err);
                     enableLocalSandbox();
                 }
             } else {
                 enableLocalSandbox();
             }
+
+            connectArenaRoom();
         }
 
-        function setSyncBadge(label, tone) {
-            const badge = document.getElementById("sync-status-badge");
-            if (!badge) return;
-            if (tone === "emerald") {
-                badge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-emerald/15 text-emerald border border-emerald/30";
-                badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald animate-pulse"></span> ${label}`;
-            } else {
-                badge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-gold/15 text-gold border border-gold/30";
-                badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-gold animate-pulse"></span> ${label}`;
-            }
+        function setConnStatus(label, tone) {
+            const pill = document.getElementById("conn-pill");
+            pill.textContent = label;
+            pill.className = tone === "emerald"
+                ? "px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold bg-emerald/15 text-emerald border border-emerald/40"
+                : "px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold bg-gold/15 text-gold border border-gold/40";
         }
 
         function enableLocalSandbox() {
             isLiveFirebase = false;
-            setSyncBadge("LOCAL SANDBOX — PASTE CONFIG IN CODE", "gold");
-            loadSandboxData(currentRoomId);
+            setConnStatus("LOCAL SANDBOX MODE", "gold");
 
             window.addEventListener("storage", (e) => {
                 if (e.key === `arena_protocol_room_${currentRoomId}`) {
-                    loadSandboxData(currentRoomId);
+                    loadSandboxRoom(currentRoomId);
                 }
             });
+
             if (sandboxChannel) {
                 sandboxChannel.onmessage = (ev) => {
                     if (ev.data && ev.data.roomId === currentRoomId) {
-                        loadSandboxData(currentRoomId);
+                        loadSandboxRoom(currentRoomId);
                     }
                 };
             }
         }
 
-        function getSandboxStorageKey(room) {
-            return `arena_protocol_room_${room}`;
-        }
-
-        function saveSandboxData() {
-            if (isLiveFirebase) return;
-            localStorage.setItem(getSandboxStorageKey(currentRoomId), JSON.stringify({
-                arenaDoc,
-                players,
-                announcements,
-                logs
-            }));
-            if (sandboxChannel) {
-                sandboxChannel.postMessage({ roomId: currentRoomId });
-            }
-        }
-
-        function loadSandboxData(room) {
-            const raw = localStorage.getItem(getSandboxStorageKey(room));
-            if (raw) {
-                try {
-                    const parsed = JSON.parse(raw);
-                    arenaDoc = {
-                        roomId: room,
-                        status: "REGISTRATION_OPEN",
-                        maxTributes: 30,
-                        winnerId: null,
-                        winnerName: null,
-                        endReason: null,
-                        ...(parsed.arenaDoc || {})
-                    };
-                    players = parsed.players || [];
-                    announcements = parsed.announcements || [];
-                    logs = parsed.logs || [];
-                    document.getElementById("input-max-tributes").value = arenaDoc.maxTributes || 30;
-                    checkLastTributeStanding();
-                    renderAll();
-                    return;
-                } catch (e) {}
-            }
-            arenaDoc = {
-                roomId: room,
-                status: "REGISTRATION_OPEN",
-                maxTributes: 30,
-                winnerId: null,
-                winnerName: null,
-                endReason: null
-            };
-            players = [];
-            announcements = [];
-            logs = [];
-            document.getElementById("input-max-tributes").value = 30;
-            renderAll();
-        }
-
-        // =====================================================================
-        // 4. FIRESTORE REAL-TIME SUBSCRIPTIONS
-        // =====================================================================
-        function subscribeToRoom(roomId) {
-            currentRoomId = roomId.toUpperCase().trim() || "ARENA-01";
-            localStorage.setItem("arena_gm_room", currentRoomId);
+        window.connectArenaRoom = async function() {
+            const rawRoom = document.getElementById("room-id-input").value.trim().toUpperCase();
+            currentRoomId = rawRoom || "ARENA-01";
             document.getElementById("room-id-input").value = currentRoomId;
-            selectedRecipients.clear();
-            isAutoEndingInProgress = false;
+            sessionStorage.setItem("gm_arena_room", currentRoomId);
 
-            if (!isLiveFirebase || !db) {
-                loadSandboxData(currentRoomId);
-                return;
+            if (isLiveFirebase && db) {
+                await subscribeFirebaseRoom(currentRoomId);
+            } else {
+                ensureSandboxRoom(currentRoomId);
+                loadSandboxRoom(currentRoomId);
             }
+            showToast(`Connected to Arena Room: ${currentRoomId}`, "gold");
+        };
 
+        // =====================================================================
+        // 4. FIREBASE FIRESTORE SUBSCRIPTIONS
+        // =====================================================================
+        async function subscribeFirebaseRoom(roomId) {
             if (unsubArena) unsubArena();
             if (unsubPlayers) unsubPlayers();
             if (unsubAnnouncements) unsubAnnouncements();
             if (unsubLogs) unsubLogs();
 
-            // 1. Arena Config Document: arenas/{roomId}
-            // IMPORTANT: Do NOT overwrite an existing arena document on initial load
-            const arenaRef = doc(db, "arenas", currentRoomId);
+            const arenaRef = doc(db, "arenas", roomId);
+            const snap = await getDoc(arenaRef);
+            if (!snap.exists()) {
+                await setDoc(arenaRef, {
+                    status: "REGISTRATION_OPEN",
+                    maxTributes: 30,
+                    victorId: null,
+                    victorName: null,
+                    winnerId: null,
+                    winnerName: null,
+                    createdAt: serverTimestamp()
+                });
+            }
+
+            // 1. Arena Config Listener
             unsubArena = onSnapshot(arenaRef, (docSnap) => {
                 if (docSnap.exists()) {
-                    const data = docSnap.data();
                     arenaDoc = {
-                        ...arenaDoc,
-                        ...data,
-                        roomId: currentRoomId
-                    };
-                    document.getElementById("input-max-tributes").value = arenaDoc.maxTributes || 30;
-                    checkLastTributeStanding();
-                    renderAll();
-                } else {
-                    const initialDoc = {
-                        roomId: currentRoomId,
                         status: "REGISTRATION_OPEN",
                         maxTributes: 30,
+                        victorId: null,
+                        victorName: null,
                         winnerId: null,
                         winnerName: null,
-                        endReason: null,
-                        createdAt: serverTimestamp()
+                        ...docSnap.data()
                     };
-                    setDoc(arenaRef, initialDoc).catch((err) => {
-                        console.error("Failed to create initial arena doc:", err);
-                        showToast("Firestore write error: " + err.message, "crimson");
-                    });
+                    document.getElementById("max-tributes-input").value = arenaDoc.maxTributes || 30;
+                    renderAllCommandUI();
+                    evaluateAutoVictorRule();
                 }
-            }, (err) => {
-                showToast("Firestore sync error: " + err.message, "crimson");
             });
 
-            // 2. Players Subcollection: arenas/{roomId}/players
-            const playersQ = query(collection(db, "arenas", currentRoomId, "players"), orderBy("createdOrder", "asc"));
-            unsubPlayers = onSnapshot(playersQ, (snap) => {
-                const list = [];
-                snap.forEach(d => list.push({ id: d.id, ...d.data() }));
-                players = list;
-                checkLastTributeStanding();
-                renderAll();
+            // 2. Players Collection Listener
+            const playersQ = query(collection(db, "arenas", roomId, "players"), orderBy("createdOrder", "asc"));
+            unsubPlayers = onSnapshot(playersQ, (colSnap) => {
+                const arr = [];
+                colSnap.forEach(d => arr.push({ id: d.id, ...d.data() }));
+                playersList = arr;
+                renderAllCommandUI();
+                evaluateAutoVictorRule();
             });
 
-            // 3. Announcements Subcollection: arenas/{roomId}/announcements
-            const annQ = query(collection(db, "arenas", currentRoomId, "announcements"), orderBy("createdAtMs", "desc"), limit(40));
-            unsubAnnouncements = onSnapshot(annQ, (snap) => {
-                const list = [];
-                snap.forEach(d => list.push({ docId: d.id, ...d.data() }));
-                announcements = list;
-                renderTransmissionHistory();
+            // 3. Announcements Collection Listener
+            const annQ = query(collection(db, "arenas", roomId, "announcements"), orderBy("createdAtMs", "desc"));
+            unsubAnnouncements = onSnapshot(annQ, (colSnap) => {
+                const arr = [];
+                colSnap.forEach(d => arr.push({ docId: d.id, ...d.data() }));
+                announcementsList = arr;
+                renderAnnouncementsHistory();
             });
 
-            // 4. Logs Subcollection: arenas/{roomId}/logs
-            const logsQ = query(collection(db, "arenas", currentRoomId, "logs"), orderBy("createdAtMs", "desc"), limit(60));
-            unsubLogs = onSnapshot(logsQ, (snap) => {
-                const list = [];
-                snap.forEach(d => list.push({ docId: d.id, ...d.data() }));
-                logs = list;
-                renderKillFeed();
+            // 4. Logs Collection Listener
+            const logsQ = query(collection(db, "arenas", roomId, "logs"), orderBy("createdAtMs", "desc"));
+            unsubLogs = onSnapshot(logsQ, (colSnap) => {
+                const arr = [];
+                colSnap.forEach(d => arr.push({ docId: d.id, ...d.data() }));
+                logsList = arr;
+                renderLogsFeed();
             });
         }
 
-        window.switchArenaRoom = function() {
-            const clean = document.getElementById("room-id-input").value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
-            if (!clean) {
-                showToast("Enter a valid Arena Room ID.", "gold");
-                return;
+        // =====================================================================
+        // 5. LOCAL SANDBOX STORAGE HELPERS
+        // =====================================================================
+        function ensureSandboxRoom(roomId) {
+            const key = `arena_protocol_room_${roomId}`;
+            if (!localStorage.getItem(key)) {
+                localStorage.setItem(key, JSON.stringify({
+                    arenaDoc: {
+                        status: "REGISTRATION_OPEN",
+                        maxTributes: 30,
+                        victorId: null,
+                        victorName: null,
+                        winnerId: null,
+                        winnerName: null
+                    },
+                    players: [],
+                    announcements: [],
+                    logs: []
+                }));
             }
-            subscribeToRoom(clean);
-            showToast(`Connected to Room ${clean}`, "emerald");
-        };
+        }
 
-        window.copyRoomId = function() {
-            const inp = document.getElementById("room-id-input");
-            inp.select();
-            document.execCommand("copy");
-            showToast(`Copied Room ID: ${inp.value}`, "gold");
-        };
+        function loadSandboxRoom(roomId) {
+            ensureSandboxRoom(roomId);
+            const store = JSON.parse(localStorage.getItem(`arena_protocol_room_${roomId}`));
+            arenaDoc = {
+                status: "REGISTRATION_OPEN",
+                maxTributes: 30,
+                victorId: null,
+                victorName: null,
+                winnerId: null,
+                winnerName: null,
+                ...(store.arenaDoc || {})
+            };
+            playersList = store.players || [];
+            announcementsList = store.announcements || [];
+            logsList = store.logs || [];
+
+            document.getElementById("max-tributes-input").value = arenaDoc.maxTributes || 30;
+            renderAllCommandUI();
+            renderAnnouncementsHistory();
+            renderLogsFeed();
+            evaluateAutoVictorRule();
+        }
+
+        function saveSandboxStore(roomId, mutatorFn) {
+            ensureSandboxRoom(roomId);
+            const key = `arena_protocol_room_${roomId}`;
+            const store = JSON.parse(localStorage.getItem(key));
+            mutatorFn(store);
+            localStorage.setItem(key, JSON.stringify(store));
+            if (sandboxChannel) sandboxChannel.postMessage({ roomId });
+            loadSandboxRoom(roomId);
+        }
 
         // =====================================================================
-        // 5. AUTOMATIC LAST-TRIBUTE-STANDING VICTOR ENGINE
+        // 6. ARENA LIFECYCLE & AUTOMATIC LAST-TRIBUTE-STANDING VICTOR
         // =====================================================================
-        async function checkLastTributeStanding() {
-            if (arenaDoc.status !== "GAME_ACTIVE") return;
-            if (players.length < 2) return;
+        window.changeArenaStatus = async function(newStatus) {
+            const nowMs = Date.now();
+            const timeStr = new Date(nowMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
 
-            const alivePlayers = players.filter(p => p.status === "ALIVE");
-            if (alivePlayers.length !== 1) return;
-            if (isAutoEndingInProgress) return;
+            if (isLiveFirebase && db) {
+                const arenaRef = doc(db, "arenas", currentRoomId);
+                const updates = { status: newStatus };
+                if (newStatus === "REGISTRATION_OPEN") {
+                    updates.victorId = null;
+                    updates.victorName = null;
+                    updates.winnerId = null;
+                    updates.winnerName = null;
+                }
+                await updateDoc(arenaRef, updates);
 
-            const victor = alivePlayers[0];
-            isAutoEndingInProgress = true;
+                await addDoc(collection(db, "arenas", currentRoomId, "logs"), {
+                    type: "LIFECYCLE",
+                    message: `Arena status changed to ${newStatus}`,
+                    timestamp: timeStr,
+                    createdAtMs: nowMs,
+                    createdAt: serverTimestamp()
+                });
+            } else {
+                saveSandboxStore(currentRoomId, (store) => {
+                    store.arenaDoc.status = newStatus;
+                    if (newStatus === "REGISTRATION_OPEN") {
+                        store.arenaDoc.victorId = null;
+                        store.arenaDoc.victorName = null;
+                        store.arenaDoc.winnerId = null;
+                        store.arenaDoc.winnerName = null;
+                    }
+                    store.logs.unshift({
+                        type: "LIFECYCLE",
+                        message: `Arena status changed to ${newStatus}`,
+                        timestamp: timeStr,
+                        createdAtMs: nowMs
+                    });
+                });
+            }
 
-            try {
-                const nowMs = Date.now();
-                const timeStr = new Date(nowMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-                const victoryMessage = `THE CANNON FALLS SILENT! ${victor.name} (${victor.id}) is the last tribute standing with ${victor.kills || 0} elimination(s) and is crowned VICTOR of ${currentRoomId}!`.slice(0, 500);
+            const toastMap = {
+                REGISTRATION_OPEN: "Registration reopened. QR Factory unlocked.",
+                GAME_ACTIVE: "GAME ACTIVE! QR Factory is now strictly locked.",
+                ENDED: "Games ended."
+            };
+            showToast(toastMap[newStatus] || `Status: ${newStatus}`, newStatus === "GAME_ACTIVE" ? "emerald" : "gold");
+        };
 
-                if (isLiveFirebase && db) {
-                    const arenaRef = doc(db, "arenas", currentRoomId);
-                    const transitioned = await runTransaction(db, async (transaction) => {
-                        const arenaSnap = await transaction.get(arenaRef);
-                        if (!arenaSnap.exists()) return false;
-                        if (arenaSnap.data().status !== "GAME_ACTIVE") return false;
+        window.promptEndGame = function() {
+            openConfirmModal(
+                "End the Games Now?",
+                "This will immediately transition the Arena to ENDED, lock all player scanners, and broadcast an end-of-game announcement to all tributes.",
+                executeManualEndGame
+            );
+        };
 
-                        transaction.update(arenaRef, {
-                            status: "ENDED",
-                            endedAt: serverTimestamp(),
-                            endReason: "LAST_TRIBUTE_STANDING",
-                            winnerId: victor.id,
-                            winnerName: victor.name
-                        });
-                        return true;
+        async function executeManualEndGame() {
+            const alivePlayers = playersList.filter(p => p.status === "ALIVE");
+            const soleSurvivor = alivePlayers.length === 1 ? alivePlayers[0] : null;
+            const nowMs = Date.now();
+            const timeStr = new Date(nowMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+
+            const announcementHeadline = soleSurvivor ? "VICTOR CROWNED" : "GAMES ENDED BY CAPITOL COMMAND";
+            const announcementText = soleSurvivor
+                ? `${soleSurvivor.name} is the last tribute standing and has won the Games!`
+                : "Capitol Command has officially ended the Games. Cease all hostilities and report to the assembly zone.";
+
+            if (isLiveFirebase && db) {
+                const arenaRef = doc(db, "arenas", currentRoomId);
+                await updateDoc(arenaRef, {
+                    status: "ENDED",
+                    victorId: soleSurvivor ? soleSurvivor.id : null,
+                    victorName: soleSurvivor ? soleSurvivor.name : null,
+                    winnerId: soleSurvivor ? soleSurvivor.id : null,
+                    winnerName: soleSurvivor ? soleSurvivor.name : null,
+                    endedAt: serverTimestamp()
+                });
+
+                await addDoc(collection(db, "arenas", currentRoomId, "announcements"), {
+                    title: announcementHeadline,
+                    message: announcementText,
+                    type: soleSurvivor ? "VICTORY" : "ENDED",
+                    targetType: "ALL",
+                    recipients: [],
+                    cleared: false,
+                    timestamp: timeStr,
+                    createdAtMs: nowMs,
+                    createdAt: serverTimestamp()
+                });
+
+                await addDoc(collection(db, "arenas", currentRoomId, "logs"), {
+                    type: "LIFECYCLE",
+                    message: soleSurvivor
+                        ? `Games ended — Victor crowned: ${soleSurvivor.name}`
+                        : "Games manually ended by Gamemaker",
+                    timestamp: timeStr,
+                    createdAtMs: nowMs,
+                    createdAt: serverTimestamp()
+                });
+            } else {
+                saveSandboxStore(currentRoomId, (store) => {
+                    store.arenaDoc.status = "ENDED";
+                    store.arenaDoc.victorId = soleSurvivor ? soleSurvivor.id : null;
+                    store.arenaDoc.victorName = soleSurvivor ? soleSurvivor.name : null;
+                    store.arenaDoc.winnerId = soleSurvivor ? soleSurvivor.id : null;
+                    store.arenaDoc.winnerName = soleSurvivor ? soleSurvivor.name : null;
+
+                    store.announcements.unshift({
+                        docId: `END-${nowMs}`,
+                        title: announcementHeadline,
+                        message: announcementText,
+                        type: soleSurvivor ? "VICTORY" : "ENDED",
+                        targetType: "ALL",
+                        recipients: [],
+                        cleared: false,
+                        timestamp: timeStr,
+                        createdAtMs: nowMs
                     });
 
-                    if (transitioned) {
-                        // Deterministic announcement doc prevents duplicates across tabs/clients
-                        const victoryAnnRef = doc(db, "arenas", currentRoomId, "announcements", "GAME_ENDED_VICTORY");
-                        await setDoc(victoryAnnRef, {
-                            title: `VICTOR CROWNED: ${victor.name.toUpperCase()}`,
-                            message: victoryMessage,
+                    store.logs.unshift({
+                        type: "LIFECYCLE",
+                        message: soleSurvivor
+                            ? `Games ended — Victor crowned: ${soleSurvivor.name}`
+                            : "Games manually ended by Gamemaker",
+                        timestamp: timeStr,
+                        createdAtMs: nowMs
+                    });
+                });
+            }
+
+            showToast("Games ended and global announcement transmitted.", "gold");
+        }
+
+        // Automatic Last-Tribute-Standing Check when GAME_ACTIVE
+        async function evaluateAutoVictorRule() {
+            if (arenaDoc.status !== "GAME_ACTIVE") return;
+            if (playersList.length < 2) return;
+
+            const alive = playersList.filter(p => p.status === "ALIVE");
+            if (alive.length !== 1) return;
+            if (isAutoVictoryInProgress) return;
+
+            isAutoVictoryInProgress = true;
+            const victor = alive[0];
+            const nowMs = Date.now();
+            const timeStr = new Date(nowMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+
+            try {
+                if (isLiveFirebase && db) {
+                    const arenaRef = doc(db, "arenas", currentRoomId);
+                    const victoryAnnRef = doc(db, "arenas", currentRoomId, "announcements", "GAME_ENDED_VICTORY");
+                    const logRef = doc(collection(db, "arenas", currentRoomId, "logs"));
+
+                    await runTransaction(db, async (tx) => {
+                        const aSnap = await tx.get(arenaRef);
+                        if (!aSnap.exists() || aSnap.data().status !== "GAME_ACTIVE") return;
+
+                        tx.update(arenaRef, {
+                            status: "ENDED",
+                            victorId: victor.id,
+                            victorName: victor.name,
+                            winnerId: victor.id,
+                            winnerName: victor.name,
+                            endReason: "LAST_TRIBUTE_STANDING",
+                            endedAt: serverTimestamp()
+                        });
+
+                        tx.set(victoryAnnRef, {
+                            title: "VICTOR CROWNED",
+                            message: `${victor.name} is the last tribute standing and has won the Games!`,
                             type: "VICTORY",
                             targetType: "ALL",
                             recipients: [],
-                            recipientLabels: "ALL TRIBUTES",
                             cleared: false,
                             timestamp: timeStr,
                             createdAtMs: nowMs,
                             createdAt: serverTimestamp()
                         });
 
-                        await writeSystemLog(
-                            `VICTOR CROWNED: ${victor.name} (${victor.id}) won the Games as Last Tribute Standing!`,
-                            "VICTORY"
-                        );
-                        showToast(`VICTOR CROWNED: ${victor.name} (${victor.id})!`, "gold");
-                    }
-                } else {
-                    // Local Sandbox Mode
-                    arenaDoc.status = "ENDED";
-                    arenaDoc.endReason = "LAST_TRIBUTE_STANDING";
-                    arenaDoc.winnerId = victor.id;
-                    arenaDoc.winnerName = victor.name;
-
-                    if (!announcements.some(a => a.docId === "GAME_ENDED_VICTORY")) {
-                        announcements.unshift({
-                            docId: "GAME_ENDED_VICTORY",
-                            title: `VICTOR CROWNED: ${victor.name.toUpperCase()}`,
-                            message: victoryMessage,
+                        tx.set(logRef, {
                             type: "VICTORY",
-                            targetType: "ALL",
-                            recipients: [],
-                            recipientLabels: "ALL TRIBUTES",
-                            cleared: false,
+                            message: `Last tribute standing: ${victor.name} crowned Victor!`,
+                            timestamp: timeStr,
+                            createdAtMs: nowMs,
+                            createdAt: serverTimestamp()
+                        });
+                    });
+                } else {
+                    saveSandboxStore(currentRoomId, (store) => {
+                        if (store.arenaDoc.status !== "GAME_ACTIVE") return;
+                        store.arenaDoc.status = "ENDED";
+                        store.arenaDoc.victorId = victor.id;
+                        store.arenaDoc.victorName = victor.name;
+                        store.arenaDoc.winnerId = victor.id;
+                        store.arenaDoc.winnerName = victor.name;
+                        store.arenaDoc.endReason = "LAST_TRIBUTE_STANDING";
+
+                        if (!store.announcements.some(a => a.docId === "GAME_ENDED_VICTORY")) {
+                            store.announcements.unshift({
+                                docId: "GAME_ENDED_VICTORY",
+                                title: "VICTOR CROWNED",
+                                message: `${victor.name} is the last tribute standing and has won the Games!`,
+                                type: "VICTORY",
+                                targetType: "ALL",
+                                recipients: [],
+                                cleared: false,
+                                timestamp: timeStr,
+                                createdAtMs: nowMs
+                            });
+                        }
+
+                        store.logs.unshift({
+                            type: "VICTORY",
+                            message: `Last tribute standing: ${victor.name} crowned Victor!`,
                             timestamp: timeStr,
                             createdAtMs: nowMs
                         });
-                    }
-
-                    saveSandboxData();
-                    await writeSystemLog(
-                        `VICTOR CROWNED: ${victor.name} (${victor.id}) won the Games as Last Tribute Standing!`,
-                        "VICTORY"
-                    );
-                    renderAll();
-                    showToast(`VICTOR CROWNED: ${victor.name} (${victor.id})!`, "gold");
+                    });
                 }
+
+                showToast(`VICTOR CROWNED: ${victor.name}!`, "gold");
             } catch (err) {
-                console.error("Auto-end victor transaction failed:", err);
-                showToast("Auto-end error: " + err.message, "crimson");
+                console.error("Auto-victor transaction error:", err);
             } finally {
-                isAutoEndingInProgress = false;
+                isAutoVictoryInProgress = false;
             }
         }
 
-        // =====================================================================
-        // 6. LIFECYCLE STATE MACHINE ('REGISTRATION_OPEN', 'GAME_ACTIVE', 'ENDED')
-        // =====================================================================
-        window.handleLifecycleClick = async function(targetStatus) {
-            if (targetStatus === "GAME_ACTIVE") {
-                const alivePlayers = players.filter(p => p.status === "ALIVE");
-                if (alivePlayers.length < 2) {
-                    showToast("Register at least 2 ALIVE tributes before starting the game!", "gold");
-                    return;
-                }
-            }
-
-            if (targetStatus === "REGISTRATION_OPEN") {
-                // Clear winner metadata & deterministic victory doc when reopening registration
-                arenaDoc.status = "REGISTRATION_OPEN";
-                arenaDoc.winnerId = null;
-                arenaDoc.winnerName = null;
-                arenaDoc.endReason = null;
-
-                if (isLiveFirebase && db) {
-                    await setDoc(doc(db, "arenas", currentRoomId), {
-                        status: "REGISTRATION_OPEN",
-                        winnerId: null,
-                        winnerName: null,
-                        endReason: null,
-                        updatedAt: serverTimestamp()
-                    }, { merge: true });
-
-                    await deleteDoc(doc(db, "arenas", currentRoomId, "announcements", "GAME_ENDED_VICTORY")).catch(() => {});
-                } else {
-                    announcements = announcements.filter(a => a.docId !== "GAME_ENDED_VICTORY");
-                    saveSandboxData();
-                    renderAll();
-                }
-
-                await writeSystemLog("Gamemaker reopened registration (REGISTRATION_OPEN). QR Factory unlocked.", "SYSTEM");
-                showToast("Registration reopened. QR Factory unlocked.", "gold");
-                return;
-            }
-
-            if (targetStatus === "GAME_ACTIVE") {
-                arenaDoc.status = "GAME_ACTIVE";
-                if (isLiveFirebase && db) {
-                    await setDoc(doc(db, "arenas", currentRoomId), {
-                        status: "GAME_ACTIVE",
-                        startedAt: serverTimestamp(),
-                        updatedAt: serverTimestamp()
-                    }, { merge: true });
-                } else {
-                    saveSandboxData();
-                    renderAll();
-                }
-
-                await writeSystemLog("Gamemaker locked QR Factory and started the match (GAME_ACTIVE).", "SYSTEM");
-                showToast("QR FACTORY LOCKED — ARENA IS NOW LIVE!", "emerald");
-            }
+        window.promptResetArena = function() {
+            openConfirmModal(
+                "Reset Entire Arena Room?",
+                `This will permanently delete all tributes, QR badges, announcements, and logs in ${currentRoomId} and reopen registration.`,
+                executeResetArena
+            );
         };
 
-        window.confirmEndGame = function() {
-            if (arenaDoc.status === "ENDED") {
-                showToast("The game has already ended.", "gold");
-                return;
-            }
-
-            const alivePlayers = players.filter(p => p.status === "ALIVE");
-            const desc = alivePlayers.length === 1
-                ? `End the game now and crown sole survivor ${alivePlayers[0].name} (${alivePlayers[0].id}) as Victor? This will broadcast an official Game Ended announcement to all tributes.`
-                : `End the game now with ${alivePlayers.length} tribute(s) remaining? This will set the arena status to ENDED and broadcast an official Game Ended announcement to all tributes.`;
-
-            openConfirmModal("END THE GAMES?", desc, async () => {
-                await executeManualEndGame();
-            });
-        };
-
-        async function executeManualEndGame() {
-            const alivePlayers = players.filter(p => p.status === "ALIVE");
-            const hasSoleSurvivor = alivePlayers.length === 1;
-            const victor = hasSoleSurvivor ? alivePlayers[0] : null;
-
-            const nowMs = Date.now();
-            const timeStr = new Date(nowMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-
-            const broadcastMsg = hasSoleSurvivor
-                ? `THE GAMES HAVE OFFICIALLY ENDED! Sole survivor ${victor.name} (${victor.id}) is crowned VICTOR of ${currentRoomId}! All tributes report to the Capitol Assembly Zone.`
-                : `THE GAMEMAKERS HAVE OFFICIALLY ENDED THE GAMES! ${alivePlayers.length} tribute(s) survived. Cease all eliminations and report to the Capitol Assembly Zone immediately.`;
-
-            const trimmedMsg = broadcastMsg.slice(0, 500);
-
-            // Optimistically update local state so it never snaps back
-            arenaDoc.status = "ENDED";
-            arenaDoc.endReason = "GAMEMASTER_ENDED";
-            arenaDoc.winnerId = victor ? victor.id : null;
-            arenaDoc.winnerName = victor ? victor.name : null;
-            renderAll();
-
-            try {
-                if (isLiveFirebase && db) {
-                    const arenaRef = doc(db, "arenas", currentRoomId);
-                    await setDoc(arenaRef, {
-                        status: "ENDED",
-                        endedAt: serverTimestamp(),
-                        endReason: "GAMEMASTER_ENDED",
-                        winnerId: victor ? victor.id : null,
-                        winnerName: victor ? victor.name : null
-                    }, { merge: true });
-
-                    await addDoc(collection(db, "arenas", currentRoomId, "announcements"), {
-                        title: hasSoleSurvivor
-                            ? `GAMES ENDED // VICTOR: ${victor.name.toUpperCase()}`
-                            : "GAMES ENDED // CAPITOL CEASEFIRE",
-                        message: trimmedMsg,
-                        type: "ENDED",
-                        targetType: "ALL",
-                        recipients: [],
-                        recipientLabels: "ALL TRIBUTES",
-                        cleared: false,
-                        timestamp: timeStr,
-                        createdAtMs: nowMs,
-                        createdAt: serverTimestamp()
-                    });
-                } else {
-                    announcements.unshift({
-                        docId: `ANN-END-${nowMs}`,
-                        title: hasSoleSurvivor
-                            ? `GAMES ENDED // VICTOR: ${victor.name.toUpperCase()}`
-                            : "GAMES ENDED // CAPITOL CEASEFIRE",
-                        message: trimmedMsg,
-                        type: "ENDED",
-                        targetType: "ALL",
-                        recipients: [],
-                        recipientLabels: "ALL TRIBUTES",
-                        cleared: false,
-                        timestamp: timeStr,
-                        createdAtMs: nowMs
-                    });
-                    saveSandboxData();
-                    renderAll();
-                }
-
-                await writeSystemLog(
-                    hasSoleSurvivor
-                        ? `Gamemaker ended the Games (ENDED). Sole survivor ${victor.name} (${victor.id}) crowned Victor.`
-                        : `Gamemaker ended the Games (ENDED) with ${alivePlayers.length} tribute(s) remaining.`,
-                    "SYSTEM"
-                );
-
-                showToast("GAME ENDED — Official broadcast sent to all tributes.", "crimson");
-            } catch (err) {
-                console.error("Failed to end game:", err);
-                showToast("Error ending game: " + err.message, "crimson");
-            }
-        }
-
-        // =====================================================================
-        // 7. NAVIGATION TABS
-        // =====================================================================
-        window.switchTab = function(tabName) {
-            activeTab = tabName;
-            const views = {
-                roster: document.getElementById("view-roster"),
-                announcement: document.getElementById("view-announcement"),
-                killfeed: document.getElementById("view-killfeed")
-            };
-            const btns = {
-                roster: document.getElementById("tab-btn-roster"),
-                announcement: document.getElementById("tab-btn-announcement"),
-                killfeed: document.getElementById("tab-btn-killfeed")
-            };
-
-            Object.entries(views).forEach(([k, el]) => {
-                if (!el) return;
-                if (k === tabName) {
-                    el.classList.remove("hidden");
-                    if (k === "announcement") el.classList.add("grid");
-                } else {
-                    el.classList.add("hidden");
-                    el.classList.remove("grid");
-                }
-            });
-
-            Object.entries(btns).forEach(([k, btn]) => {
-                if (!btn) return;
-                btn.className = k === tabName
-                    ? "px-4 py-2 rounded-xl font-mono text-xs font-bold bg-gold/20 text-gold border border-gold/40 flex items-center gap-2 whitespace-nowrap transition"
-                    : "px-4 py-2 rounded-xl font-mono text-xs font-bold text-slate-400 hover:text-white flex items-center gap-2 whitespace-nowrap transition";
-            });
-
-            if (tabName === "announcement") {
-                renderRecipientSelector();
-                renderTransmissionHistory();
-                updateAnnouncementPreview();
-            }
-            lucide.createIcons();
-        };
-
-        // =====================================================================
-        // 8. QR FACTORY & ROSTER OVERRIDES
-        // =====================================================================
-        async function writeSystemLog(message, category = "SYSTEM") {
-            const nowMs = Date.now();
-            const timeStr = new Date(nowMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-            const entry = {
-                message,
-                category,
-                timestamp: timeStr,
-                createdAtMs: nowMs
-            };
+        async function executeResetArena() {
             if (isLiveFirebase && db) {
-                await addDoc(collection(db, "arenas", currentRoomId, "logs"), {
-                    ...entry,
-                    createdAt: serverTimestamp()
+                const batch = writeBatch(db);
+                const subCols = ["players", "announcements", "logs"];
+                for (const colName of subCols) {
+                    const snap = await getDocs(collection(db, "arenas", currentRoomId, colName));
+                    snap.forEach(d => batch.delete(d.ref));
+                }
+                batch.set(doc(db, "arenas", currentRoomId), {
+                    status: "REGISTRATION_OPEN",
+                    maxTributes: arenaDoc.maxTributes || 30,
+                    victorId: null,
+                    victorName: null,
+                    winnerId: null,
+                    winnerName: null,
+                    resetAt: serverTimestamp()
                 });
+                await batch.commit();
             } else {
-                logs.unshift(entry);
-                saveSandboxData();
-                renderKillFeed();
+                saveSandboxStore(currentRoomId, (store) => {
+                    store.arenaDoc = {
+                        status: "REGISTRATION_OPEN",
+                        maxTributes: arenaDoc.maxTributes || 30,
+                        victorId: null,
+                        victorName: null,
+                        winnerId: null,
+                        winnerName: null
+                    };
+                    store.players = [];
+                    store.announcements = [];
+                    store.logs = [];
+                });
             }
+            showToast(`Arena ${currentRoomId} reset and ready for registration.`, "gold");
         }
 
+        // =====================================================================
+        // 7. QR BADGE FACTORY & ROSTER ACTIONS (INCLUDING UNBIND DEVICE)
+        // =====================================================================
         window.updateMaxTributesCap = async function() {
-            if (arenaDoc.status !== "REGISTRATION_OPEN") {
-                showToast("Cannot modify cap while arena is locked.", "crimson");
-                return;
-            }
-            const val = parseInt(document.getElementById("input-max-tributes").value, 10);
+            const val = parseInt(document.getElementById("max-tributes-input").value, 10);
             if (isNaN(val) || val < 2 || val > 500) {
-                showToast("Max Tribute Cap must be between 2 and 500.", "gold");
+                showToast("Cap must be between 2 and 500 tributes.", "crimson");
                 return;
             }
-            arenaDoc.maxTributes = val;
+
             if (isLiveFirebase && db) {
-                await setDoc(doc(db, "arenas", currentRoomId), {
-                    maxTributes: val,
-                    updatedAt: serverTimestamp()
-                }, { merge: true });
+                await updateDoc(doc(db, "arenas", currentRoomId), { maxTributes: val });
             } else {
-                saveSandboxData();
-                renderAll();
+                saveSandboxStore(currentRoomId, (store) => {
+                    store.arenaDoc.maxTributes = val;
+                });
             }
-            showToast(`Max Tribute Cap updated to ${val}`, "emerald");
+            showToast(`Max tribute quota updated to ${val}.`, "gold");
         };
 
-        function generateCryptographicSecret() {
+        function generateSixCharSecret() {
             const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-            const arr = new Uint32Array(6);
-            window.crypto.getRandomValues(arr);
+            const bytes = new Uint8Array(6);
+            window.crypto.getRandomValues(bytes);
             let out = "";
             for (let i = 0; i < 6; i++) {
-                out += chars[arr[i] % chars.length];
+                out += chars[bytes[i] % chars.length];
             }
             return out;
         }
 
-        function getNextAutoBadgeId(offset = 0) {
-            let num = players.length + 1 + offset;
-            let candidate = `TRB-${String(num).padStart(3, "0")}`;
-            while (players.some(p => p.id === candidate)) {
-                num++;
-                candidate = `TRB-${String(num).padStart(3, "0")}`;
-            }
-            return candidate;
+        function getNextSequentialBadgeId(existingList) {
+            let maxNum = 0;
+            existingList.forEach(p => {
+                const match = String(p.id || "").match(/^TRB-(\d+)$/i);
+                if (match) {
+                    const n = parseInt(match[1], 10);
+                    if (n > maxNum) maxNum = n;
+                }
+            });
+            return `TRB-${String(maxNum + 1).padStart(3, "0")}`;
         }
 
-        function canIssueBadges() {
+        window.mintSingleTribute = async function() {
             if (arenaDoc.status !== "REGISTRATION_OPEN") {
-                showToast("QR FACTORY LOCKED — ARENA NOT IN REGISTRATION_OPEN.", "crimson");
-                return false;
+                showToast("QR Factory is locked! Reopen registration to add tributes.", "crimson");
+                return;
             }
-            if (players.length >= (arenaDoc.maxTributes || 30)) {
-                showToast(`Max Tribute Cap (${arenaDoc.maxTributes}) reached!`, "gold");
-                return false;
+            const cap = arenaDoc.maxTributes || 30;
+            if (playersList.length >= cap) {
+                showToast(`Maximum tribute cap (${cap}) reached!`, "crimson");
+                return;
             }
-            return true;
-        }
 
-        window.createSingleTribute = async function() {
-            if (!canIssueBadges()) return;
-
-            const nameInp = document.getElementById("single-name");
-            const groupInp = document.getElementById("single-group");
-            const customIdInp = document.getElementById("single-custom-id");
-
+            const nameInp = document.getElementById("mint-name-input");
+            const distInp = document.getElementById("mint-district-input");
             const name = nameInp.value.trim();
-            const group = groupInp.value.trim() || "District Unassigned";
-            let badgeId = customIdInp.value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+            const district = distInp.value.trim() || "District Unassigned";
 
             if (!name) {
                 showToast("Enter a Tribute Name.", "gold");
                 return;
             }
 
-            if (!badgeId) {
-                badgeId = getNextAutoBadgeId(0);
-            } else if (players.some(p => p.id === badgeId)) {
-                showToast(`Badge ID "${badgeId}" already exists!`, "crimson");
-                return;
-            }
+            const newId = getNextSequentialBadgeId(playersList);
+            const secret = generateSixCharSecret();
+            const orderNum = playersList.length + 1;
 
-            const secret = generateCryptographicSecret();
-            const newPlayer = {
-                id: badgeId,
+            const tributeObj = {
+                id: newId,
                 name: name,
-                district: group,
+                district: district,
                 secret: secret,
-                qrPayload: `ARENA|${currentRoomId}|${badgeId}|${secret}`,
                 status: "ALIVE",
                 kills: 0,
+                boundDeviceId: null,
+                boundAt: null,
                 eliminatedBy: null,
-                eliminatedAt: null,
-                createdOrder: Date.now()
+                eliminatedByName: null,
+                createdOrder: orderNum
             };
 
             nameInp.value = "";
-            groupInp.value = "";
-            customIdInp.value = "";
+            distInp.value = "";
 
             if (isLiveFirebase && db) {
-                await setDoc(doc(db, "arenas", currentRoomId, "players", newPlayer.id), newPlayer);
+                await setDoc(doc(db, "arenas", currentRoomId, "players", newId), {
+                    ...tributeObj,
+                    createdAt: serverTimestamp()
+                });
             } else {
-                players.push(newPlayer);
-                saveSandboxData();
-                renderAll();
+                saveSandboxStore(currentRoomId, (store) => {
+                    store.players.push({ ...tributeObj, createdAt: Date.now() });
+                });
             }
 
-            showToast(`Issued QR Badge ${newPlayer.id} (${newPlayer.name})`, "emerald");
+            showToast(`Minted ${newId} for ${name}`, "emerald");
         };
 
-        window.bulkGenerateTributes = async function() {
-            if (!canIssueBadges()) return;
-
-            const reqCount = parseInt(document.getElementById("bulk-count").value, 10) || 1;
-            const groupPrefix = document.getElementById("bulk-group-prefix").value.trim();
-            const cap = arenaDoc.maxTributes || 30;
-            const availableSlots = cap - players.length;
-            const count = Math.min(reqCount, availableSlots);
-
-            const batch = isLiveFirebase && db ? writeBatch(db) : null;
-            const usedIds = new Set(players.map(p => p.id));
-            let nextNum = players.length + 1;
-
-            for (let i = 0; i < count; i++) {
-                while (usedIds.has(`TRB-${String(nextNum).padStart(3, "0")}`)) {
-                    nextNum++;
-                }
-                const badgeId = `TRB-${String(nextNum).padStart(3, "0")}`;
-                usedIds.add(badgeId);
-
-                const secret = generateCryptographicSecret();
-                const assignedGroup = groupPrefix || `District ${((nextNum - 1) % 12) + 1}`;
-                const tribute = {
-                    id: badgeId,
-                    name: `Tribute ${String(nextNum).padStart(2, "0")}`,
-                    district: assignedGroup,
-                    secret: secret,
-                    qrPayload: `ARENA|${currentRoomId}|${badgeId}|${secret}`,
-                    status: "ALIVE",
-                    kills: 0,
-                    eliminatedBy: null,
-                    eliminatedAt: null,
-                    createdOrder: Date.now() + i
-                };
-
-                if (batch) {
-                    batch.set(doc(db, "arenas", currentRoomId, "players", badgeId), tribute);
-                } else {
-                    players.push(tribute);
-                }
-                nextNum++;
+        window.mintBulkTributes = async function() {
+            if (arenaDoc.status !== "REGISTRATION_OPEN") {
+                showToast("QR Factory is locked!", "crimson");
+                return;
+            }
+            const count = parseInt(document.getElementById("bulk-count-input").value, 10);
+            if (isNaN(count) || count < 1 || count > 50) {
+                showToast("Enter a batch count between 1 and 50.", "gold");
+                return;
             }
 
-            if (batch) {
+            const cap = arenaDoc.maxTributes || 30;
+            const availableSlots = cap - playersList.length;
+            if (availableSlots <= 0) {
+                showToast(`Maximum tribute cap (${cap}) reached!`, "crimson");
+                return;
+            }
+
+            const toCreate = Math.min(count, availableSlots);
+            const tempRoster = [...playersList];
+
+            if (isLiveFirebase && db) {
+                const batch = writeBatch(db);
+                for (let i = 0; i < toCreate; i++) {
+                    const newId = getNextSequentialBadgeId(tempRoster);
+                    const secret = generateSixCharSecret();
+                    const orderNum = tempRoster.length + 1;
+                    const tObj = {
+                        id: newId,
+                        name: `Tribute ${String(orderNum).padStart(2, "0")}`,
+                        district: `District ${((orderNum - 1) % 12) + 1}`,
+                        secret: secret,
+                        status: "ALIVE",
+                        kills: 0,
+                        boundDeviceId: null,
+                        boundAt: null,
+                        eliminatedBy: null,
+                        eliminatedByName: null,
+                        createdOrder: orderNum,
+                        createdAt: serverTimestamp()
+                    };
+                    tempRoster.push(tObj);
+                    batch.set(doc(db, "arenas", currentRoomId, "players", newId), tObj);
+                }
                 await batch.commit();
             } else {
-                saveSandboxData();
-                renderAll();
+                saveSandboxStore(currentRoomId, (store) => {
+                    for (let i = 0; i < toCreate; i++) {
+                        const newId = getNextSequentialBadgeId(store.players);
+                        const secret = generateSixCharSecret();
+                        const orderNum = store.players.length + 1;
+                        store.players.push({
+                            id: newId,
+                            name: `Tribute ${String(orderNum).padStart(2, "0")}`,
+                            district: `District ${((orderNum - 1) % 12) + 1}`,
+                            secret: secret,
+                            status: "ALIVE",
+                            kills: 0,
+                            boundDeviceId: null,
+                            boundAt: null,
+                            eliminatedBy: null,
+                            eliminatedByName: null,
+                            createdOrder: orderNum,
+                            createdAt: Date.now() + i
+                        });
+                    }
+                });
             }
-            showToast(`Bulk generated ${count} tribute QR badges!`, "emerald");
+
+            showToast(`Minted ${toCreate} tribute QR badges.`, "emerald");
         };
 
-        window.togglePlayerStatusOverride = async function(playerId) {
-            const target = players.find(p => p.id === playerId);
+        // UNBIND DEVICE LOCK BUTTON HANDLER
+        window.unbindTributeDevice = async function(playerId) {
+            const target = playersList.find(p => p.id === playerId);
             if (!target) return;
 
             const nowMs = Date.now();
             const timeStr = new Date(nowMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
 
-            if (target.status === "ALIVE") {
-                if (isLiveFirebase && db) {
-                    await updateDoc(doc(db, "arenas", currentRoomId, "players", playerId), {
-                        status: "DEAD",
-                        eliminatedBy: "GAMEMAKER OVERRIDE",
-                        eliminatedAt: timeStr
-                    });
-                } else {
-                    target.status = "DEAD";
-                    target.eliminatedBy = "GAMEMAKER OVERRIDE";
-                    target.eliminatedAt = timeStr;
-                    saveSandboxData();
-                    checkLastTributeStanding();
-                    renderAll();
-                }
-                await writeSystemLog(`${target.name} (${target.id}) eliminated via Gamemaker Override`, "OVERRIDE");
-                showToast(`Eliminated ${target.name} (${target.id})`, "crimson");
+            if (isLiveFirebase && db) {
+                await updateDoc(doc(db, "arenas", currentRoomId, "players", playerId), {
+                    boundDeviceId: null,
+                    boundAt: null
+                });
+
+                await addDoc(collection(db, "arenas", currentRoomId, "logs"), {
+                    type: "DEVICE_UNBIND",
+                    message: `Gamemaker unbound device lock for ${target.name}`,
+                    timestamp: timeStr,
+                    createdAtMs: nowMs,
+                    createdAt: serverTimestamp()
+                });
             } else {
-                if (isLiveFirebase && db) {
-                    await updateDoc(doc(db, "arenas", currentRoomId, "players", playerId), {
-                        status: "ALIVE",
-                        eliminatedBy: null,
-                        eliminatedAt: null
+                saveSandboxStore(currentRoomId, (store) => {
+                    const p = store.players.find(item => item.id === playerId);
+                    if (p) {
+                        p.boundDeviceId = null;
+                        p.boundAt = null;
+                    }
+                    store.logs.unshift({
+                        type: "DEVICE_UNBIND",
+                        message: `Gamemaker unbound device lock for ${target.name}`,
+                        timestamp: timeStr,
+                        createdAtMs: nowMs
                     });
-                } else {
-                    target.status = "ALIVE";
-                    target.eliminatedBy = null;
-                    target.eliminatedAt = null;
-                    saveSandboxData();
-                    renderAll();
-                }
-                await writeSystemLog(`${target.name} (${target.id}) revived by Gamemaker`, "OVERRIDE");
-                showToast(`Revived ${target.name} back into the arena`, "emerald");
+                });
             }
+
+            showToast(`Device unbound for ${target.name}. New phone can now log in.`, "cyan");
         };
 
-        window.deleteTribute = async function(playerId) {
+        // GAMEMAKER MANUAL ELIMINATE / REVIVE OVERRIDE
+        window.toggleTributeLifeOverride = async function(playerId) {
+            const target = playersList.find(p => p.id === playerId);
+            if (!target) return;
+
+            const nowMs = Date.now();
+            const timeStr = new Date(nowMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+            const isCurrentlyAlive = target.status === "ALIVE";
+
+            if (isLiveFirebase && db) {
+                await updateDoc(doc(db, "arenas", currentRoomId, "players", playerId), {
+                    status: isCurrentlyAlive ? "DEAD" : "ALIVE",
+                    eliminatedBy: isCurrentlyAlive ? "Capitol Gamemaker" : null,
+                    eliminatedByName: isCurrentlyAlive ? "Capitol Gamemaker" : null,
+                    eliminatedAt: isCurrentlyAlive ? serverTimestamp() : null
+                });
+
+                await addDoc(collection(db, "arenas", currentRoomId, "logs"), {
+                    type: isCurrentlyAlive ? "ELIMINATION" : "REVIVAL",
+                    message: isCurrentlyAlive
+                        ? `Capitol Gamemaker eliminated ${target.name}`
+                        : `Capitol Gamemaker revived ${target.name}`,
+                    timestamp: timeStr,
+                    createdAtMs: nowMs,
+                    createdAt: serverTimestamp()
+                });
+            } else {
+                saveSandboxStore(currentRoomId, (store) => {
+                    const p = store.players.find(item => item.id === playerId);
+                    if (p) {
+                        p.status = isCurrentlyAlive ? "DEAD" : "ALIVE";
+                        p.eliminatedBy = isCurrentlyAlive ? "Capitol Gamemaker" : null;
+                        p.eliminatedByName = isCurrentlyAlive ? "Capitol Gamemaker" : null;
+                        p.eliminatedAt = isCurrentlyAlive ? timeStr : null;
+                    }
+                    store.logs.unshift({
+                        type: isCurrentlyAlive ? "ELIMINATION" : "REVIVAL",
+                        message: isCurrentlyAlive
+                            ? `Capitol Gamemaker eliminated ${target.name}`
+                            : `Capitol Gamemaker revived ${target.name}`,
+                        timestamp: timeStr,
+                        createdAtMs: nowMs
+                    });
+                });
+            }
+
+            showToast(
+                isCurrentlyAlive ? `Eliminated ${target.name}` : `Revived ${target.name}`,
+                isCurrentlyAlive ? "crimson" : "emerald"
+            );
+        };
+
+        window.deleteTributeBadge = async function(playerId) {
             if (arenaDoc.status !== "REGISTRATION_OPEN") {
-                showToast("Reopen registration to delete tributes.", "gold");
+                showToast("Cannot delete tributes once the game has started.", "crimson");
                 return;
             }
             if (isLiveFirebase && db) {
                 await deleteDoc(doc(db, "arenas", currentRoomId, "players", playerId));
             } else {
-                players = players.filter(p => p.id !== playerId);
-                saveSandboxData();
-                renderAll();
-            }
-            selectedRecipients.delete(playerId);
-            showToast(`Removed badge ${playerId}`, "gold");
-        };
-
-        window.confirmResetArena = function() {
-            openConfirmModal(
-                `Reset Arena "${currentRoomId}"?`,
-                "This will permanently delete all tributes, QR badges, transmissions, winner records, and kill logs in this room and reopen registration.",
-                async () => {
-                    isAutoEndingInProgress = false;
-                    if (isLiveFirebase && db) {
-                        const [pSnap, aSnap, lSnap] = await Promise.all([
-                            getDocs(collection(db, "arenas", currentRoomId, "players")),
-                            getDocs(collection(db, "arenas", currentRoomId, "announcements")),
-                            getDocs(collection(db, "arenas", currentRoomId, "logs"))
-                        ]);
-                        const deletes = [];
-                        pSnap.forEach(d => deletes.push(deleteDoc(d.ref)));
-                        aSnap.forEach(d => deletes.push(deleteDoc(d.ref)));
-                        lSnap.forEach(d => deletes.push(deleteDoc(d.ref)));
-                        await Promise.all(deletes);
-
-                        await setDoc(doc(db, "arenas", currentRoomId), {
-                            roomId: currentRoomId,
-                            status: "REGISTRATION_OPEN",
-                            maxTributes: arenaDoc.maxTributes || 30,
-                            winnerId: null,
-                            winnerName: null,
-                            endReason: null,
-                            createdAt: serverTimestamp()
-                        });
-                    } else {
-                        players = [];
-                        announcements = [];
-                        logs = [];
-                        arenaDoc = {
-                            roomId: currentRoomId,
-                            status: "REGISTRATION_OPEN",
-                            maxTributes: arenaDoc.maxTributes || 30,
-                            winnerId: null,
-                            winnerName: null,
-                            endReason: null
-                        };
-                        saveSandboxData();
-                        renderAll();
-                    }
-                    selectedRecipients.clear();
-                    showToast(`Arena ${currentRoomId} reset complete.`, "gold");
-                }
-            );
-        };
-
-        // Individual QR Preview Modal
-        window.openQrPreviewModal = function(playerId) {
-            const p = players.find(pl => pl.id === playerId);
-            if (!p) return;
-
-            document.getElementById("preview-tribute-name").textContent = p.name;
-            document.getElementById("preview-tribute-group").textContent = p.district || "District Unassigned";
-            document.getElementById("preview-tribute-id").textContent = `${p.id} • SECRET: ${p.secret}`;
-            document.getElementById("preview-qr-payload").textContent = p.qrPayload;
-
-            const target = document.getElementById("preview-qr-target");
-            target.innerHTML = "";
-            if (typeof QRCode !== "undefined") {
-                new QRCode(target, {
-                    text: p.qrPayload,
-                    width: 190,
-                    height: 190,
-                    colorDark: "#000000",
-                    colorLight: "#ffffff",
-                    correctLevel: QRCode.CorrectLevel.H
+                saveSandboxStore(currentRoomId, (store) => {
+                    store.players = store.players.filter(p => p.id !== playerId);
                 });
             }
-
-            const modal = document.getElementById("qr-preview-modal");
-            modal.classList.remove("hidden");
-            modal.classList.add("flex");
-            lucide.createIcons();
-        };
-
-        window.closeQrPreviewModal = function() {
-            const modal = document.getElementById("qr-preview-modal");
-            modal.classList.add("hidden");
-            modal.classList.remove("flex");
+            showToast(`Removed ${playerId}`, "gold");
         };
 
         // =====================================================================
-        // 9. TARGETED ANNOUNCEMENTS & WHISPERS SYSTEM
+        // 8. ANNOUNCEMENT & TARGETED GROUP MESSAGING
         // =====================================================================
-        window.setTargetMode = function(mode) {
-            targetAudienceMode = mode;
-            const modes = ["ALL", "ALIVE", "DEAD", "SPECIFIC"];
-            modes.forEach(m => {
-                const btn = document.getElementById(`target-mode-${m}`);
-                if (!btn) return;
-                if (m === mode) {
-                    btn.className = m === "SPECIFIC"
-                        ? "p-3 rounded-xl border text-left font-mono text-xs font-bold transition flex items-center justify-between bg-whisper/20 border-whisper text-whisper"
-                        : "p-3 rounded-xl border text-left font-mono text-xs font-bold transition flex items-center justify-between bg-gold/15 border-gold text-gold";
-                } else {
-                    btn.className = "p-3 rounded-xl border text-left font-mono text-xs font-bold transition flex items-center justify-between bg-obsidian border-edge text-slate-400 hover:text-white";
-                }
+        window.toggleSpecificRecipientBox = function() {
+            const target = document.getElementById("comms-target-select").value;
+            const box = document.getElementById("specific-recipients-box");
+            box.classList.toggle("hidden", target !== "SPECIFIC");
+        };
+
+        window.selectAllRecipients = function(checked) {
+            document.querySelectorAll(".recipient-checkbox").forEach(cb => {
+                cb.checked = checked;
             });
+        };
 
-            const recipientBox = document.getElementById("specific-recipient-box");
-            if (mode === "SPECIFIC") {
-                recipientBox.classList.remove("hidden");
-                renderRecipientSelector();
-            } else {
-                recipientBox.classList.add("hidden");
+        window.applyCommsPreset = function(type, title, body) {
+            document.getElementById("comms-type-select").value = type;
+            document.getElementById("comms-title-input").value = title;
+            const msgEl = document.getElementById("comms-message-input");
+            msgEl.value = body;
+            document.getElementById("comms-char-count").textContent = `${body.length} / 500`;
+            if (type === "WHISPER") {
+                document.getElementById("comms-target-select").value = "SPECIFIC";
+                toggleSpecificRecipientBox();
             }
-            updateAnnouncementPreview();
-            lucide.createIcons();
         };
 
-        window.toggleRecipient = function(playerId) {
-            if (selectedRecipients.has(playerId)) {
-                selectedRecipients.delete(playerId);
-            } else {
-                selectedRecipients.add(playerId);
-            }
-            renderRecipientSelector();
-            updateAnnouncementPreview();
-        };
+        window.sendCapitolAnnouncement = async function() {
+            const type = document.getElementById("comms-type-select").value;
+            const targetType = document.getElementById("comms-target-select").value;
+            const title = document.getElementById("comms-title-input").value.trim() || "CAPITOL DIRECTIVE";
+            const message = document.getElementById("comms-message-input").value.trim();
 
-        window.selectAllRecipients = function() {
-            players.forEach(p => selectedRecipients.add(p.id));
-            renderRecipientSelector();
-            updateAnnouncementPreview();
-        };
-
-        window.clearSelectedRecipients = function() {
-            selectedRecipients.clear();
-            renderRecipientSelector();
-            updateAnnouncementPreview();
-        };
-
-        window.toggleGroupRecipients = function(groupName) {
-            const members = players.filter(p => (p.district || "District Unassigned") === groupName);
-            const allSelected = members.length > 0 && members.every(m => selectedRecipients.has(m.id));
-            if (allSelected) {
-                members.forEach(m => selectedRecipients.delete(m.id));
-            } else {
-                members.forEach(m => selectedRecipients.add(m.id));
-            }
-            renderRecipientSelector();
-            updateAnnouncementPreview();
-        };
-
-        window.renderRecipientSelector = function() {
-            const counterEl = document.getElementById("selected-recipients-counter");
-            const groupPillsEl = document.getElementById("dynamic-group-pills");
-            const gridEl = document.getElementById("recipient-chips-grid");
-            const searchStr = (document.getElementById("recipient-search-input")?.value || "").trim().toLowerCase();
-
-            counterEl.textContent = `${selectedRecipients.size} SELECTED`;
-
-            const distinctGroups = [...new Set(players.map(p => p.district || "District Unassigned"))];
-            groupPillsEl.innerHTML = distinctGroups.map(grp => {
-                const members = players.filter(p => (p.district || "District Unassigned") === grp);
-                const isGroupChecked = members.length > 0 && members.every(m => selectedRecipients.has(m.id));
-                return `
-                    <button type="button" onclick="toggleGroupRecipients('${escapeAttr(grp)}')" class="px-2.5 py-1 rounded-lg border font-mono text-[10px] font-bold transition ${isGroupChecked ? "bg-whisper/25 border-whisper text-whisper" : "bg-panel hover:bg-slate-800 border-edge text-slate-300"}">
-                        ${escapeHtml(grp)} (${members.length})
-                    </button>
-                `;
-            }).join("");
-
-            const filtered = players.filter(p =>
-                !searchStr ||
-                p.name.toLowerCase().includes(searchStr) ||
-                p.id.toLowerCase().includes(searchStr) ||
-                (p.district || "").toLowerCase().includes(searchStr)
-            );
-
-            if (filtered.length === 0) {
-                gridEl.innerHTML = `<p class="col-span-full text-xs text-slate-500 italic text-center py-4">No matching tributes found.</p>`;
+            if (!message) {
+                showToast("Enter a broadcast message body.", "gold");
                 return;
             }
 
-            gridEl.innerHTML = filtered.map(p => {
-                const isChecked = selectedRecipients.has(p.id);
-                const isAlive = p.status === "ALIVE";
-                return `
-                    <button type="button" onclick="toggleRecipient('${p.id}')" class="p-2.5 rounded-xl border text-left transition flex items-center justify-between gap-2 ${isChecked ? "bg-whisper/20 border-whisper" : "bg-panel hover:bg-slate-900 border-edge"}">
-                        <div class="min-w-0">
-                            <div class="flex items-center gap-1.5">
-                                <span class="font-mono text-[11px] font-bold ${isChecked ? "text-whisper" : "text-gold"}">${p.id}</span>
-                                <span class="text-xs font-bold text-white truncate">${escapeHtml(p.name)}</span>
-                            </div>
-                            <p class="font-mono text-[10px] text-slate-400 truncate mt-0.5">${escapeHtml(p.district)}</p>
-                        </div>
-                        <div class="flex items-center gap-1.5 shrink-0">
-                            <span class="px-1.5 py-0.5 rounded font-mono text-[9px] font-bold ${isAlive ? "bg-emerald/15 text-emerald" : "bg-crimson/15 text-crimson"}">
-                                ${isAlive ? "ALIVE" : "DEAD"}
-                            </span>
-                            <div class="w-4 h-4 rounded border flex items-center justify-center ${isChecked ? "bg-whisper border-whisper text-obsidian" : "border-slate-600"}">
-                                ${isChecked ? `<i data-lucide="check" class="w-3 h-3 stroke-[3]"></i>` : ""}
-                            </div>
-                        </div>
-                    </button>
-                `;
-            }).join("");
-
-            lucide.createIcons();
-        };
-
-        window.applyQuickTemplate = function(category, title, message) {
-            const radio = document.querySelector(`input[name="msg-category"][value="${category}"]`);
-            if (radio) radio.checked = true;
-            document.getElementById("msg-title").value = title;
-            document.getElementById("msg-body").value = message;
-            updateAnnouncementPreview();
-        };
-
-        window.updateAnnouncementPreview = function() {
-            const titleVal = document.getElementById("msg-title")?.value || "";
-            const bodyVal = document.getElementById("msg-body")?.value || "";
-            const cat = document.querySelector('input[name="msg-category"]:checked')?.value || "STANDARD";
-
-            document.getElementById("msg-char-counter").textContent = `${bodyVal.length} / 500`;
-            document.getElementById("preview-banner-title").textContent = titleVal.trim() || "CAPITOL DIRECTIVE";
-            document.getElementById("preview-banner-body").textContent = bodyVal.trim() || "Your broadcast message preview will appear here...";
-            document.getElementById("preview-banner-scope").textContent = targetAudienceMode === "SPECIFIC"
-                ? `SPECIFIC (${selectedRecipients.size})`
-                : targetAudienceMode;
-
-            const box = document.getElementById("live-banner-preview");
-            const titleEl = document.getElementById("preview-banner-title");
-            if (cat === "HAZARD") {
-                box.className = "p-3 rounded-xl bg-red-950/60 border border-crimson/60";
-                titleEl.className = "font-display text-xs font-bold text-crimson uppercase";
-            } else if (cat === "SUPPLY") {
-                box.className = "p-3 rounded-xl bg-emerald-950/60 border border-emerald/60";
-                titleEl.className = "font-display text-xs font-bold text-emerald uppercase";
-            } else {
-                box.className = "p-3 rounded-xl bg-amber-950/60 border border-gold/50";
-                titleEl.className = "font-display text-xs font-bold text-gold uppercase";
-            }
-        };
-
-        window.transmitMessage = async function() {
-            const titleInp = document.getElementById("msg-title");
-            const bodyInp = document.getElementById("msg-body");
-            const categoryEl = document.querySelector('input[name="msg-category"]:checked');
-
-            const title = titleInp.value.trim();
-            const message = bodyInp.value.trim().slice(0, 500);
-            const type = categoryEl ? categoryEl.value : "STANDARD";
-
-            if (!title || !message) {
-                showToast("Enter both a Headline and Message Body.", "gold");
-                return;
-            }
-
-            let recipientsArray = [];
-            let recipientLabels = "ALL TRIBUTES";
-
-            if (targetAudienceMode === "SPECIFIC") {
-                if (selectedRecipients.size === 0) {
-                    showToast("Select at least 1 tribute in the Recipient Checklist!", "crimson");
+            let recipients = [];
+            if (targetType === "SPECIFIC") {
+                document.querySelectorAll(".recipient-checkbox:checked").forEach(cb => {
+                    recipients.push(cb.value);
+                });
+                if (recipients.length === 0) {
+                    showToast("Select at least one tribute for SPECIFIC targeting.", "crimson");
                     return;
                 }
-                recipientsArray = Array.from(selectedRecipients);
-                recipientLabels = recipientsArray.map(id => {
-                    const p = players.find(pl => pl.id === id);
-                    return p ? `${p.id} (${p.name})` : id;
-                }).join(", ");
-            } else if (targetAudienceMode === "ALIVE") {
-                recipientLabels = "ALIVE ONLY";
-            } else if (targetAudienceMode === "DEAD") {
-                recipientLabels = "FALLEN ONLY";
             }
 
             const nowMs = Date.now();
@@ -1702,17 +1339,16 @@
                 title,
                 message,
                 type,
-                targetType: targetAudienceMode,
-                recipients: recipientsArray,
-                recipientLabels,
+                targetType,
+                recipients,
                 cleared: false,
                 timestamp: timeStr,
                 createdAtMs: nowMs
             };
 
-            titleInp.value = "";
-            bodyInp.value = "";
-            updateAnnouncementPreview();
+            document.getElementById("comms-title-input").value = "";
+            document.getElementById("comms-message-input").value = "";
+            document.getElementById("comms-char-count").textContent = "0 / 500";
 
             if (isLiveFirebase && db) {
                 await addDoc(collection(db, "arenas", currentRoomId, "announcements"), {
@@ -1720,32 +1356,26 @@
                     createdAt: serverTimestamp()
                 });
             } else {
-                announcements.unshift({ docId: `ANN-${nowMs}`, ...payload });
-                saveSandboxData();
-                renderTransmissionHistory();
+                saveSandboxStore(currentRoomId, (store) => {
+                    store.announcements.unshift({ docId: `ANN-${nowMs}`, ...payload });
+                });
             }
 
-            showToast(
-                targetAudienceMode === "SPECIFIC"
-                    ? `Private message sent to ${recipientsArray.length} tribute(s)!`
-                    : `Broadcast transmitted (${recipientLabels})!`,
-                targetAudienceMode === "SPECIFIC" ? "whisper" : "emerald"
-            );
+            showToast("Transmission sent to Arena terminals.", "emerald");
         };
 
-        window.retransmitMessage = async function(index) {
-            const item = announcements[index];
-            if (!item) return;
+        window.resendAnnouncement = async function(docId) {
+            const existing = announcementsList.find(a => a.docId === docId);
+            if (!existing) return;
 
             const nowMs = Date.now();
             const timeStr = new Date(nowMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
             const cloned = {
-                title: item.title,
-                message: (item.message || "").slice(0, 500),
-                type: item.type || "STANDARD",
-                targetType: item.targetType || "ALL",
-                recipients: Array.isArray(item.recipients) ? item.recipients : [],
-                recipientLabels: item.recipientLabels || "ALL TRIBUTES",
+                title: existing.title,
+                message: existing.message,
+                type: existing.type || "STANDARD",
+                targetType: existing.targetType || "ALL",
+                recipients: existing.recipients || [],
                 cleared: false,
                 timestamp: timeStr,
                 createdAtMs: nowMs
@@ -1757,238 +1387,229 @@
                     createdAt: serverTimestamp()
                 });
             } else {
-                announcements.unshift({ docId: `ANN-${nowMs}`, ...cloned });
-                saveSandboxData();
-                renderTransmissionHistory();
+                saveSandboxStore(currentRoomId, (store) => {
+                    store.announcements.unshift({ docId: `ANN-${nowMs}`, ...cloned });
+                });
             }
-            showToast(`Re-transmitted "${item.title}"`, "gold");
+            showToast("Re-transmitted broadcast.", "gold");
         };
 
-        window.clearActivePlayerBanners = async function() {
+        window.clearActivePinnedBanner = async function() {
+            if (announcementsList.length === 0) return;
+            const latest = announcementsList[0];
+
             if (isLiveFirebase && db) {
-                const snap = await getDocs(collection(db, "arenas", currentRoomId, "announcements"));
-                const batch = writeBatch(db);
-                snap.forEach(d => {
-                    if (!d.data().cleared) {
-                        batch.update(d.ref, { cleared: true });
+                await updateDoc(doc(db, "arenas", currentRoomId, "announcements", latest.docId), {
+                    cleared: true
+                });
+            } else {
+                saveSandboxStore(currentRoomId, (store) => {
+                    if (store.announcements.length > 0) {
+                        store.announcements[0].cleared = true;
                     }
                 });
-                await batch.commit();
-            } else {
-                announcements.forEach(a => { a.cleared = true; });
-                saveSandboxData();
-                renderTransmissionHistory();
             }
-            showToast("All active player announcement banners cleared.", "emerald");
+            showToast("Cleared pinned top banner on player terminals.", "gold");
         };
 
         // =====================================================================
-        // 10. UI RENDERING FUNCTIONS
+        // 9. UI RENDERING ENGINE
         // =====================================================================
-        window.setRosterFilter = function(f) {
-            rosterFilter = f;
-            ["ALL", "ALIVE", "DEAD"].forEach(k => {
-                const btn = document.getElementById(`filter-${k}`);
+        window.switchCommandTab = function(tabName) {
+            currentTab = tabName;
+            ["roster", "announcement", "logs"].forEach(t => {
+                const panel = document.getElementById(`tab-panel-${t}`);
+                const btn = document.getElementById(`tab-btn-${t}`);
+                if (panel) {
+                    panel.classList.toggle("hidden", t !== tabName);
+                    if (t === "announcement" && tabName === "announcement") {
+                        panel.classList.add("grid");
+                    } else if (t === "announcement") {
+                        panel.classList.remove("grid");
+                    }
+                }
                 if (btn) {
-                    btn.className = k === f
-                        ? "px-2.5 py-1 rounded-lg bg-gold/20 text-gold font-bold"
-                        : "px-2.5 py-1 rounded-lg text-slate-400 hover:text-white";
+                    btn.className = t === tabName
+                        ? "flex-1 sm:flex-initial px-5 py-2.5 rounded-xl font-mono text-xs font-bold bg-gold text-obsidian transition"
+                        : "flex-1 sm:flex-initial px-5 py-2.5 rounded-xl font-mono text-xs font-bold text-slate-400 hover:text-white transition";
+                }
+            });
+        };
+
+        window.setRosterStatusFilter = function(statusFilter) {
+            rosterStatusFilter = statusFilter;
+            ["ALL", "ALIVE", "DEAD"].forEach(s => {
+                const pill = document.getElementById(`filter-pill-${s}`);
+                if (pill) {
+                    pill.className = s === statusFilter
+                        ? "px-2.5 py-1 rounded-lg bg-gold text-obsidian font-bold"
+                        : "px-2.5 py-1 rounded-lg text-slate-400";
                 }
             });
             renderRosterAndBadges();
         };
 
-        function renderAll() {
-            const alivePlayers = players.filter(p => p.status === "ALIVE");
-            const fallenPlayers = players.filter(p => p.status === "DEAD");
-            const maxCap = arenaDoc.maxTributes || 30;
+        function renderAllCommandUI() {
+            const aliveCount = playersList.filter(p => p.status === "ALIVE").length;
+            const deadCount = playersList.filter(p => p.status === "DEAD").length;
+            const cap = arenaDoc.maxTributes || 30;
 
-            // Header Telemetry
-            document.getElementById("header-alive-count").textContent = alivePlayers.length;
-            document.getElementById("header-fallen-count").textContent = fallenPlayers.length;
-            document.getElementById("header-total-count").textContent = players.length;
-            document.getElementById("cap-counter-label").textContent = `${players.length} / ${maxCap}`;
+            document.getElementById("kpi-total").textContent = playersList.length;
+            document.getElementById("kpi-alive").textContent = aliveCount;
+            document.getElementById("kpi-dead").textContent = deadCount;
+            document.getElementById("kpi-status").textContent = arenaDoc.status;
+            document.getElementById("cap-counter-pill").textContent = `${playersList.length} / ${cap}`;
 
-            const stateEl = document.getElementById("header-arena-state");
-            const barStatusEl = document.getElementById("bar-status-label");
-            document.getElementById("bar-room-label").textContent = currentRoomId;
-            document.getElementById("history-room-span").textContent = currentRoomId;
-
-            const stateColors = {
-                REGISTRATION_OPEN: "text-emerald",
-                GAME_ACTIVE: "text-gold",
-                ENDED: "text-crimson"
-            };
-            const stCls = stateColors[arenaDoc.status] || "text-emerald";
-            stateEl.textContent = arenaDoc.status;
-            stateEl.className = stCls;
-            barStatusEl.textContent = arenaDoc.status;
-            barStatusEl.className = stCls;
-
-            // Victor Banner Display when status === 'ENDED' and winnerId exists
+            // Victor Banner
             const victorBanner = document.getElementById("victor-banner");
-            if (arenaDoc.status === "ENDED" && arenaDoc.winnerId) {
-                const victorObj = players.find(p => p.id === arenaDoc.winnerId);
-                const vName = arenaDoc.winnerName || (victorObj ? victorObj.name : arenaDoc.winnerId);
-                const vKills = victorObj ? (victorObj.kills || 0) : 0;
-                document.getElementById("victor-banner-name").textContent = vName;
-                document.getElementById("victor-banner-meta").textContent =
-                    `BADGE ID: ${arenaDoc.winnerId} • ELIMINATIONS: ${vKills} • REASON: ${arenaDoc.endReason || "VICTORY"}`;
+            const victorName = arenaDoc.victorName || arenaDoc.winnerName;
+            if (arenaDoc.status === "ENDED" && victorName) {
+                document.getElementById("victor-banner-name").textContent = victorName;
                 victorBanner.classList.remove("hidden");
             } else {
                 victorBanner.classList.add("hidden");
             }
 
-            // Lifecycle Buttons Highlight
-            const phaseButtons = {
-                REGISTRATION_OPEN: document.getElementById("btn-lifecycle-open"),
-                GAME_ACTIVE: document.getElementById("btn-lifecycle-active"),
-                ENDED: document.getElementById("btn-lifecycle-ended")
+            // Lifecycle Button Highlights
+            const statusMap = {
+                REGISTRATION_OPEN: document.getElementById("btn-status-reg"),
+                GAME_ACTIVE: document.getElementById("btn-status-active"),
+                ENDED: document.getElementById("btn-status-ended")
             };
-            Object.entries(phaseButtons).forEach(([key, btn]) => {
+            Object.entries(statusMap).forEach(([key, btn]) => {
                 if (!btn) return;
                 if (arenaDoc.status === key) {
-                    btn.className = key === "ENDED"
-                        ? "px-3.5 py-2 rounded-xl font-mono text-xs font-bold border bg-crimson text-white border-crimson shadow-lg shadow-crimson/25 transition flex items-center gap-1.5"
-                        : "px-3.5 py-2 rounded-xl font-mono text-xs font-bold border bg-gold text-obsidian border-gold shadow-lg shadow-gold/20 transition flex items-center gap-1.5";
+                    btn.className = "px-4 py-2.5 rounded-xl font-mono text-xs font-bold border bg-gold text-obsidian border-gold shadow-lg shadow-gold/20 transition";
                 } else {
-                    btn.className = "px-3.5 py-2 rounded-xl font-mono text-xs font-bold border bg-obsidian text-slate-400 border-edge hover:text-white transition flex items-center gap-1.5";
+                    btn.className = "px-4 py-2.5 rounded-xl font-mono text-xs font-bold border bg-obsidian text-slate-400 border-borderline hover:text-white transition";
                 }
             });
 
-            // Strict QR Factory Lock Check
-            const isPhaseLocked = arenaDoc.status !== "REGISTRATION_OPEN";
-            const isCapReached = players.length >= maxCap;
-            const isFactoryLocked = isPhaseLocked || isCapReached;
+            // QR Factory Lock Overlay
+            const lockOverlay = document.getElementById("qr-factory-lock-overlay");
+            const isRegOpen = arenaDoc.status === "REGISTRATION_OPEN";
+            const isCapReached = playersList.length >= cap;
 
-            const lockBanner = document.getElementById("qr-factory-lock-banner");
-            const lockText = document.getElementById("qr-factory-lock-text");
-            const factoryPill = document.getElementById("factory-pill");
-
-            if (isFactoryLocked) {
-                lockBanner.classList.remove("hidden");
-                lockText.textContent = isPhaseLocked
-                    ? `QR FACTORY LOCKED — ARENA STATE IS ${arenaDoc.status} (NO NEW QR CODES CAN BE GENERATED)`
-                    : `QR FACTORY LOCKED — MAX TRIBUTE CAP (${players.length}/${maxCap}) REACHED`;
-                factoryPill.textContent = "LOCKED";
-                factoryPill.className = "px-2 py-0.5 rounded font-mono text-[10px] font-bold bg-crimson/15 text-crimson border border-crimson/30";
+            if (!isRegOpen || isCapReached) {
+                lockOverlay.classList.remove("hidden");
+                lockOverlay.classList.add("flex");
+                document.getElementById("qr-lock-headline").textContent = !isRegOpen ? "QR FACTORY LOCKED" : "TRIBUTE CAP REACHED";
+                document.getElementById("qr-lock-subtext").textContent = !isRegOpen
+                    ? `Arena phase is ${arenaDoc.status}. No new badges can be generated.`
+                    : `Quota of ${cap} tributes is full.`;
+                document.getElementById("btn-unlock-reg-overlay").classList.toggle("hidden", isRegOpen);
             } else {
-                lockBanner.classList.add("hidden");
-                factoryPill.textContent = "UNLOCKED";
-                factoryPill.className = "px-2 py-0.5 rounded font-mono text-[10px] font-bold bg-emerald/15 text-emerald border border-emerald/30";
+                lockOverlay.classList.add("hidden");
+                lockOverlay.classList.remove("flex");
             }
 
-            ["single-name", "single-group", "single-custom-id", "btn-single-create", "bulk-count", "bulk-group-prefix", "btn-bulk-create"].forEach(id => {
-                const el = document.getElementById(id);
-                if (el) el.disabled = isFactoryLocked;
-            });
-            ["input-max-tributes", "btn-update-cap"].forEach(id => {
-                const el = document.getElementById(id);
-                if (el) el.disabled = isPhaseLocked;
-            });
+            // Specific Recipients Checklist in Announcement Tab
+            const checklist = document.getElementById("recipients-checklist");
+            if (playersList.length === 0) {
+                checklist.innerHTML = `<p class="text-xs text-slate-500 italic col-span-full">No tributes registered yet.</p>`;
+            } else {
+                const prevChecked = new Set(Array.from(document.querySelectorAll(".recipient-checkbox:checked")).map(c => c.value));
+                checklist.innerHTML = playersList.map(p => `
+                    <label class="flex items-center gap-2 px-3 py-2 rounded-xl bg-panel border border-borderline cursor-pointer hover:border-whisper/50 text-xs">
+                        <input type="checkbox" value="${p.id}" ${prevChecked.has(p.id) ? "checked" : ""} class="recipient-checkbox accent-purple-500">
+                        <span class="font-semibold text-white truncate">${escapeHtml(p.name)}</span>
+                        <span class="font-mono text-[10px] text-slate-400 ml-auto">${p.id}</span>
+                    </label>
+                `).join("");
+            }
 
             renderRosterAndBadges();
-            if (activeTab === "announcement") renderRecipientSelector();
-            renderKillFeed();
-            lucide.createIcons();
         }
 
         window.renderRosterAndBadges = function() {
-            const q = (document.getElementById("roster-search")?.value || "").trim().toLowerCase();
-            const filtered = players.filter(p => {
-                const statusOk = rosterFilter === "ALL" ? true : p.status === rosterFilter;
-                const searchOk = !q ||
-                    p.name.toLowerCase().includes(q) ||
-                    p.id.toLowerCase().includes(q) ||
-                    (p.district || "").toLowerCase().includes(q);
-                return statusOk && searchOk;
+            const searchTerm = (document.getElementById("roster-search-input").value || "").trim().toLowerCase();
+            const filtered = playersList.filter(p => {
+                const matchesStatus = rosterStatusFilter === "ALL" || p.status === rosterStatusFilter;
+                const matchesQuery = !searchTerm ||
+                    p.name.toLowerCase().includes(searchTerm) ||
+                    p.id.toLowerCase().includes(searchTerm) ||
+                    (p.district || "").toLowerCase().includes(searchTerm);
+                return matchesStatus && matchesQuery;
             });
 
-            const tbody = document.getElementById("roster-tbody");
+            const tbody = document.getElementById("gm-roster-tbody");
             if (filtered.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="5" class="py-10 text-center text-slate-500 text-xs">No tributes match current filter.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="5" class="py-10 text-center text-slate-500 text-xs">No matching tributes found.</td></tr>`;
             } else {
                 tbody.innerHTML = filtered.map(p => {
                     const isAlive = p.status === "ALIVE";
-                    const isVictor = arenaDoc.status === "ENDED" && arenaDoc.winnerId === p.id;
-                    const killerObj = !isAlive ? players.find(k => k.id === p.eliminatedBy) : null;
-                    const killerName = killerObj ? `${killerObj.name} (${killerObj.id})` : (p.eliminatedBy || "Gamemaker");
-
-                    let statusBadgeHtml = "";
-                    if (isVictor) {
-                        statusBadgeHtml = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-gold/20 text-gold border border-gold">VICTOR</span>`;
-                    } else if (isAlive) {
-                        statusBadgeHtml = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-emerald/15 text-emerald border border-emerald/30">ALIVE</span>`;
-                    } else {
-                        statusBadgeHtml = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-crimson/15 text-crimson border border-crimson/30">DEAD</span>`;
-                    }
+                    const isBound = Boolean(p.boundDeviceId);
+                    const canDelete = arenaDoc.status === "REGISTRATION_OPEN";
 
                     return `
-                        <tr class="hover:bg-obsidian/50 transition ${isVictor ? "bg-gold/5" : ""}">
+                        <tr class="hover:bg-obsidian/50 transition">
+                            <td class="py-3 px-3 font-mono text-xs font-bold text-gold">${p.id}</td>
                             <td class="py-3 px-3">
-                                <div class="font-bold text-white flex items-center gap-1.5">
-                                    <span>${escapeHtml(p.name)}</span>
-                                    ${isVictor ? `<i data-lucide="crown" class="w-4 h-4 text-gold"></i>` : ""}
-                                </div>
-                                <div class="text-[11px] font-mono text-slate-400">${escapeHtml(p.district)}</div>
+                                <div class="font-bold text-white">${escapeHtml(p.name)}</div>
+                                <div class="font-mono text-[11px] text-slate-400">${escapeHtml(p.district || "District")} • Kills: ${p.kills || 0}</div>
                             </td>
                             <td class="py-3 px-3">
-                                <div class="font-mono text-xs font-bold text-gold">${p.id}</div>
-                                <div class="font-mono text-[10px] text-slate-500">KEY: ${p.secret}</div>
+                                <span class="px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold ${isAlive ? "bg-emerald/15 text-emerald border border-emerald/40" : "bg-crimson/15 text-crimson border border-crimson/40"}">
+                                    ${p.status}
+                                </span>
                             </td>
                             <td class="py-3 px-3">
-                                ${statusBadgeHtml}
+                                <span class="px-2 py-0.5 rounded font-mono text-[10px] font-bold ${isBound ? "bg-cyan/15 text-cyan border border-cyan/40" : "bg-slate-800 text-slate-400"}">
+                                    ${isBound ? "DEVICE BOUND" : "UNBOUND"}
+                                </span>
                             </td>
-                            <td class="py-3 px-3 text-xs">
-                                <div class="font-mono text-slate-300">Eliminations: <strong class="text-gold">${p.kills || 0}</strong></div>
-                                ${!isAlive ? `<div class="text-[11px] text-red-300 mt-0.5">Fallen to ${escapeHtml(killerName)}</div>` : ""}
-                            </td>
-                            <td class="py-3 px-3 text-right space-x-1.5 whitespace-nowrap">
-                                <button type="button" onclick="openQrPreviewModal('${p.id}')" title="Preview Shirt QR" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-gold border border-edge font-mono text-[11px] font-bold transition">
-                                    QR
-                                </button>
-                                <button type="button" onclick="togglePlayerStatusOverride('${p.id}')" class="px-2.5 py-1.5 rounded-lg font-mono text-[11px] font-bold transition ${isAlive ? "bg-crimson/15 hover:bg-crimson/30 text-crimson border border-crimson/30" : "bg-emerald/15 hover:bg-emerald/30 text-emerald border border-emerald/30"}">
-                                    ${isAlive ? "ELIMINATE" : "REVIVE"}
-                                </button>
-                                ${arenaDoc.status === "REGISTRATION_OPEN" ? `
-                                    <button type="button" onclick="deleteTribute('${p.id}')" title="Delete Badge" class="p-1.5 rounded-lg bg-slate-800 hover:bg-red-950 text-slate-400 hover:text-crimson transition align-middle">
-                                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            <td class="py-3 px-3 text-right">
+                                <div class="inline-flex flex-wrap justify-end gap-1.5 font-mono text-[11px]">
+                                    <button type="button" onclick="openQrInspect('${p.id}')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold transition">
+                                        QR
                                     </button>
-                                ` : ""}
+                                    <button type="button" ${isBound ? "" : "disabled"} onclick="unbindTributeDevice('${p.id}')" class="px-2.5 py-1 rounded-lg font-bold transition ${isBound ? "bg-cyan/15 hover:bg-cyan/30 text-cyan border border-cyan/40" : "bg-slate-900 text-slate-600 cursor-not-allowed"}">
+                                        UNBIND
+                                    </button>
+                                    <button type="button" onclick="toggleTributeLifeOverride('${p.id}')" class="px-2.5 py-1 rounded-lg font-bold transition ${isAlive ? "bg-crimson/15 hover:bg-crimson/30 text-crimson border border-crimson/40" : "bg-emerald/15 hover:bg-emerald/30 text-emerald border border-emerald/40"}">
+                                        ${isAlive ? "ELIMINATE" : "REVIVE"}
+                                    </button>
+                                    ${canDelete ? `<button type="button" onclick="deleteTributeBadge('${p.id}')" class="px-2 py-1 rounded-lg bg-red-950/60 hover:bg-red-900 text-red-300 font-bold transition">DEL</button>` : ""}
+                                </div>
                             </td>
                         </tr>
                     `;
                 }).join("");
             }
 
-            // Printable Shirt QR Badges Grid
-            const badgeGrid = document.getElementById("printable-badges-grid");
-            if (players.length === 0) {
-                badgeGrid.innerHTML = `<p class="col-span-full text-center text-slate-500 text-xs py-8">Issue tributes above to generate printable shirt QR badges.</p>`;
+            // Render Printable Badges Grid
+            const sheet = document.getElementById("print-sheet-container");
+            if (playersList.length === 0) {
+                sheet.innerHTML = `<p class="col-span-full text-center text-slate-500 text-xs py-8">Minted QR badges will render here automatically.</p>`;
             } else {
-                badgeGrid.innerHTML = players.map(p => `
-                    <div class="shirt-badge-item bg-obsidian border-2 ${p.status === "ALIVE" ? "border-edge" : "border-crimson/40 opacity-75"} rounded-2xl p-4 text-center flex flex-col items-center justify-between">
-                        <div class="w-full border-b border-edge pb-2 mb-3">
-                            <p class="font-mono text-[10px] tracking-widest text-gold font-bold uppercase">ROOM: ${escapeHtml(currentRoomId)}</p>
-                            <h4 class="font-display text-base font-bold text-white truncate mt-0.5">${escapeHtml(p.name)}</h4>
-                            <p class="font-mono text-[11px] text-slate-400 truncate">${escapeHtml(p.district)}</p>
+                sheet.innerHTML = playersList.map(p => {
+                    const payload = `ARENA|${currentRoomId}|${p.id}|${p.secret}`;
+                    return `
+                        <div class="badge-print-card bg-obsidian border-2 border-borderline rounded-2xl p-4 text-center flex flex-col items-center justify-between space-y-2.5">
+                            <div class="w-full border-b border-borderline pb-2">
+                                <p class="font-mono text-[10px] font-bold tracking-widest text-gold uppercase">CAPITOL ARENA // ${currentRoomId}</p>
+                                <h4 class="font-display text-lg font-bold text-white uppercase truncate mt-0.5">${escapeHtml(p.name)}</h4>
+                                <p class="font-mono text-[11px] text-slate-400 truncate">${escapeHtml(p.district || "District")}</p>
+                            </div>
+                            <div class="bg-white p-2.5 rounded-xl">
+                                <div id="badge-qr-${p.id}" class="qr-box"></div>
+                            </div>
+                            <div class="w-full pt-2 border-t border-borderline">
+                                <p class="font-mono text-sm font-bold text-white tracking-wider">${p.id}</p>
+                                <p class="font-mono text-[10px] text-slate-400">KEY: ${p.secret}</p>
+                            </div>
                         </div>
-                        <div id="qr-box-${p.id}" class="qr-canvas-wrap bg-white p-2.5 rounded-xl my-1"></div>
-                        <div class="w-full mt-3 pt-2 border-t border-edge">
-                            <p class="font-mono text-sm font-bold tracking-wider text-white">${p.id}</p>
-                            <p class="font-mono text-[10px] text-slate-400">SECRET: ${p.secret}</p>
-                        </div>
-                    </div>
-                `).join("");
+                    `;
+                }).join("");
 
-                players.forEach(p => {
-                    const box = document.getElementById(`qr-box-${p.id}`);
-                    if (box && typeof QRCode !== "undefined") {
-                        box.innerHTML = "";
-                        new QRCode(box, {
-                            text: p.qrPayload,
-                            width: 148,
-                            height: 148,
+                playersList.forEach(p => {
+                    const targetEl = document.getElementById(`badge-qr-${p.id}`);
+                    if (targetEl && typeof QRCode !== "undefined") {
+                        targetEl.innerHTML = "";
+                        new QRCode(targetEl, {
+                            text: `ARENA|${currentRoomId}|${p.id}|${p.secret}`,
+                            width: 132,
+                            height: 132,
                             colorDark: "#000000",
                             colorLight: "#ffffff",
                             correctLevel: QRCode.CorrectLevel.H
@@ -1996,51 +1617,38 @@
                     }
                 });
             }
-            lucide.createIcons();
         };
 
-        function renderTransmissionHistory() {
-            const listEl = document.getElementById("transmission-history-list");
-            const countEl = document.getElementById("history-count-badge");
-            countEl.textContent = `${announcements.length} SENT`;
-
-            if (announcements.length === 0) {
-                listEl.innerHTML = `<p class="text-xs text-slate-500 italic text-center py-12">No broadcasts or whispers transmitted yet.</p>`;
+        function renderAnnouncementsHistory() {
+            const listEl = document.getElementById("gm-announcements-list");
+            if (announcementsList.length === 0) {
+                listEl.innerHTML = `<p class="text-xs text-slate-500 italic text-center py-12">No broadcasts transmitted yet.</p>`;
                 return;
             }
 
-            const catStyles = {
-                STANDARD: { badge: "bg-gold/15 text-gold border-gold/40", label: "STANDARD" },
-                HAZARD: { badge: "bg-crimson/15 text-crimson border-crimson/40", label: "HAZARD" },
-                SUPPLY: { badge: "bg-emerald/15 text-emerald border-emerald/40", label: "SUPPLY" },
-                VICTORY: { badge: "bg-gold/25 text-gold border-gold", label: "VICTORY" },
-                ENDED: { badge: "bg-crimson/25 text-crimson border-crimson", label: "GAME ENDED" }
-            };
-
-            listEl.innerHTML = announcements.map((a, idx) => {
-                const st = catStyles[a.type] || catStyles.STANDARD;
-                const isSpecific = a.targetType === "SPECIFIC";
-                const recBadgeCls = isSpecific
-                    ? "bg-whisper/15 text-whisper border-whisper/30"
-                    : "bg-slate-800 text-slate-300 border-edge";
+            listEl.innerHTML = announcementsList.map(a => {
+                let targetLabel = a.targetType || "ALL";
+                if (a.targetType === "SPECIFIC" && Array.isArray(a.recipients)) {
+                    const names = a.recipients.map(rid => {
+                        const found = playersList.find(p => p.id === rid);
+                        return found ? found.name : rid;
+                    });
+                    targetLabel = `TO: ${names.join(", ")}`;
+                }
 
                 return `
-                    <div class="p-4 rounded-xl bg-obsidian border ${a.cleared ? "border-edge opacity-60" : (isSpecific ? "border-whisper/50" : "border-edge")} space-y-2">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <div class="flex flex-wrap items-center gap-1.5">
-                                <span class="px-2 py-0.5 rounded border font-mono text-[10px] font-bold ${st.badge}">${st.label}</span>
-                                <span class="px-2 py-0.5 rounded border font-mono text-[10px] font-bold ${recBadgeCls}">
-                                    TO: ${escapeHtml(a.recipientLabels || a.targetType || "ALL TRIBUTES")}
-                                </span>
-                                ${a.cleared ? `<span class="font-mono text-[10px] text-slate-500">[CLEARED]</span>` : ""}
-                            </div>
+                    <div class="p-3.5 rounded-xl bg-obsidian border border-borderline space-y-1.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="px-2 py-0.5 rounded font-mono text-[9px] font-bold bg-gold/15 text-gold uppercase">
+                                ${escapeHtml(a.type || "STANDARD")} • ${escapeHtml(targetLabel)}
+                            </span>
                             <span class="font-mono text-[10px] text-slate-500">${escapeHtml(a.timestamp || "")}</span>
                         </div>
                         <h4 class="font-display text-xs font-bold text-white uppercase">${escapeHtml(a.title)}</h4>
-                        <p class="text-xs text-slate-300 leading-relaxed">${escapeHtml(a.message)}</p>
+                        <p class="text-xs text-slate-300 leading-relaxed whitespace-pre-line">${escapeHtml(a.message)}</p>
                         <div class="pt-1 flex justify-end">
-                            <button type="button" onclick="retransmitMessage(${idx})" class="px-2.5 py-1 rounded-lg bg-panel hover:bg-gold/20 border border-edge hover:border-gold/40 text-slate-300 hover:text-gold font-mono text-[10px] font-bold transition">
-                                RE-TRANSMIT
+                            <button type="button" onclick="resendAnnouncement('${a.docId}')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 font-mono text-[10px] font-bold text-gold transition">
+                                RE-SEND
                             </button>
                         </div>
                     </div>
@@ -2048,91 +1656,104 @@
             }).join("");
         }
 
-        function renderKillFeed() {
-            const listEl = document.getElementById("killfeed-list");
-            const pill = document.getElementById("killfeed-pill");
-            const tabBadge = document.getElementById("tab-kill-badge");
-
-            const fallenCount = players.filter(p => p.status === "DEAD").length;
-            tabBadge.textContent = fallenCount;
-            pill.textContent = `${logs.length} EVENTS RECORDED`;
-
-            if (logs.length === 0) {
-                listEl.innerHTML = `<p class="text-xs text-slate-500 italic text-center py-12">No eliminations or system events logged yet.</p>`;
+        function renderLogsFeed() {
+            document.getElementById("logs-total-badge").textContent = `${logsList.length} EVENTS`;
+            const listEl = document.getElementById("gm-logs-list");
+            if (logsList.length === 0) {
+                listEl.innerHTML = `<p class="text-xs text-slate-500 italic text-center py-12">No arena events recorded yet.</p>`;
                 return;
             }
 
-            listEl.innerHTML = logs.map(l => {
-                const isVictory = l.category === "VICTORY";
-                const isKill = l.victimId || l.category === "OVERRIDE" || l.method === "QR Scan";
-                const text = l.message
-                    ? escapeHtml(l.message)
-                    : `<span class="text-crimson font-bold">${escapeHtml(l.victimName || l.victimId)}</span> eliminated by <span class="text-gold font-bold">${escapeHtml(l.killerName || l.killerId || "Hunter")}</span> (${escapeHtml(l.method || "QR Scan")})`;
-
-                const borderCls = isVictory
-                    ? "border-gold bg-gold/10"
-                    : (isKill ? "border-crimson/35" : "border-edge");
-                const iconWrapCls = isVictory
-                    ? "bg-gold/20 text-gold"
-                    : (isKill ? "bg-crimson/15 text-crimson" : "bg-gold/15 text-gold");
-                const iconName = isVictory ? "crown" : (isKill ? "skull" : "radio");
-
+            listEl.innerHTML = logsList.map(l => {
+                const isElim = l.type === "ELIMINATION";
+                const isVic = l.type === "VICTORY";
                 return `
-                    <div class="p-3.5 rounded-xl bg-obsidian border ${borderCls} flex items-center justify-between gap-3">
-                        <div class="flex items-center gap-3 min-w-0">
-                            <div class="w-8 h-8 rounded-lg ${iconWrapCls} flex items-center justify-center shrink-0">
-                                <i data-lucide="${iconName}" class="w-4 h-4"></i>
-                            </div>
-                            <p class="text-xs sm:text-sm text-slate-200">${text}</p>
+                    <div class="p-3 rounded-xl bg-obsidian border ${isElim ? "border-crimson/35" : (isVic ? "border-gold/50" : "border-borderline")} flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="px-2 py-0.5 rounded font-mono text-[9px] font-bold uppercase shrink-0 ${isElim ? "bg-crimson/20 text-crimson" : (isVic ? "bg-gold/20 text-gold" : "bg-slate-800 text-slate-300")}">
+                                ${escapeHtml(l.type || "EVENT")}
+                            </span>
+                            <p class="text-xs sm:text-sm text-slate-200 truncate">${escapeHtml(l.message || "")}</p>
                         </div>
-                        <span class="font-mono text-[11px] text-slate-500 shrink-0">${escapeHtml(l.timestamp || "")}</span>
+                        <span class="font-mono text-[10px] text-slate-500 shrink-0">${escapeHtml(l.timestamp || "")}</span>
                     </div>
                 `;
             }).join("");
-
-            lucide.createIcons();
         }
 
         // =====================================================================
-        // 11. TOASTS, CONFIRMATION MODAL & ESCAPE HELPERS
+        // 10. MODALS & TOAST HELPERS
         // =====================================================================
-        function showToast(msg, tone = "emerald") {
-            const container = document.getElementById("toast-container");
-            const styles = {
-                emerald: "bg-panel border-emerald/60 text-emerald",
-                gold: "bg-panel border-gold/60 text-gold",
-                crimson: "bg-panel border-crimson/60 text-crimson",
-                whisper: "bg-panel border-whisper/60 text-whisper"
-            };
-            const el = document.createElement("div");
-            el.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-2xl font-mono text-xs font-bold ${styles[tone] || styles.emerald}`;
-            el.textContent = msg;
-            container.appendChild(el);
+        window.openQrInspect = function(playerId) {
+            const p = playersList.find(item => item.id === playerId);
+            if (!p) return;
+            const payload = `ARENA|${currentRoomId}|${p.id}|${p.secret}`;
+            document.getElementById("inspect-tribute-name").textContent = p.name;
+            document.getElementById("inspect-tribute-district").textContent = p.district || "District";
+            document.getElementById("inspect-badge-id").textContent = p.id;
+            document.getElementById("inspect-secret-code").textContent = `SECRET KEY: ${p.secret}`;
+            document.getElementById("inspect-payload").textContent = payload;
 
-            setTimeout(() => {
-                el.style.opacity = "0";
-                setTimeout(() => el.remove(), 300);
-            }, 3400);
-        }
+            const canvasEl = document.getElementById("inspect-qr-canvas");
+            canvasEl.innerHTML = "";
+            if (typeof QRCode !== "undefined") {
+                new QRCode(canvasEl, {
+                    text: payload,
+                    width: 190,
+                    height: 190,
+                    colorDark: "#000000",
+                    colorLight: "#ffffff",
+                    correctLevel: QRCode.CorrectLevel.H
+                });
+            }
 
-        function openConfirmModal(title, message, onYes) {
-            document.getElementById("confirm-title").textContent = title;
-            document.getElementById("confirm-message").textContent = message;
-            pendingConfirmAction = onYes;
+            const modal = document.getElementById("qr-inspect-modal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+        };
+
+        window.closeQrInspect = function() {
+            const modal = document.getElementById("qr-inspect-modal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        };
+
+        function openConfirmModal(title, body, onConfirm) {
+            document.getElementById("confirm-modal-title").textContent = title;
+            document.getElementById("confirm-modal-body").textContent = body;
+            pendingConfirmAction = onConfirm;
             const modal = document.getElementById("confirm-modal");
             modal.classList.remove("hidden");
             modal.classList.add("flex");
         }
 
-        window.resolveConfirm = function(confirmed) {
+        window.resolveConfirmModal = async function(confirmed) {
             const modal = document.getElementById("confirm-modal");
             modal.classList.add("hidden");
             modal.classList.remove("flex");
             if (confirmed && typeof pendingConfirmAction === "function") {
-                pendingConfirmAction();
+                await pendingConfirmAction();
             }
             pendingConfirmAction = null;
         };
+
+        function showToast(message, tone = "gold") {
+            const stack = document.getElementById("toast-stack");
+            const tones = {
+                gold: "bg-panel border-gold/60 text-gold",
+                emerald: "bg-panel border-emerald/60 text-emerald",
+                crimson: "bg-panel border-crimson/60 text-crimson",
+                cyan: "bg-panel border-cyan/60 text-cyan"
+            };
+            const el = document.createElement("div");
+            el.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-2xl font-mono text-xs font-bold transition-opacity duration-300 ${tones[tone] || tones.gold}`;
+            el.textContent = message;
+            stack.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = "0";
+                setTimeout(() => el.remove(), 300);
+            }, 3400);
+        }
 
         function escapeHtml(str) {
             if (!str) return "";
@@ -2143,11 +1764,7 @@
                 .replace(/"/g, "&quot;");
         }
 
-        function escapeAttr(str) {
-            return String(str || "").replace(/'/g, "\\'").replace(/"/g, "&quot;");
-        }
-
-        window.addEventListener("load", initCommandCenter);
+        window.addEventListener("load", bootCommandCenter);
     </script>
 </body>
 </html>
