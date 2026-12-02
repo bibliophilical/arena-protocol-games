@@ -8,7 +8,7 @@
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
 
-    <!-- Google Fonts: Chakra Petch & JetBrains Mono & Inter -->
+    <!-- Google Fonts: Chakra Petch, Inter, JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
@@ -16,7 +16,7 @@
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
 
-    <!-- HTML5-QRCode v2.3.8 for Camera QR Scanning -->
+    <!-- HTML5-QRCode v2.3.8 -->
     <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 
     <script>
@@ -30,12 +30,12 @@
                         mono: ['JetBrains Mono', 'monospace'],
                     },
                     colors: {
-                        void: '#08090d',
-                        panel: '#0f121a',
-                        edge: '#1d2433',
-                        gold: '#f59e0b',
+                        void: '#090d16',
+                        panel: '#111827',
+                        edge: '#1f2937',
                         crimson: '#ef4444',
                         emerald: '#10b981',
+                        gold: '#f59e0b',
                         whisper: '#a855f7',
                     },
                     animation: {
@@ -51,7 +51,7 @@
                         },
                         hazardGlow: {
                             '0%, 100%': { boxShadow: '0 0 0 0 rgba(239, 68, 68, 0.4)' },
-                            '50%': { boxShadow: '0 0 20px 3px rgba(239, 68, 68, 0.6)' }
+                            '50%': { boxShadow: '0 0 22px 4px rgba(239, 68, 68, 0.65)' }
                         }
                     }
                 }
@@ -61,25 +61,22 @@
 
     <style>
         body {
-            background-color: #08090d;
+            background-color: #090d16;
             color: #e2e8f0;
             -webkit-tap-highlight-color: transparent;
             overscroll-behavior-y: contain;
         }
-
-        .bg-tactical-grid {
+        .bg-capitol-grid {
             background-size: 28px 28px;
             background-image:
-                linear-gradient(to right, rgba(29, 36, 51, 0.42) 1px, transparent 1px),
-                linear-gradient(to bottom, rgba(29, 36, 51, 0.42) 1px, transparent 1px);
+                linear-gradient(to right, rgba(31, 41, 55, 0.45) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(31, 41, 55, 0.45) 1px, transparent 1px);
         }
-
-        /* HTML5-QRCode Clean Camera Styling */
         #elim-qr-reader, #self-qr-reader {
             border: none !important;
             border-radius: 0.85rem;
             overflow: hidden;
-            background: #040508;
+            background: #04060b;
         }
         #elim-qr-reader video, #self-qr-reader video {
             border-radius: 0.85rem;
@@ -99,11 +96,11 @@
         }
     </style>
 </head>
-<body class="bg-tactical-grid min-h-screen flex flex-col font-sans antialiased selection:bg-gold/30 selection:text-amber-200">
+<body class="bg-capitol-grid min-h-screen flex flex-col font-sans antialiased selection:bg-gold/30 selection:text-amber-200">
 
-    <!-- ==================== 1. FULL-SCREEN CANNON ELIMINATION OVERLAY ==================== -->
+    <!-- ==================== 1. FULL-SCREEN CANNON ELIMINATION POP-UP ==================== -->
     <div id="cannon-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/92 backdrop-blur-md">
-        <div id="cannon-card" class="max-w-md w-full bg-panel border-2 border-crimson rounded-3xl p-6 sm:p-8 text-center shadow-[0_0_80px_rgba(239,68,68,0.55)] relative overflow-hidden">
+        <div id="cannon-card" class="max-w-md w-full bg-panel border-2 border-crimson rounded-3xl p-6 sm:p-8 text-center shadow-[0_0_85px_rgba(239,68,68,0.6)] relative overflow-hidden">
             <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-crimson via-gold to-crimson"></div>
 
             <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-crimson/20 border border-crimson/60 flex items-center justify-center text-crimson animate-pulse">
@@ -111,7 +108,7 @@
             </div>
 
             <p class="font-mono text-[11px] uppercase tracking-[0.22em] text-crimson font-bold mb-1">
-                CANNON FIRED // TRIBUTE FALLEN
+                CANNON FIRED — TRIBUTE FALLEN
             </p>
             <h2 id="cannon-victim-name" class="font-display text-2xl sm:text-3xl font-bold text-white uppercase tracking-wide">
                 TRIBUTE NAME
@@ -130,15 +127,15 @@
                 </span>
             </div>
 
-            <button onclick="dismissCannonModal()" class="w-full py-3.5 rounded-xl bg-crimson hover:bg-red-500 active:scale-[0.98] text-white font-display font-bold text-xs sm:text-sm tracking-widest uppercase transition shadow-lg shadow-crimson/35">
+            <button type="button" onclick="dismissCannonModal()" class="w-full py-3.5 rounded-xl bg-crimson hover:bg-red-500 active:scale-[0.98] text-white font-display font-bold text-xs sm:text-sm tracking-widest uppercase transition shadow-lg shadow-crimson/35">
                 ACKNOWLEDGE
             </button>
         </div>
     </div>
 
-    <!-- ==================== 2. FULL-SCREEN TARGETED / BROADCAST TRANSMISSION MODAL ==================== -->
+    <!-- ==================== 2. FULL-SCREEN TRANSMISSION / VICTORY POP-UP ==================== -->
     <div id="transmission-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/90 backdrop-blur-md">
-        <div id="transmission-card" class="max-w-md w-full bg-panel border-2 border-gold rounded-3xl p-6 sm:p-8 text-center shadow-[0_0_70px_rgba(245,158,11,0.4)] relative overflow-hidden">
+        <div id="transmission-card" class="max-w-md w-full bg-panel border-2 border-gold rounded-3xl p-6 sm:p-8 text-center shadow-[0_0_75px_rgba(245,158,11,0.45)] relative overflow-hidden">
             <div id="transmission-top-bar" class="absolute top-0 inset-x-0 h-1.5 bg-gold"></div>
 
             <div id="transmission-icon-wrap" class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-gold/20 border border-gold/50 flex items-center justify-center text-gold">
@@ -146,7 +143,7 @@
             </div>
 
             <p id="transmission-type-label" class="font-mono text-[11px] uppercase tracking-[0.2em] text-gold font-bold mb-1">
-                CAPITOL BROADCAST
+                GAMEMAKER BROADCAST
             </p>
             <h2 id="transmission-title" class="font-display text-xl sm:text-2xl font-bold text-white uppercase tracking-wide mb-3">
                 TRANSMISSION HEADLINE
@@ -161,7 +158,7 @@
                 </div>
             </div>
 
-            <button onclick="dismissTransmissionModal()" id="transmission-ack-btn" class="w-full py-3.5 rounded-xl bg-gold hover:bg-amber-400 active:scale-[0.98] text-void font-display font-bold text-xs sm:text-sm tracking-widest uppercase transition shadow-lg">
+            <button type="button" onclick="dismissTransmissionModal()" id="transmission-ack-btn" class="w-full py-3.5 rounded-xl bg-gold hover:bg-amber-400 active:scale-[0.98] text-void font-display font-bold text-xs sm:text-sm tracking-widest uppercase transition shadow-lg">
                 ACKNOWLEDGE TRANSMISSION
             </button>
         </div>
@@ -169,13 +166,13 @@
 
     <!-- ==================== 3. SLIDE-OVER COMMS LOG DRAWER ==================== -->
     <div id="comms-drawer-backdrop" class="fixed inset-0 z-40 hidden bg-black/80 backdrop-blur-sm" onclick="toggleCommsDrawer(false)">
-        <div class="max-w-lg w-full h-full mx-auto bg-panel border-x border-edge flex flex-col shadow-2xl" onclick="event.stopPropagation()">
+        <div class="max-w-md w-full h-full mx-auto bg-panel border-x border-edge flex flex-col shadow-2xl" onclick="event.stopPropagation()">
             <div class="p-4 border-b border-edge flex items-center justify-between">
                 <div class="flex items-center gap-2">
-                    <i data-lucide="inbox" class="w-5 h-5 text-whisper"></i>
-                    <h3 class="font-display text-base font-bold text-white uppercase">TRIBUTE COMMS &amp; WHISPER LOG</h3>
+                    <i data-lucide="inbox" class="w-5 h-5 text-gold"></i>
+                    <h3 class="font-display text-sm font-bold text-white uppercase">CAPITOL COMMS &amp; WHISPER LOG</h3>
                 </div>
-                <button onclick="toggleCommsDrawer(false)" class="p-2 rounded-xl bg-void border border-edge text-slate-400 hover:text-white">
+                <button type="button" onclick="toggleCommsDrawer(false)" class="p-2 rounded-xl bg-void border border-edge text-slate-400 hover:text-white">
                     <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
             </div>
@@ -188,17 +185,22 @@
     <!-- ==================== 4. TOAST FEEDBACK STACK ==================== -->
     <div id="toast-container" class="fixed bottom-4 inset-x-0 z-40 flex flex-col items-center gap-2 pointer-events-none px-4"></div>
 
-    <!-- ==================== 5. TACTICAL TOP HEADER (NON-TOGGLEABLE LOCKED-ON AUDIO/HAPTICS) ==================== -->
+    <!-- ==================== 5. TOP STATUS BAR ==================== -->
     <header class="sticky top-0 z-30 bg-void/95 backdrop-blur-md border-b border-edge">
-        <div class="max-w-lg mx-auto px-4 py-3 flex items-center justify-between gap-2">
+        <div class="max-w-md mx-auto px-4 py-3 flex items-center justify-between gap-2">
             <div class="flex items-center gap-2.5 min-w-0">
                 <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-gold to-amber-700 flex items-center justify-center text-void shadow-md shrink-0">
                     <i data-lucide="crosshair" class="w-5 h-5"></i>
                 </div>
                 <div class="min-w-0">
-                    <h1 class="font-display text-sm sm:text-base font-bold tracking-wider text-white truncate">
-                        ARENA // PROTOCOL
-                    </h1>
+                    <div class="flex items-center gap-1.5">
+                        <h1 class="font-display text-sm font-bold tracking-wider text-white truncate">
+                            ARENA // PROTOCOL
+                        </h1>
+                        <span id="header-room-pill" class="px-1.5 py-0.5 rounded bg-panel border border-edge font-mono text-[9px] font-bold text-gold shrink-0">
+                            ARENA-01
+                        </span>
+                    </div>
                     <div class="flex items-center gap-1.5 font-mono text-[10px]">
                         <span id="sync-dot" class="w-1.5 h-1.5 rounded-full bg-gold animate-pulse"></span>
                         <span id="sync-label" class="text-slate-400 truncate">INITIALIZING...</span>
@@ -207,172 +209,227 @@
             </div>
 
             <div class="flex items-center gap-1.5 shrink-0">
-                <!-- Mandatory Non-Toggleable Status Indicator -->
-                <div class="px-2 py-1 rounded-lg bg-panel border border-emerald/35 font-mono text-[9px] font-bold text-emerald flex items-center gap-1" title="Cannon audio and haptic vibration are mandatory and cannot be muted">
+                <!-- Mandatory Non-Toggleable Audio & Haptics Badge -->
+                <div class="px-2 py-1 rounded-lg bg-panel border border-emerald/35 font-mono text-[9px] font-bold text-emerald flex items-center gap-1" title="Cannon audio and phone vibration are locked on and cannot be muted">
                     <i data-lucide="volume-2" class="w-3 h-3"></i>
-                    <span class="hidden xs:inline">CANNON AUDIO &amp; HAPTICS:</span>
-                    <span>LOCKED-ON</span>
+                    <span>CANNON AUDIO &amp; HAPTICS: LOCKED-ON</span>
                 </div>
 
-                <button id="switch-id-btn" onclick="switchTributeIdentity()" class="hidden px-2.5 py-1 rounded-lg bg-panel hover:bg-slate-800 border border-edge font-mono text-[10px] font-bold text-slate-300 hover:text-white active:scale-95 transition">
+                <button type="button" id="exit-arena-btn" onclick="logoutTribute()" class="hidden px-2.5 py-1 rounded-lg bg-panel hover:bg-slate-800 border border-edge font-mono text-[10px] font-bold text-slate-300 hover:text-white active:scale-95 transition">
                     EXIT
                 </button>
             </div>
         </div>
     </header>
 
-    <!-- ==================== 6. PINNED ACTIVE ANNOUNCEMENT / WHISPER BANNER ==================== -->
-    <div id="pinned-announcement-banner" class="hidden border-b transition-all cursor-pointer" onclick="toggleCommsDrawer(true)">
-        <div class="max-w-lg mx-auto px-4 py-3 flex items-start gap-3">
-            <div id="pinned-icon-box" class="mt-0.5 shrink-0">
-                <i data-lucide="megaphone" class="w-4 h-4"></i>
-            </div>
-            <div class="min-w-0 flex-1">
-                <div class="flex items-center justify-between gap-2">
-                    <span id="pinned-headline" class="font-display text-xs font-bold uppercase tracking-wider truncate">
-                        CAPITOL BROADCAST
-                    </span>
-                    <span id="pinned-badge" class="font-mono text-[9px] font-bold px-1.5 py-0.5 rounded uppercase shrink-0">
-                        ALL
-                    </span>
+    <!-- ==================== 6. PINNED BROADCAST / WHISPER BANNER ==================== -->
+    <div id="pinned-broadcast-banner" class="hidden border-b transition-all">
+        <div class="max-w-md mx-auto px-4 py-3 flex items-start justify-between gap-2.5">
+            <div class="flex items-start gap-2.5 min-w-0 flex-1 cursor-pointer" onclick="toggleCommsDrawer(true)">
+                <div id="pinned-icon-box" class="mt-0.5 shrink-0">
+                    <i data-lucide="megaphone" class="w-4 h-4"></i>
                 </div>
-                <p id="pinned-message" class="text-xs leading-snug mt-0.5 line-clamp-2 break-words"></p>
+                <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-1.5">
+                        <span id="pinned-headline" class="font-display text-xs font-bold uppercase tracking-wider truncate">
+                            GAMEMAKER BROADCAST
+                        </span>
+                        <span id="pinned-scope-badge" class="font-mono text-[9px] font-bold px-1.5 py-0.5 rounded uppercase shrink-0">
+                            ALL
+                        </span>
+                    </div>
+                    <p id="pinned-message" class="text-xs leading-snug mt-0.5 line-clamp-2 break-words"></p>
+                </div>
             </div>
+            <button type="button" onclick="toggleCommsDrawer(true)" class="px-2.5 py-1.5 rounded-lg bg-black/30 hover:bg-black/50 border border-white/15 font-mono text-[10px] font-bold uppercase shrink-0 transition">
+                COMMS LOG
+            </button>
         </div>
     </div>
 
-    <!-- ==================== 7. MAIN MOBILE FIELD TERMINAL CONTAINER ==================== -->
-    <main class="flex-1 max-w-lg w-full mx-auto px-4 py-5 space-y-4">
+    <!-- ==================== 7. MAIN MOBILE FIELD CONTAINER (`max-w-md mx-auto`) ==================== -->
+    <main class="flex-1 max-w-md w-full mx-auto px-4 py-5 space-y-4">
 
-        <!-- TOP TELEMETRY CARDS -->
-        <section class="grid grid-cols-12 gap-3">
-            <!-- Tributes Remaining Card (7 cols) -->
-            <div class="col-span-7 bg-panel border border-edge rounded-2xl p-4 shadow-xl relative overflow-hidden">
-                <div id="hud-left-stripe" class="absolute inset-y-0 left-0 w-1.5 bg-gold"></div>
-                <p class="font-mono text-[10px] uppercase tracking-wider text-slate-400">TRIBUTES REMAINING</p>
-                <div class="flex items-baseline gap-2 mt-1">
-                    <span id="hud-alive-count" class="font-display text-3xl sm:text-4xl font-bold text-emerald">0</span>
-                    <span class="font-mono text-xs text-slate-400">/ <span id="hud-total-count">0</span></span>
-                </div>
-                <div class="mt-2 flex items-center gap-1.5">
-                    <span id="hud-arena-status" class="inline-block px-2 py-0.5 rounded font-mono text-[10px] font-bold bg-gold/15 text-gold border border-gold/30">
-                        STANDBY
-                    </span>
-                </div>
-            </div>
-
-            <!-- Room & Your Eliminations Card (5 cols) -->
-            <div class="col-span-5 bg-panel border border-edge rounded-2xl p-4 shadow-xl flex flex-col justify-between">
-                <div>
-                    <p class="font-mono text-[10px] uppercase tracking-wider text-slate-400">ARENA ROOM</p>
-                    <p id="hud-room-display" class="font-mono text-xs sm:text-sm font-bold text-gold truncate mt-0.5">ARENA-01</p>
-                </div>
-                <div class="pt-2 border-t border-edge/70">
-                    <p class="font-mono text-[10px] uppercase tracking-wider text-slate-400">YOUR ELIMINATIONS</p>
-                    <p id="hud-my-kills" class="font-display text-2xl font-bold text-white mt-0.5">0</p>
-                </div>
-            </div>
-        </section>
-
-        <!-- ==================== STEP A: TRIBUTE CHECK-IN SCREEN ==================== -->
-        <section id="checkin-view" class="bg-panel border border-edge rounded-2xl p-5 sm:p-6 shadow-2xl space-y-5">
+        <!-- ==================== VIEW A: TRIBUTE AUTHENTICATION SCREEN ==================== -->
+        <section id="login-screen" class="bg-panel border border-edge rounded-2xl p-6 shadow-2xl space-y-5">
             <div class="text-center">
-                <div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-gold/15 border border-gold/40 flex items-center justify-center text-gold">
-                    <i data-lucide="shield-check" class="w-6 h-6"></i>
+                <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-gold/15 border border-gold/40 flex items-center justify-center text-gold">
+                    <i data-lucide="shield-check" class="w-7 h-7"></i>
                 </div>
                 <h2 class="font-display text-xl font-bold text-white uppercase tracking-wide">
-                    TRIBUTE FIELD CHECK-IN
+                    TRIBUTE AUTHENTICATION
                 </h2>
                 <p class="text-xs text-slate-400 mt-1">
-                    Verify your Arena Room ID and Tribute Badge ID to synchronize with Capitol Command.
+                    Enter your Arena Room ID and Shirt Badge ID, or scan your own QR badge to deploy.
                 </p>
             </div>
 
-            <form onsubmit="event.preventDefault(); handleManualCheckIn();" class="space-y-4">
+            <div class="space-y-4">
                 <div>
                     <label class="block font-mono text-[11px] text-slate-400 uppercase mb-1">Arena Room ID</label>
-                    <input type="text" id="input-room-id" value="ARENA-01" required maxlength="20" oninput="this.value = this.value.toUpperCase()" class="w-full px-4 py-3 rounded-xl bg-void border border-edge font-mono text-sm font-bold text-gold uppercase focus:outline-none focus:border-gold">
+                    <input type="text" id="login-room-id" value="ARENA-01" maxlength="20" oninput="this.value = this.value.toUpperCase()" onkeydown="if(event.key==='Enter'){event.preventDefault();handleEnterArena();}" class="w-full px-4 py-3.5 rounded-xl bg-void border border-edge font-mono text-sm font-bold text-gold uppercase focus:outline-none focus:border-gold">
                 </div>
 
                 <div>
-                    <label class="block font-mono text-[11px] text-slate-400 uppercase mb-1">Tribute Badge ID</label>
-                    <input type="text" id="input-badge-id" required placeholder="e.g. TRB-001" maxlength="20" oninput="this.value = this.value.toUpperCase()" class="w-full px-4 py-3 rounded-xl bg-void border border-edge font-mono text-base font-bold text-white uppercase placeholder-slate-600 focus:outline-none focus:border-emerald">
+                    <label class="block font-mono text-[11px] text-slate-400 uppercase mb-1">Badge ID</label>
+                    <input type="text" id="login-badge-id" placeholder="TRB-001" maxlength="20" oninput="this.value = this.value.toUpperCase()" onkeydown="if(event.key==='Enter'){event.preventDefault();handleEnterArena();}" class="w-full px-4 py-3.5 rounded-xl bg-void border border-edge font-mono text-base font-bold text-white uppercase placeholder-slate-600 focus:outline-none focus:border-emerald">
                 </div>
 
-                <button type="submit" id="btn-enter-arena" class="w-full py-3.5 rounded-xl bg-emerald hover:bg-emerald-400 active:scale-[0.98] text-void font-display font-bold text-sm tracking-wider uppercase transition shadow-lg shadow-emerald/25 flex items-center justify-center gap-2">
+                <button type="button" id="btn-enter-arena" onclick="handleEnterArena()" class="w-full py-4 rounded-xl bg-emerald hover:bg-emerald-400 active:scale-[0.98] text-void font-display font-bold text-sm tracking-wider uppercase transition shadow-lg shadow-emerald/25 flex items-center justify-center gap-2">
                     <i data-lucide="log-in" class="w-4 h-4"></i>
-                    <span>ENTER THE ARENA</span>
+                    <span>ENTER ARENA</span>
                 </button>
-            </form>
+            </div>
 
-            <!-- Scan Own Badge Button -->
-            <div class="pt-4 border-t border-edge">
-                <button type="button" onclick="startSelfBadgeScanner()" class="w-full py-3 rounded-xl bg-void hover:bg-slate-900 border border-gold/40 text-gold font-mono text-xs font-bold flex items-center justify-center gap-2 active:scale-[0.98] transition">
+            <div class="pt-4 border-t border-edge space-y-3">
+                <button type="button" onclick="startSelfQrJoinScanner()" class="w-full py-3.5 rounded-xl bg-void hover:bg-slate-900 border border-gold/45 text-gold font-mono text-xs font-bold flex items-center justify-center gap-2 active:scale-[0.98] transition">
                     <i data-lucide="qr-code" class="w-4 h-4"></i>
-                    <span>SCAN MY OWN BADGE TO CHECK IN</span>
+                    <span>SCAN MY SHIRT QR TO JOIN</span>
                 </button>
 
-                <div id="self-scanner-wrapper" class="hidden mt-3 rounded-2xl overflow-hidden border border-gold/50 bg-black">
+                <div id="self-scanner-box" class="hidden rounded-2xl overflow-hidden border border-gold/50 bg-black">
                     <div id="self-qr-reader" class="w-full"></div>
-                    <button type="button" onclick="stopSelfBadgeScanner()" class="w-full py-2.5 bg-slate-900 text-slate-400 font-mono text-xs uppercase">
-                        Cancel Camera
+                    <button type="button" onclick="stopSelfQrJoinScanner()" class="w-full py-3 bg-slate-900 text-slate-300 font-mono text-xs font-bold uppercase">
+                        CANCEL CAMERA
                     </button>
                 </div>
             </div>
         </section>
 
-        <!-- ==================== STEP B: ACTIVE TRIBUTE FIELD HUD ==================== -->
-        <section id="hud-view" class="hidden space-y-4">
+        <!-- ==================== VIEW B: ACTIVE FIELD TERMINAL HUD ==================== -->
+        <section id="arena-hud-screen" class="hidden space-y-4">
 
-            <!-- 1. Tribute Identity Strip + Comms Log Button -->
-            <div id="identity-card" class="bg-panel border-2 border-emerald/50 rounded-2xl p-4 shadow-xl transition-all">
-                <div class="flex items-start justify-between gap-3">
+            <!-- 1. Tribute Identity & Telemetry Card -->
+            <div id="telemetry-card" class="bg-panel border-2 border-emerald/50 rounded-2xl p-4 sm:p-5 shadow-xl space-y-4 transition-all">
+                <div class="flex items-start justify-between gap-2">
                     <div class="min-w-0">
                         <div class="flex flex-wrap items-center gap-1.5 mb-1">
-                            <span id="my-status-badge" class="px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold bg-emerald/15 text-emerald border border-emerald/40">
-                                STATUS: ALIVE
+                            <span id="hud-status-badge" class="px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold bg-emerald/15 text-emerald border border-emerald/40">
+                                STATUS: ALIVE — HUNTING
                             </span>
-                            <span id="my-district-badge" class="px-2 py-0.5 rounded bg-void border border-edge font-mono text-[10px] text-slate-300 uppercase">
+                            <span id="hud-district-tag" class="px-2 py-0.5 rounded bg-void border border-edge font-mono text-[10px] text-slate-300 uppercase">
                                 DISTRICT
                             </span>
                         </div>
-                        <h2 id="my-name-display" class="font-display text-xl sm:text-2xl font-bold text-white truncate">
+                        <h2 id="hud-tribute-name" class="font-display text-xl sm:text-2xl font-bold text-white truncate">
                             Tribute Name
                         </h2>
                         <p class="font-mono text-xs text-slate-400 mt-0.5">
-                            BADGE ID: <span id="my-id-display" class="text-gold font-bold">TRB-001</span>
+                            BADGE ID: <span id="hud-tribute-id" class="text-gold font-bold">TRB-001</span>
                         </p>
                     </div>
 
-                    <button onclick="toggleCommsDrawer(true)" class="px-3 py-2 rounded-xl bg-void hover:bg-slate-900 border border-whisper/40 text-whisper font-mono text-[11px] font-bold flex items-center gap-1.5 active:scale-95 transition shrink-0">
-                        <i data-lucide="inbox" class="w-4 h-4"></i>
-                        <span>COMMS LOG</span>
-                        <span id="comms-count-pill" class="px-1.5 py-0.2 rounded-full bg-whisper/20 text-whisper text-[10px]">0</span>
+                    <button type="button" onclick="toggleCommsDrawer(true)" class="px-3 py-2 rounded-xl bg-void hover:bg-slate-900 border border-gold/40 text-gold font-mono text-[10px] font-bold flex items-center gap-1.5 active:scale-95 transition shrink-0">
+                        <i data-lucide="inbox" class="w-3.5 h-3.5"></i>
+                        <span>COMMS</span>
+                        <span id="comms-badge-count" class="px-1.5 py-0.2 rounded-full bg-gold/20 text-gold text-[10px]">0</span>
                     </button>
+                </div>
+
+                <!-- 3-Column Live Arena Metrics -->
+                <div class="grid grid-cols-3 gap-2 pt-3 border-t border-edge/80 text-center">
+                    <div class="p-2.5 rounded-xl bg-void border border-edge">
+                        <p class="font-mono text-[9px] text-slate-400 uppercase">YOUR KILLS</p>
+                        <p id="metric-my-kills" class="font-display text-xl font-bold text-gold mt-0.5">0</p>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-void border border-edge">
+                        <p class="font-mono text-[9px] text-emerald uppercase">ALIVE</p>
+                        <p id="metric-alive-count" class="font-display text-xl font-bold text-emerald mt-0.5">0<span class="text-xs text-slate-500 font-mono">/0</span></p>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-void border border-edge">
+                        <p class="font-mono text-[9px] text-crimson uppercase">FALLEN</p>
+                        <p id="metric-fallen-count" class="font-display text-xl font-bold text-crimson mt-0.5">0<span class="text-xs text-slate-500 font-mono">/0</span></p>
+                    </div>
                 </div>
             </div>
 
-            <!-- 2. FALLEN TRIBUTE LOCKOUT PANEL (Shown when status === 'DEAD') -->
-            <div id="fallen-lockout-panel" class="hidden bg-gradient-to-b from-red-950/90 to-panel border-2 border-crimson rounded-2xl p-6 text-center shadow-[0_0_45px_rgba(239,68,68,0.3)] space-y-3">
+            <!-- 2. STATE A: REGISTRATION_OPEN STANDBY BANNER -->
+            <div id="state-standby-card" class="hidden bg-amber-950/50 border-2 border-gold/70 rounded-2xl p-5 text-center space-y-2 shadow-xl">
+                <div class="w-12 h-12 mx-auto rounded-2xl bg-gold/20 border border-gold/50 flex items-center justify-center text-gold animate-pulse">
+                    <i data-lucide="clock" class="w-6 h-6"></i>
+                </div>
+                <p class="font-mono text-[10px] uppercase tracking-[0.2em] text-gold font-bold">ARENA LOCKED // PRE-MATCH</p>
+                <h3 class="font-display text-base sm:text-lg font-bold text-white uppercase">
+                    HOLD POSITION — WAITING FOR GAMEMAKER TO START THE GAMES
+                </h3>
+                <p class="text-xs text-amber-200/80">
+                    Your elimination scanner will automatically unlock the moment Capitol Command begins the match.
+                </p>
+            </div>
+
+            <!-- 3. STATE C: ELIMINATED / FALLEN LOCKOUT CARD -->
+            <div id="state-fallen-card" class="hidden bg-gradient-to-b from-red-950/90 to-panel border-2 border-crimson rounded-2xl p-6 text-center space-y-3 shadow-[0_0_45px_rgba(239,68,68,0.3)]">
                 <div class="w-16 h-16 mx-auto rounded-full bg-crimson/20 border-2 border-crimson flex items-center justify-center text-crimson">
                     <i data-lucide="skull" class="w-9 h-9"></i>
                 </div>
                 <p class="font-mono text-[11px] uppercase tracking-[0.2em] text-crimson font-bold">
-                    BIOMETRIC SIGNAL LOST
+                    STATUS: FALLEN — ELIMINATED
                 </p>
                 <h3 class="font-display text-2xl font-bold text-white uppercase">
-                    YOU HAVE BEEN ELIMINATED
+                    YOU HAVE FALLEN IN THE ARENA
                 </h3>
-                <p id="fallen-eliminated-by" class="text-sm text-red-200">
+                <p id="fallen-by-detail" class="text-sm text-red-200">
                     Eliminated by Hunter
                 </p>
-                <div class="p-3.5 rounded-xl bg-void/80 border border-crimson/40 text-xs text-slate-300 leading-relaxed">
-                    Your QR elimination scanner is permanently disabled. Remove your shirt badge and proceed to the Spectator Zone. You will continue receiving global and Fallen broadcasts.
+                <div class="p-3.5 rounded-xl bg-void/85 border border-crimson/40 text-xs text-slate-300 leading-relaxed">
+                    Your QR elimination scanner is permanently locked. Remove your shirt badge and proceed to the Spectator Zone. Live cannon alerts and broadcasts remain active.
                 </div>
             </div>
 
-            <!-- 3. QR ELIMINATION SCANNER MODULE (Active only when Tribute is ALIVE) -->
-            <div id="scanner-module" class="bg-panel border border-edge rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
+            <!-- 4. STATE D: ENDED — VICTOR / GAMES CONCLUDED / HALTED CARDS -->
+            <!-- D1: Personal Victor Celebration Card -->
+            <div id="state-victor-self-card" class="hidden bg-gradient-to-b from-amber-950/90 via-yellow-900/40 to-panel border-2 border-gold rounded-2xl p-6 text-center space-y-3 shadow-[0_0_65px_rgba(245,158,11,0.45)]">
+                <div class="w-16 h-16 mx-auto rounded-2xl bg-gold/25 border-2 border-gold flex items-center justify-center text-gold shadow-lg shadow-gold/30">
+                    <i data-lucide="crown" class="w-9 h-9"></i>
+                </div>
+                <p class="font-mono text-[11px] uppercase tracking-[0.22em] text-gold font-bold">
+                    CAPITOL CHAMPION CROWNED
+                </p>
+                <h3 class="font-display text-2xl sm:text-3xl font-bold text-white uppercase">
+                    VICTOR OF THE ARENA
+                </h3>
+                <p class="text-sm font-bold text-amber-200 uppercase tracking-wide">
+                    YOU ARE THE LAST TRIBUTE STANDING
+                </p>
+                <div class="p-3.5 rounded-xl bg-void/80 border border-gold/40 font-mono text-xs text-amber-100">
+                    All eliminations are concluded. Report to the Capitol Victory Podium.
+                </div>
+            </div>
+
+            <!-- D2: Another Tribute Won -->
+            <div id="state-victor-other-card" class="hidden bg-panel border-2 border-gold rounded-2xl p-6 text-center space-y-3 shadow-[0_0_45px_rgba(245,158,11,0.25)]">
+                <div class="w-14 h-14 mx-auto rounded-2xl bg-gold/20 border border-gold/60 flex items-center justify-center text-gold">
+                    <i data-lucide="trophy" class="w-8 h-8"></i>
+                </div>
+                <p class="font-mono text-[11px] uppercase tracking-[0.2em] text-gold font-bold">
+                    GAMES CONCLUDED
+                </p>
+                <h3 class="font-display text-xl sm:text-2xl font-bold text-white uppercase">
+                    VICTOR: <span id="ended-victor-name" class="text-gold">TRIBUTE</span>
+                </h3>
+                <p class="text-xs text-slate-300 leading-relaxed">
+                    The Games have officially ended and the elimination scanner is locked. All tributes report to the Capitol Assembly Zone.
+                </p>
+            </div>
+
+            <!-- D3: Manual Gamemaker Halt (No single winner) -->
+            <div id="state-halted-card" class="hidden bg-panel border-2 border-gold/70 rounded-2xl p-6 text-center space-y-3 shadow-xl">
+                <div class="w-14 h-14 mx-auto rounded-2xl bg-gold/15 border border-gold/50 flex items-center justify-center text-gold">
+                    <i data-lucide="octagon-alert" class="w-8 h-8"></i>
+                </div>
+                <p class="font-mono text-[11px] uppercase tracking-[0.2em] text-gold font-bold">
+                    CEASEFIRE DECLARED
+                </p>
+                <h3 class="font-display text-lg sm:text-xl font-bold text-white uppercase">
+                    THE GAMES HAVE BEEN HALTED BY THE GAMEMAKER
+                </h3>
+                <p class="text-xs text-slate-300 leading-relaxed">
+                    All elimination scanners are disabled. Cease pursuit and return to the Capitol Assembly Zone immediately.
+                </p>
+            </div>
+
+            <!-- 5. STATE B: ACTIVE ELIMINATION QR SCANNER (Shown only when GAME_ACTIVE & ALIVE) -->
+            <div id="scanner-section" class="hidden bg-panel border border-edge rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
                 <div class="flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2.5">
                         <div class="w-9 h-9 rounded-xl bg-crimson/15 border border-crimson/40 flex items-center justify-center text-crimson shrink-0">
@@ -380,78 +437,67 @@
                         </div>
                         <div>
                             <h3 class="font-display text-base font-bold text-white uppercase">
-                                ELIMINATION SCANNER
+                                ELIMINATION QR SCANNER
                             </h3>
-                            <p class="text-[11px] text-slate-400">Scan target's shirt QR code</p>
+                            <p class="text-[11px] text-slate-400">Scan rival tribute's shirt badge</p>
                         </div>
                     </div>
 
-                    <button id="toggle-elim-cam-btn" onclick="toggleEliminationCamera()" class="px-3.5 py-2 rounded-xl bg-emerald hover:bg-emerald-400 active:scale-95 text-void font-mono font-bold text-xs flex items-center gap-1.5 transition shrink-0">
+                    <button type="button" id="btn-toggle-elim-cam" onclick="toggleEliminationCamera()" class="px-3.5 py-2.5 rounded-xl bg-emerald hover:bg-emerald-400 active:scale-95 text-void font-mono font-bold text-xs flex items-center gap-1.5 transition shrink-0">
                         <i data-lucide="camera" class="w-4 h-4"></i>
-                        <span id="elim-cam-btn-text">Start Camera</span>
+                        <span id="elim-cam-label">START CAMERA</span>
                     </button>
                 </div>
 
-                <!-- Pre-Game Lock Notice -->
-                <div id="pregame-notice" class="hidden p-3 rounded-xl bg-gold/10 border border-gold/40 text-center font-mono text-[11px] text-gold">
-                    ARENA STANDBY: Eliminations unlock once Gamemaker sets status to GAME_ACTIVE.
-                </div>
-
-                <!-- Camera Viewfinder -->
+                <!-- Rear Camera Viewfinder -->
                 <div class="relative rounded-2xl overflow-hidden bg-void border border-edge min-h-[240px] flex flex-col items-center justify-center">
                     <div id="elim-qr-reader" class="w-full"></div>
 
-                    <div id="elim-cam-placeholder" class="p-6 text-center space-y-2">
+                    <div id="elim-cam-standby" class="p-6 text-center space-y-2">
                         <div class="w-14 h-14 mx-auto rounded-2xl border-2 border-dashed border-slate-700 flex items-center justify-center text-slate-500">
                             <i data-lucide="qr-code" class="w-7 h-7"></i>
                         </div>
                         <p class="text-xs text-slate-400">
-                            Tap <strong class="text-emerald">Start Camera</strong> to aim at a rival tribute's shirt badge.
+                            Tap <strong class="text-emerald">START CAMERA</strong> to scan a target's QR badge.
                         </p>
                     </div>
                 </div>
 
-                <!-- Collapsible Manual QR String / Badge ID+Secret Fallback -->
+                <!-- Collapsible Manual Code Fallback (`Target Badge ID` + `Secret`) -->
                 <div class="pt-2 border-t border-edge">
-                    <button type="button" onclick="toggleManualFallback()" class="w-full flex items-center justify-between py-1.5 font-mono text-[11px] text-slate-400 hover:text-white transition">
-                        <span>MANUAL QR / BADGE + SECRET FALLBACK</span>
-                        <i id="manual-chevron" data-lucide="chevron-down" class="w-4 h-4"></i>
+                    <button type="button" onclick="toggleManualFallback()" class="w-full flex items-center justify-between py-2 font-mono text-[11px] text-slate-400 hover:text-white transition">
+                        <span>MANUAL CODE FALLBACK (LOW LIGHT)</span>
+                        <i id="manual-fallback-chevron" data-lucide="chevron-down" class="w-4 h-4"></i>
                     </button>
 
-                    <div id="manual-fallback-box" class="hidden pt-2 space-y-2.5">
-                        <form onsubmit="event.preventDefault(); handleManualPayloadSubmit();" class="flex gap-2">
-                            <input type="text" id="manual-qr-string" placeholder="ARENA|ROOM|ID|SECRET" oninput="this.value = this.value.toUpperCase()" class="flex-1 min-w-0 px-3 py-2.5 rounded-xl bg-void border border-edge font-mono text-xs uppercase text-white placeholder-slate-600 focus:outline-none focus:border-crimson">
-                            <button type="submit" class="px-4 py-2.5 rounded-xl bg-crimson hover:bg-red-500 active:scale-95 text-white font-display font-bold text-xs uppercase transition shrink-0">
-                                ELIMINATE
-                            </button>
-                        </form>
-
-                        <form onsubmit="event.preventDefault(); handleManualSplitSubmit();" class="grid grid-cols-12 gap-2">
-                            <input type="text" id="manual-split-id" placeholder="TRB-002" oninput="this.value = this.value.toUpperCase()" class="col-span-5 px-3 py-2 rounded-xl bg-void border border-edge font-mono text-xs uppercase text-white placeholder-slate-600 focus:outline-none focus:border-crimson">
-                            <input type="text" id="manual-split-secret" placeholder="SECRET" oninput="this.value = this.value.toUpperCase()" class="col-span-4 px-3 py-2 rounded-xl bg-void border border-edge font-mono text-xs uppercase text-gold placeholder-slate-600 focus:outline-none focus:border-crimson">
-                            <button type="submit" class="col-span-3 py-2 rounded-xl bg-slate-800 hover:bg-crimson text-white font-mono font-bold text-[11px] uppercase transition">
+                    <div id="manual-fallback-panel" class="hidden pt-2 space-y-2.5">
+                        <p class="font-mono text-[10px] text-slate-500">Enter the Target Badge ID and Secret printed on their shirt badge:</p>
+                        <div class="grid grid-cols-12 gap-2">
+                            <input type="text" id="manual-target-id" placeholder="TRB-002" maxlength="16" oninput="this.value = this.value.toUpperCase()" class="col-span-5 px-3 py-3 rounded-xl bg-void border border-edge font-mono text-xs uppercase text-white placeholder-slate-600 focus:outline-none focus:border-crimson">
+                            <input type="text" id="manual-target-secret" placeholder="SECRET" maxlength="12" oninput="this.value = this.value.toUpperCase()" class="col-span-4 px-3 py-3 rounded-xl bg-void border border-edge font-mono text-xs uppercase text-gold placeholder-slate-600 focus:outline-none focus:border-crimson">
+                            <button type="button" onclick="handleManualEliminationSubmit()" class="col-span-3 py-3 rounded-xl bg-crimson hover:bg-red-500 active:scale-95 text-white font-display font-bold text-xs uppercase transition">
                                 STRIKE
                             </button>
-                        </form>
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <!-- 4. LIVE ARENA ROSTER (SECRETS NEVER EXPOSED) -->
+            <!-- 6. LIVE ARENA TRIBUTES STATUS LIST (SECRETS NEVER DISPLAYED) -->
             <div class="bg-panel border border-edge rounded-2xl p-4 sm:p-5 shadow-xl space-y-3">
                 <div class="flex items-center justify-between">
                     <h3 class="font-display text-sm font-bold text-white uppercase tracking-wide flex items-center gap-2">
                         <i data-lucide="users" class="w-4 h-4 text-gold"></i>
-                        <span>LIVE TRIBUTE STATUS</span>
+                        <span>ARENA TRIBUTES STATUS</span>
                     </h3>
                     <div class="flex items-center gap-1 bg-void p-1 rounded-lg border border-edge font-mono text-[10px]">
-                        <button onclick="setRosterFilter('ALL')" id="tab-roster-ALL" class="px-2 py-0.5 rounded bg-gold/20 text-gold font-bold">ALL</button>
-                        <button onclick="setRosterFilter('ALIVE')" id="tab-roster-ALIVE" class="px-2 py-0.5 rounded text-slate-400">ALIVE</button>
-                        <button onclick="setRosterFilter('DEAD')" id="tab-roster-DEAD" class="px-2 py-0.5 rounded text-slate-400">FALLEN</button>
+                        <button type="button" onclick="setRosterTab('ALL')" id="roster-tab-ALL" class="px-2 py-0.5 rounded bg-gold/20 text-gold font-bold">ALL</button>
+                        <button type="button" onclick="setRosterTab('ALIVE')" id="roster-tab-ALIVE" class="px-2 py-0.5 rounded text-slate-400">ALIVE</button>
+                        <button type="button" onclick="setRosterTab('DEAD')" id="roster-tab-DEAD" class="px-2 py-0.5 rounded text-slate-400">FALLEN</button>
                     </div>
                 </div>
 
-                <div id="live-roster-list" class="space-y-2 max-h-64 overflow-y-auto pr-1">
+                <div id="arena-tributes-list" class="space-y-2 max-h-64 overflow-y-auto pr-1">
                     <p class="text-xs text-slate-500 italic text-center py-6">Awaiting arena telemetry...</p>
                 </div>
             </div>
@@ -469,15 +515,12 @@
             getDoc,
             setDoc,
             updateDoc,
-            addDoc,
             collection,
             onSnapshot,
-            query,
-            orderBy,
-            limit,
             runTransaction,
             serverTimestamp,
-            increment
+            query,
+            orderBy
         } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
         // =====================================================================
@@ -493,7 +536,7 @@
         };
 
         // =====================================================================
-        // 2. APPLICATION STATE & REAL-TIME SUBSCRIPTIONS
+        // 2. STATE & REAL-TIME LISTENERS
         // =====================================================================
         let db = null;
         let isLiveFirebase = false;
@@ -501,7 +544,6 @@
         let unsubPlayers = null;
         let unsubAnnouncements = null;
 
-        // Parse optional URL parameters (?room=ARENA-01&id=TRB-001)
         const urlParams = new URLSearchParams(window.location.search);
         const paramRoom = (urlParams.get("room") || "").trim().toUpperCase();
         const paramId = (urlParams.get("id") || "").trim().toUpperCase();
@@ -510,23 +552,23 @@
         let myPlayerId = paramId || sessionStorage.getItem("arena_player_id") || null;
 
         let arenaDoc = {
-            status: "REGISTRATION_OPEN",
-            maxTributes: 24
+            status: "REGISTRATION_OPEN", // 'REGISTRATION_OPEN' | 'GAME_ACTIVE' | 'ENDED'
+            winnerId: null,
+            winnerName: null
         };
         let playersList = [];
         let allAnnouncements = [];
         let matchingAnnouncements = [];
 
-        // Baseline alive IDs to detect ALIVE -> DEAD transitions
+        // Baseline alive IDs to detect ALIVE -> DEAD transitions after initial load
         let previousAliveSet = null;
-        // Track seen announcement IDs in this session so each triggers pop-up + haptics once
         const seenAnnouncementIds = new Set(
             JSON.parse(sessionStorage.getItem("arena_seen_ann_ids") || "[]")
         );
         let hasLoadedInitialAnnouncements = false;
 
-        let rosterFilter = "ALL";
-        let cannonDismissTimer = null;
+        let rosterTabFilter = "ALL";
+        let cannonAutoCloseTimer = null;
 
         // Camera Scanners
         let elimQrScanner = null;
@@ -539,15 +581,15 @@
         // Shared Web Audio Context
         let sharedAudioCtx = null;
 
-        // BroadcastChannel for multi-tab Local Sandbox testing
+        // BroadcastChannel for cross-tab Sandbox testing
         const sandboxChannel = typeof BroadcastChannel !== "undefined"
             ? new BroadcastChannel("arena_protocol_sync")
             : null;
 
         // =====================================================================
-        // 3. MANDATORY NON-TOGGLEABLE CANNON AUDIO & HAPTIC ENGINE
+        // 3. MANDATORY NON-TOGGLEABLE CANNON SYNTHESIZER & HAPTIC ENGINE
         // =====================================================================
-        function unlockAudioAndHaptics() {
+        function unlockAudioContext() {
             try {
                 if (!sharedAudioCtx) {
                     const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -559,10 +601,10 @@
             } catch (e) {}
         }
 
-        window.addEventListener("touchstart", unlockAudioAndHaptics, { passive: true });
-        window.addEventListener("click", unlockAudioAndHaptics, { passive: true });
+        window.addEventListener("touchstart", unlockAudioContext, { passive: true });
+        window.addEventListener("click", unlockAudioContext, { passive: true });
 
-        function triggerHaptics(pattern) {
+        function triggerVibration(pattern) {
             try {
                 if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
                     navigator.vibrate(pattern);
@@ -570,31 +612,31 @@
             } catch (e) {}
         }
 
-        // Multi-layered Capitol Cannon Blast (Deep sub-bass drop + low-pass noise thunder + metallic chime)
-        function playCapitolCannonBlast() {
-            unlockAudioAndHaptics();
+        // Multi-layered Capitol Cannon Boom (55Hz -> 24Hz sub-bass drop + filtered white-noise shockwave + echo tail)
+        function playCapitolCannonBoom() {
+            unlockAudioContext();
             try {
                 const AudioCtx = window.AudioContext || window.webkitAudioContext;
                 const ctx = sharedAudioCtx || new AudioCtx();
                 const now = ctx.currentTime;
 
-                // Layer 1: Deep Sub-Bass Drop (140Hz -> 22Hz)
+                // Layer 1: Sub-bass 55Hz -> 24Hz sine drop
                 const subOsc = ctx.createOscillator();
                 const subGain = ctx.createGain();
-                subOsc.type = "triangle";
-                subOsc.frequency.setValueAtTime(140, now);
-                subOsc.frequency.exponentialRampToValueAtTime(22, now + 1.45);
+                subOsc.type = "sine";
+                subOsc.frequency.setValueAtTime(55, now);
+                subOsc.frequency.exponentialRampToValueAtTime(24, now + 1.4);
 
                 subGain.gain.setValueAtTime(1.0, now);
-                subGain.gain.exponentialRampToValueAtTime(0.001, now + 1.75);
+                subGain.gain.exponentialRampToValueAtTime(0.001, now + 1.85);
 
                 subOsc.connect(subGain);
                 subGain.connect(ctx.destination);
                 subOsc.start(now);
-                subOsc.stop(now + 1.75);
+                subOsc.stop(now + 1.85);
 
-                // Layer 2: Low-Pass Noise Thunder Blast
-                const bufSize = Math.floor(ctx.sampleRate * 1.7);
+                // Layer 2: Low-pass filtered white-noise shockwave burst
+                const bufSize = Math.floor(ctx.sampleRate * 1.8);
                 const noiseBuf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
                 const chData = noiseBuf.getChannelData(0);
                 for (let i = 0; i < bufSize; i++) {
@@ -606,73 +648,81 @@
 
                 const lowpass = ctx.createBiquadFilter();
                 lowpass.type = "lowpass";
-                lowpass.frequency.setValueAtTime(720, now);
-                lowpass.frequency.exponentialRampToValueAtTime(68, now + 1.55);
+                lowpass.frequency.setValueAtTime(680, now);
+                lowpass.frequency.exponentialRampToValueAtTime(62, now + 1.65);
 
                 const noiseGain = ctx.createGain();
-                noiseGain.gain.setValueAtTime(0.9, now);
-                noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 1.65);
+                noiseGain.gain.setValueAtTime(0.95, now);
+                noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 1.75);
 
                 noiseSrc.connect(lowpass);
                 lowpass.connect(noiseGain);
                 noiseGain.connect(ctx.destination);
                 noiseSrc.start(now);
 
-                // Layer 3: Resonant Metallic Stadium Chime / Echo
-                const chimeOsc = ctx.createOscillator();
-                const chimeGain = ctx.createGain();
-                chimeOsc.type = "sine";
-                chimeOsc.frequency.setValueAtTime(196, now + 0.18);
-                chimeOsc.frequency.exponentialRampToValueAtTime(98, now + 1.6);
+                // Layer 3: Echo tail resonance
+                const echoOsc = ctx.createOscillator();
+                const echoGain = ctx.createGain();
+                echoOsc.type = "triangle";
+                echoOsc.frequency.setValueAtTime(92, now + 0.22);
+                echoOsc.frequency.exponentialRampToValueAtTime(34, now + 1.9);
 
-                chimeGain.gain.setValueAtTime(0.001, now);
-                chimeGain.gain.setValueAtTime(0.32, now + 0.18);
-                chimeGain.gain.exponentialRampToValueAtTime(0.001, now + 1.7);
+                echoGain.gain.setValueAtTime(0.001, now);
+                echoGain.gain.setValueAtTime(0.35, now + 0.22);
+                echoGain.gain.exponentialRampToValueAtTime(0.001, now + 1.95);
 
-                chimeOsc.connect(chimeGain);
-                chimeGain.connect(ctx.destination);
-                chimeOsc.start(now + 0.18);
-                chimeOsc.stop(now + 1.7);
+                echoOsc.connect(echoGain);
+                echoGain.connect(ctx.destination);
+                echoOsc.start(now + 0.22);
+                echoOsc.stop(now + 1.95);
             } catch (e) {
                 console.warn("Cannon audio synthesis error:", e);
             }
         }
 
-        // Synthesized Incoming Capitol Transmission Alert Tone
-        function playTransmissionAlertTone(isPrivateWhisper = false) {
-            unlockAudioAndHaptics();
+        function playTransmissionChime(mode = "STANDARD") {
+            unlockAudioContext();
             try {
                 const AudioCtx = window.AudioContext || window.webkitAudioContext;
                 const ctx = sharedAudioCtx || new AudioCtx();
                 const now = ctx.currentTime;
 
-                const seq = isPrivateWhisper
-                    ? [
-                        { f: 523.25, t: 0.00, d: 0.20 },
-                        { f: 659.25, t: 0.22, d: 0.20 },
-                        { f: 783.99, t: 0.44, d: 0.45 }
-                      ]
-                    : [
-                        { f: 392.00, t: 0.00, d: 0.24 },
-                        { f: 466.16, t: 0.26, d: 0.24 },
-                        { f: 440.00, t: 0.52, d: 0.26 },
-                        { f: 293.66, t: 0.80, d: 0.60 }
-                      ];
+                let notes = [
+                    { f: 392.00, t: 0.00, d: 0.22 },
+                    { f: 466.16, t: 0.24, d: 0.22 },
+                    { f: 440.00, t: 0.48, d: 0.24 },
+                    { f: 293.66, t: 0.74, d: 0.55 }
+                ];
 
-                seq.forEach(note => {
+                if (mode === "VICTORY") {
+                    notes = [
+                        { f: 392.00, t: 0.00, d: 0.20 },
+                        { f: 523.25, t: 0.22, d: 0.20 },
+                        { f: 659.25, t: 0.44, d: 0.22 },
+                        { f: 783.99, t: 0.68, d: 0.65 }
+                    ];
+                } else if (mode === "SPECIFIC") {
+                    notes = [
+                        { f: 523.25, t: 0.00, d: 0.18 },
+                        { f: 659.25, t: 0.20, d: 0.18 },
+                        { f: 783.99, t: 0.40, d: 0.40 }
+                    ];
+                }
+
+                notes.forEach(n => {
                     const osc = ctx.createOscillator();
                     const gain = ctx.createGain();
-                    osc.type = isPrivateWhisper ? "triangle" : "sine";
-                    osc.frequency.setValueAtTime(note.f, now + note.t);
+                    osc.type = mode === "VICTORY" ? "triangle" : "sine";
+                    osc.frequency.setValueAtTime(n.f, now + n.t);
 
-                    gain.gain.setValueAtTime(0.001, now + note.t);
-                    gain.gain.linearRampToValueAtTime(0.38, now + note.t + 0.03);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + note.t + note.d);
+                    gain.gain.setValueAtTime(0.001, now + n.t);
+                    gain.gain.linearRampToValueAtTime(0.4, now + n.t + 0.03);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + n.t + n.d);
 
                     osc.connect(gain);
                     gain.connect(ctx.destination);
-                    osc.start(now + note.t);
-                    osc.stop(now + note.t + note.d + 0.04);
+                    osc.start(now + n.t);
+                    osc.stop(now + n.t + n.d + 0.04);
                 });
             } catch (e) {}
         }
@@ -680,31 +730,33 @@
         // =====================================================================
         // 4. INITIALIZATION: FIREBASE V10 OR LOCAL SANDBOX FALLBACK
         // =====================================================================
-        function initTributeTerminal() {
+        function initPlayerApp() {
             lucide.createIcons();
-            document.getElementById("input-room-id").value = currentRoomId;
+            document.getElementById("login-room-id").value = currentRoomId;
             if (myPlayerId) {
-                document.getElementById("input-badge-id").value = myPlayerId;
+                document.getElementById("login-badge-id").value = myPlayerId;
             }
-            document.getElementById("hud-room-display").textContent = currentRoomId;
+            document.getElementById("header-room-pill").textContent = currentRoomId;
 
             if (firebaseConfig.apiKey && firebaseConfig.apiKey !== "YOUR_API_KEY") {
                 try {
                     const app = initializeApp(firebaseConfig);
                     db = getFirestore(app);
                     isLiveFirebase = true;
-                    setSyncBadge("FIREBASE LIVE", "emerald");
-                    subscribeToArenaRoom(currentRoomId);
+                    setSyncIndicator("LIVE CLOUD SYNC", "emerald");
+                    if (myPlayerId) {
+                        subscribeToArena(currentRoomId);
+                    }
                 } catch (err) {
-                    console.error("Firebase initialization failed:", err);
-                    activateLocalSandbox();
+                    console.error("Firebase init failed:", err);
+                    enableLocalSandbox();
                 }
             } else {
-                activateLocalSandbox();
+                enableLocalSandbox();
             }
         }
 
-        function setSyncBadge(text, tone) {
+        function setSyncIndicator(text, tone) {
             const dot = document.getElementById("sync-dot");
             const lbl = document.getElementById("sync-label");
             if (dot) {
@@ -715,13 +767,12 @@
             if (lbl) lbl.textContent = text;
         }
 
-        // =====================================================================
-        // 5. LOCAL SANDBOX FALLBACK (SYNCED WITH gamemaker.html VIA LOCALSTORAGE)
-        // =====================================================================
-        function activateLocalSandbox() {
+        function enableLocalSandbox() {
             isLiveFirebase = false;
-            setSyncBadge("LOCAL SANDBOX MODE", "gold");
-            loadSandboxRoom(currentRoomId);
+            setSyncIndicator("LOCAL SANDBOX MODE", "gold");
+            if (myPlayerId) {
+                loadSandboxRoom(currentRoomId);
+            }
 
             window.addEventListener("storage", (e) => {
                 if (e.key === `arena_protocol_room_${currentRoomId}`) {
@@ -740,36 +791,36 @@
 
         function loadSandboxRoom(room) {
             currentRoomId = room.toUpperCase().trim() || "ARENA-01";
+            document.getElementById("header-room-pill").textContent = currentRoomId;
             const raw = localStorage.getItem(`arena_protocol_room_${currentRoomId}`);
             if (raw) {
                 try {
                     const parsed = JSON.parse(raw);
                     arenaDoc = {
                         status: "REGISTRATION_OPEN",
-                        maxTributes: 24,
+                        winnerId: null,
+                        winnerName: null,
                         ...(parsed.arenaDoc || {})
                     };
-                    handlePlayersUpdate(parsed.players || []);
-                    handleAnnouncementsUpdate(parsed.announcements || []);
-                    renderTerminalHUD();
+                    processPlayersSnapshot(parsed.players || []);
+                    processAnnouncementsSnapshot(parsed.announcements || []);
+                    renderHudView();
                     return;
                 } catch (e) {}
             }
-
-            // If room does not exist yet in localStorage, initialize clean empty room
-            arenaDoc = { status: "REGISTRATION_OPEN", maxTributes: 24 };
-            handlePlayersUpdate([]);
-            handleAnnouncementsUpdate([]);
-            renderTerminalHUD();
+            arenaDoc = { status: "REGISTRATION_OPEN", winnerId: null, winnerName: null };
+            processPlayersSnapshot([]);
+            processAnnouncementsSnapshot([]);
+            renderHudView();
         }
 
         // =====================================================================
-        // 6. REAL-TIME FIRESTORE SUBSCRIPTIONS
+        // 5. REAL-TIME FIRESTORE SUBSCRIPTIONS
         // =====================================================================
-        function subscribeToArenaRoom(roomId) {
+        function subscribeToArena(roomId) {
             currentRoomId = roomId.toUpperCase().trim() || "ARENA-01";
-            document.getElementById("hud-room-display").textContent = currentRoomId;
-            document.getElementById("input-room-id").value = currentRoomId;
+            document.getElementById("header-room-pill").textContent = currentRoomId;
+            document.getElementById("login-room-id").value = currentRoomId;
 
             if (!isLiveFirebase || !db) {
                 loadSandboxRoom(currentRoomId);
@@ -780,42 +831,56 @@
             if (unsubPlayers) unsubPlayers();
             if (unsubAnnouncements) unsubAnnouncements();
 
-            // 1. Listen to arenas/{roomId}
+            // 1. Arena Document Listener
             const arenaRef = doc(db, "arenas", currentRoomId);
             unsubArena = onSnapshot(arenaRef, (snap) => {
                 if (snap.exists()) {
-                    arenaDoc = { ...arenaDoc, ...snap.data() };
+                    arenaDoc = {
+                        status: "REGISTRATION_OPEN",
+                        winnerId: null,
+                        winnerName: null,
+                        ...snap.data()
+                    };
                 } else {
-                    arenaDoc = { status: "ROOM_NOT_FOUND", maxTributes: 24 };
+                    arenaDoc = { status: "REGISTRATION_OPEN", winnerId: null, winnerName: null };
                 }
-                renderTerminalHUD();
+                renderHudView();
             }, (err) => {
                 showToast("Arena sync error: " + err.message, "crimson");
             });
 
-            // 2. Listen to arenas/{roomId}/players
+            // 2. Tributes Collection Listener
             const playersQ = query(collection(db, "arenas", currentRoomId, "players"), orderBy("createdOrder", "asc"));
             unsubPlayers = onSnapshot(playersQ, (snap) => {
-                const loaded = [];
-                snap.forEach(d => loaded.push({ id: d.id, ...d.data() }));
-                handlePlayersUpdate(loaded);
-                renderTerminalHUD();
+                const list = [];
+                snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+                processPlayersSnapshot(list);
+                renderHudView();
             });
 
-            // 3. Listen to arenas/{roomId}/announcements ordered by createdAt desc (limit 25)
-            const annQ = query(collection(db, "arenas", currentRoomId, "announcements"), orderBy("createdAtMs", "desc"), limit(25));
+            // 3. Announcements Collection Listener
+            const annQ = query(collection(db, "arenas", currentRoomId, "announcements"), orderBy("createdAt", "desc"));
             unsubAnnouncements = onSnapshot(annQ, (snap) => {
-                const loaded = [];
-                snap.forEach(d => loaded.push({ docId: d.id, ...d.data() }));
-                handleAnnouncementsUpdate(loaded);
-                renderTerminalHUD();
+                const list = [];
+                snap.forEach(d => list.push({ docId: d.id, ...d.data() }));
+                processAnnouncementsSnapshot(list);
+                renderHudView();
+            }, () => {
+                // Fallback query ordered by createdAtMs if createdAt serverTimestamp is pending
+                const fallbackQ = query(collection(db, "arenas", currentRoomId, "announcements"), orderBy("createdAtMs", "desc"));
+                onSnapshot(fallbackQ, (snap) => {
+                    const list = [];
+                    snap.forEach(d => list.push({ docId: d.id, ...d.data() }));
+                    processAnnouncementsSnapshot(list);
+                    renderHudView();
+                });
             });
         }
 
         // =====================================================================
-        // 7. DETECT ALIVE -> DEAD TRANSITIONS & FIRE CANNON + VIBRATION
+        // 6. CANNON ELIMINATION DETECTION (ALIVE -> DEAD TRANSITIONS)
         // =====================================================================
-        function handlePlayersUpdate(updatedPlayers) {
+        function processPlayersSnapshot(updatedPlayers) {
             if (previousAliveSet !== null) {
                 const newlyFallen = updatedPlayers.filter(
                     p => p.status === "DEAD" && previousAliveSet.has(p.id)
@@ -825,12 +890,12 @@
                     const fallen = newlyFallen[newlyFallen.length - 1];
                     const remainingAlive = updatedPlayers.filter(p => p.status === "ALIVE").length;
                     const killerObj = updatedPlayers.find(p => p.id === fallen.eliminatedBy);
-                    const eliminatorLabel = fallen.eliminatedByName
-                        || (killerObj ? `${killerObj.name} (${killerObj.id})` : (fallen.eliminatedBy || "Capitol Gamemaker"));
+                    const eliminatorStr = fallen.eliminatedByName
+                        ? `${fallen.eliminatedByName} (${fallen.eliminatedBy})`
+                        : (killerObj ? `${killerObj.name} (${killerObj.id})` : (fallen.eliminatedBy || "Capitol Gamemaker"));
 
-                    triggerCannonEliminationOverlay(fallen, eliminatorLabel, remainingAlive);
+                    triggerCannonEliminationPopup(fallen, eliminatorStr, remainingAlive);
 
-                    // If the logged-in tribute themselves just died, stop camera scanner
                     if (myPlayerId && newlyFallen.some(f => f.id === myPlayerId)) {
                         if (isElimCamRunning) stopEliminationCamera();
                     }
@@ -842,19 +907,18 @@
             );
             playersList = updatedPlayers;
 
-            // Re-evaluate targeted announcements if my status changed (e.g. ALIVE -> DEAD)
             if (allAnnouncements.length > 0) {
-                handleAnnouncementsUpdate(allAnnouncements, true);
+                processAnnouncementsSnapshot(allAnnouncements, true);
             }
         }
 
-        function triggerCannonEliminationOverlay(fallenTribute, eliminatorLabel, remainingAlive) {
-            playCapitolCannonBlast();
-            triggerHaptics([450, 120, 650, 150, 900]);
+        function triggerCannonEliminationPopup(fallenTribute, eliminatorStr, remainingAlive) {
+            playCapitolCannonBoom();
+            triggerVibration([450, 120, 650, 150, 900]);
 
             document.getElementById("cannon-victim-name").textContent = fallenTribute.name;
             document.getElementById("cannon-victim-meta").textContent = `${fallenTribute.id} • ${fallenTribute.district || "DISTRICT"}`;
-            document.getElementById("cannon-killer-info").innerHTML = `Eliminated by <span class="text-gold font-bold">${escapeHtml(eliminatorLabel)}</span>`;
+            document.getElementById("cannon-killer-info").innerHTML = `Eliminated by <span class="text-gold font-bold">${escapeHtml(eliminatorStr)}</span>`;
             document.getElementById("cannon-remaining-count").textContent = `${remainingAlive} TRIBUTES REMAINING`;
 
             const modal = document.getElementById("cannon-modal");
@@ -866,84 +930,80 @@
             void card.offsetWidth;
             card.classList.add("animate-cannon-shake");
 
-            if (cannonDismissTimer) clearTimeout(cannonDismissTimer);
-            cannonDismissTimer = setTimeout(() => {
+            if (cannonAutoCloseTimer) clearTimeout(cannonAutoCloseTimer);
+            cannonAutoCloseTimer = setTimeout(() => {
                 dismissCannonModal();
             }, 6500);
         }
 
         window.dismissCannonModal = function() {
-            if (cannonDismissTimer) clearTimeout(cannonDismissTimer);
+            if (cannonAutoCloseTimer) clearTimeout(cannonAutoCloseTimer);
             const modal = document.getElementById("cannon-modal");
             modal.classList.add("hidden");
             modal.classList.remove("flex");
         };
 
         // =====================================================================
-        // 8. TARGETED & GROUP MESSAGING RECEIVER (SYNCED WITH GAMEMAKER.HTML)
+        // 7. TARGETED & GROUP MESSAGING RECEIVER + POP-UP STYLED BY TYPE
         // =====================================================================
-        function handleAnnouncementsUpdate(rawAnnouncements, silentReeval = false) {
-            allAnnouncements = rawAnnouncements;
+        function processAnnouncementsSnapshot(rawList, silentReeval = false) {
+            allAnnouncements = rawList;
             const me = playersList.find(p => p.id === myPlayerId);
 
             if (!me) {
                 matchingAnnouncements = [];
-                document.getElementById("pinned-announcement-banner").classList.add("hidden");
+                document.getElementById("pinned-broadcast-banner").classList.add("hidden");
                 return;
             }
 
-            // Filter messages strictly intended for this tribute
-            matchingAnnouncements = rawAnnouncements.filter(msg => {
+            matchingAnnouncements = rawList.filter(msg => {
                 return (
                     msg.targetType === "ALL" ||
                     (msg.targetType === "ALIVE" && me.status === "ALIVE") ||
                     (msg.targetType === "DEAD" && me.status === "DEAD") ||
-                    (Array.isArray(msg.recipients) && msg.recipients.includes(me.id))
+                    (msg.targetType === "SPECIFIC" && Array.isArray(msg.recipients) && msg.recipients.includes(me.id))
                 );
             });
 
-            renderCommsDrawer();
+            renderCommsLogDrawer();
 
-            // Update Pinned Active Banner with latest non-cleared matching announcement
             const latestActive = matchingAnnouncements.find(m => !m.cleared);
-            const banner = document.getElementById("pinned-announcement-banner");
+            const banner = document.getElementById("pinned-broadcast-banner");
 
             if (!latestActive) {
                 banner.classList.add("hidden");
             } else {
-                const visual = getTransmissionVisualStyle(latestActive);
-                banner.className = `border-b transition-all cursor-pointer ${visual.bannerCls}`;
+                const visual = resolveTransmissionStyle(latestActive);
+                banner.className = `border-b transition-all ${visual.bannerCls}`;
                 banner.classList.remove("hidden");
 
                 document.getElementById("pinned-icon-box").innerHTML = `<i data-lucide="${visual.icon}" class="w-4 h-4 ${visual.accentText}"></i>`;
                 const headEl = document.getElementById("pinned-headline");
-                headEl.textContent = latestActive.title || visual.defaultLabel;
+                headEl.textContent = latestActive.title || visual.headerLabel;
                 headEl.className = `font-display text-xs font-bold uppercase tracking-wider truncate ${visual.accentText}`;
 
-                const badgeEl = document.getElementById("pinned-badge");
-                badgeEl.textContent = visual.shortBadge;
-                badgeEl.className = `font-mono text-[9px] font-bold px-1.5 py-0.5 rounded uppercase shrink-0 ${visual.pillCls}`;
+                const scopeBadge = document.getElementById("pinned-scope-badge");
+                scopeBadge.textContent = visual.shortTag;
+                scopeBadge.className = `font-mono text-[9px] font-bold px-1.5 py-0.5 rounded uppercase shrink-0 ${visual.pillCls}`;
 
                 document.getElementById("pinned-message").textContent = latestActive.message || "";
             }
 
-            // Trigger Full-Screen Pop-up + Audio + Haptics for brand-new unseen matching messages
             if (!silentReeval && matchingAnnouncements.length > 0) {
                 const newest = matchingAnnouncements[0];
                 const annKey = newest.docId || `${newest.createdAtMs}-${newest.title}`;
 
                 if (!hasLoadedInitialAnnouncements) {
-                    // Mark existing historical messages as seen on first load so stale alerts don't spam on refresh
                     matchingAnnouncements.forEach(m => {
                         const k = m.docId || `${m.createdAtMs}-${m.title}`;
                         seenAnnouncementIds.add(k);
                     });
-                    persistSeenAnnouncements();
+                    saveSeenAnnouncements();
                     hasLoadedInitialAnnouncements = true;
                 } else if (!seenAnnouncementIds.has(annKey) && !newest.cleared) {
                     seenAnnouncementIds.add(annKey);
-                    persistSeenAnnouncements();
-                    triggerTransmissionPopup(newest);
+                    saveSeenAnnouncements();
+                    triggerTransmissionModal(newest);
                 }
             } else if (!hasLoadedInitialAnnouncements) {
                 hasLoadedInitialAnnouncements = true;
@@ -952,16 +1012,16 @@
             lucide.createIcons();
         }
 
-        function persistSeenAnnouncements() {
+        function saveSeenAnnouncements() {
             sessionStorage.setItem("arena_seen_ann_ids", JSON.stringify(Array.from(seenAnnouncementIds).slice(-50)));
         }
 
-        function getTransmissionVisualStyle(msg) {
-            const isTargetedWhisper = msg.targetType === "SPECIFIC" || msg.type === "WHISPER";
-            if (isTargetedWhisper) {
+        function resolveTransmissionStyle(msg) {
+            if (msg.targetType === "SPECIFIC") {
                 return {
-                    defaultLabel: "PRIVATE CAPITOL TRANSMISSION // TARGETED INTEL",
-                    shortBadge: "PRIVATE INTEL",
+                    chimeMode: "SPECIFIC",
+                    headerLabel: "PRIVATE CAPITOL TRANSMISSION / SPONSOR WHISPER",
+                    shortTag: "SPONSOR WHISPER",
                     icon: "eye",
                     accentText: "text-whisper",
                     pillCls: "bg-whisper/20 text-whisper border border-whisper/40",
@@ -972,10 +1032,26 @@
                     modalBtn: "bg-whisper hover:bg-purple-400 text-void"
                 };
             }
-            if (msg.type === "HAZARD") {
+            if (msg.type === "VICTORY") {
                 return {
-                    defaultLabel: "ARENA HAZARD ALERT",
-                    shortBadge: "HAZARD",
+                    chimeMode: "VICTORY",
+                    headerLabel: "GAMES CONCLUDED — VICTOR CROWNED",
+                    shortTag: "VICTORY",
+                    icon: "crown",
+                    accentText: "text-gold",
+                    pillCls: "bg-gold/25 text-gold border border-gold",
+                    bannerCls: "bg-amber-950/95 border-gold text-amber-100",
+                    modalBorder: "border-gold shadow-[0_0_85px_rgba(245,158,11,0.6)]",
+                    modalBar: "bg-gradient-to-r from-gold via-yellow-300 to-gold",
+                    modalIconWrap: "bg-gold/25 border-gold text-gold",
+                    modalBtn: "bg-gold hover:bg-amber-400 text-void"
+                };
+            }
+            if (msg.type === "HAZARD" || msg.type === "ENDED") {
+                return {
+                    chimeMode: "STANDARD",
+                    headerLabel: "ARENA HAZARD ALERT",
+                    shortTag: "HAZARD",
                     icon: "alert-triangle",
                     accentText: "text-crimson",
                     pillCls: "bg-crimson/20 text-crimson border border-crimson/40",
@@ -988,8 +1064,9 @@
             }
             if (msg.type === "SUPPLY") {
                 return {
-                    defaultLabel: "SPONSOR SUPPLY DROP",
-                    shortBadge: "SUPPLY DROP",
+                    chimeMode: "STANDARD",
+                    headerLabel: "SPONSOR SUPPLY DROP",
+                    shortTag: "SUPPLY DROP",
                     icon: "package",
                     accentText: "text-emerald",
                     pillCls: "bg-emerald/20 text-emerald border border-emerald/40",
@@ -1001,8 +1078,9 @@
                 };
             }
             return {
-                defaultLabel: "CAPITOL BROADCAST",
-                shortBadge: msg.targetType || "BROADCAST",
+                chimeMode: "STANDARD",
+                headerLabel: "GAMEMAKER BROADCAST",
+                shortTag: msg.targetType || "ALL",
                 icon: "megaphone",
                 accentText: "text-gold",
                 pillCls: "bg-gold/20 text-gold border border-gold/40",
@@ -1014,12 +1092,11 @@
             };
         }
 
-        function triggerTransmissionPopup(msg) {
-            const isWhisper = msg.targetType === "SPECIFIC" || msg.type === "WHISPER";
-            playTransmissionAlertTone(isWhisper);
-            triggerHaptics([200, 90, 200, 90, 400]);
+        function triggerTransmissionModal(msg) {
+            const visual = resolveTransmissionStyle(msg);
+            playTransmissionChime(visual.chimeMode);
+            triggerVibration([250, 100, 250]);
 
-            const visual = getTransmissionVisualStyle(msg);
             const card = document.getElementById("transmission-card");
             card.className = `max-w-md w-full bg-panel border-2 rounded-3xl p-6 sm:p-8 text-center relative overflow-hidden ${visual.modalBorder}`;
             document.getElementById("transmission-top-bar").className = `absolute top-0 inset-x-0 h-1.5 ${visual.modalBar}`;
@@ -1029,13 +1106,13 @@
             iconWrap.innerHTML = `<i data-lucide="${visual.icon}" class="w-7 h-7"></i>`;
 
             const labelEl = document.getElementById("transmission-type-label");
-            labelEl.textContent = visual.defaultLabel;
+            labelEl.textContent = visual.headerLabel;
             labelEl.className = `font-mono text-[11px] uppercase tracking-[0.2em] font-bold mb-1 ${visual.accentText}`;
 
-            document.getElementById("transmission-title").textContent = msg.title || "CAPITOL DIRECTIVE";
+            document.getElementById("transmission-title").textContent = msg.title || "CAPITOL TRANSMISSION";
             document.getElementById("transmission-body").textContent = msg.message || "";
-            document.getElementById("transmission-scope").textContent = isWhisper
-                ? "TARGET: SPECIFIC TRIBUTE / SQUAD"
+            document.getElementById("transmission-scope").textContent = msg.targetType === "SPECIFIC"
+                ? "AUDIENCE: PRIVATE WHISPER"
                 : `AUDIENCE: ${msg.targetType || "ALL"}`;
             document.getElementById("transmission-time").textContent = msg.timestamp || "";
 
@@ -1058,16 +1135,16 @@
             const backdrop = document.getElementById("comms-drawer-backdrop");
             if (open) {
                 backdrop.classList.remove("hidden");
-                renderCommsDrawer();
+                renderCommsLogDrawer();
             } else {
                 backdrop.classList.add("hidden");
             }
         };
 
-        function renderCommsDrawer() {
+        function renderCommsLogDrawer() {
             const listEl = document.getElementById("comms-drawer-list");
-            const pillEl = document.getElementById("comms-count-pill");
-            if (pillEl) pillEl.textContent = matchingAnnouncements.length;
+            const countPill = document.getElementById("comms-badge-count");
+            if (countPill) countPill.textContent = matchingAnnouncements.length;
 
             if (!listEl) return;
             if (matchingAnnouncements.length === 0) {
@@ -1076,12 +1153,12 @@
             }
 
             listEl.innerHTML = matchingAnnouncements.map(msg => {
-                const visual = getTransmissionVisualStyle(msg);
+                const visual = resolveTransmissionStyle(msg);
                 return `
                     <div class="p-4 rounded-2xl bg-void border border-edge space-y-1.5">
                         <div class="flex items-center justify-between gap-2">
                             <span class="px-2 py-0.5 rounded font-mono text-[10px] font-bold ${visual.pillCls}">
-                                ${visual.shortBadge}
+                                ${visual.shortTag}
                             </span>
                             <span class="font-mono text-[10px] text-slate-500">${escapeHtml(msg.timestamp || "")}</span>
                         </div>
@@ -1093,15 +1170,14 @@
         }
 
         // =====================================================================
-        // 9. TRIBUTE CHECK-IN & SELF QR BADGE SCANNER
+        // 8. TRIBUTE AUTHENTICATION & SELF-QR QUICK JOIN
         // =====================================================================
-        function parseArenaQrString(rawText) {
+        function parseArenaQrPayload(rawText) {
             if (!rawText) return null;
             const clean = rawText.trim().toUpperCase();
-            // Support both pipe format ARENA|<roomId>|<playerId>|<secret> and colon format ARENA:<roomId>:<playerId>:<secret>
-            const delimiter = clean.includes("|") ? "|" : (clean.includes(":") ? ":" : null);
-            if (!delimiter) return null;
-            const parts = clean.split(delimiter);
+            const sep = clean.includes("|") ? "|" : (clean.includes(":") ? ":" : null);
+            if (!sep) return null;
+            const parts = clean.split(sep);
             if (parts[0] !== "ARENA" || parts.length !== 4) return null;
             return {
                 roomId: parts[1].trim(),
@@ -1110,32 +1186,38 @@
             };
         }
 
-        window.handleManualCheckIn = async function() {
-            unlockAudioAndHaptics();
-            triggerHaptics([80]);
+        window.handleEnterArena = async function() {
+            unlockAudioContext();
+            triggerVibration([70]);
 
-            const roomVal = document.getElementById("input-room-id").value.trim().toUpperCase();
-            const rawBadgeVal = document.getElementById("input-badge-id").value.trim().toUpperCase();
-            if (!roomVal || !rawBadgeVal) return;
+            const roomVal = document.getElementById("login-room-id").value.trim().toUpperCase();
+            const rawBadge = document.getElementById("login-badge-id").value.trim().toUpperCase();
 
-            const parsedQr = parseArenaQrString(rawBadgeVal);
-            const targetRoom = parsedQr ? parsedQr.roomId : roomVal;
-            const targetBadge = parsedQr ? parsedQr.playerId : rawBadgeVal;
+            if (!roomVal || !rawBadge) {
+                showToast("Enter both Arena Room ID and Badge ID.", "gold");
+                return;
+            }
 
-            await verifyAndEnterArena(targetRoom, targetBadge);
+            const parsed = parseArenaQrPayload(rawBadge);
+            const targetRoom = parsed ? parsed.roomId : roomVal;
+            const targetBadge = parsed ? parsed.playerId : rawBadge;
+
+            await authenticateAndDeploy(targetRoom, targetBadge);
         };
 
-        async function verifyAndEnterArena(roomId, badgeId) {
+        async function authenticateAndDeploy(roomId, badgeId) {
             const btn = document.getElementById("btn-enter-arena");
             if (btn) btn.disabled = true;
 
             try {
                 if (isLiveFirebase && db) {
-                    const playerSnap = await getDoc(doc(db, "arenas", roomId, "players", badgeId));
+                    const playerRef = doc(db, "arenas", roomId, "players", badgeId);
+                    const playerSnap = await getDoc(playerRef);
                     if (!playerSnap.exists()) {
-                        showToast(`Tribute "${badgeId}" not found in Room ${roomId}.`, "crimson");
+                        showToast(`Badge ID "${badgeId}" not found in Room ${roomId}.`, "crimson");
                         return;
                     }
+
                     const pData = { id: playerSnap.id, ...playerSnap.data() };
                     myPlayerId = pData.id;
                     sessionStorage.setItem("arena_player_room", roomId);
@@ -1143,19 +1225,18 @@
 
                     previousAliveSet = null;
                     hasLoadedInitialAnnouncements = false;
-                    subscribeToArenaRoom(roomId);
-                    triggerHaptics([120, 60, 120]);
-                    showToast(`Verified: ${pData.name} (${pData.id})`, "emerald");
+                    subscribeToArena(roomId);
+                    triggerVibration([100, 60, 120]);
+                    showToast(`Authenticated: ${pData.name} (${pData.id})`, "emerald");
                 } else {
-                    // Local Sandbox Verification
                     const raw = localStorage.getItem(`arena_protocol_room_${roomId}`);
-                    const parsed = raw ? JSON.parse(raw) : null;
-                    const match = parsed && Array.isArray(parsed.players)
-                        ? parsed.players.find(p => p.id === badgeId)
+                    const parsedStore = raw ? JSON.parse(raw) : null;
+                    const match = parsedStore && Array.isArray(parsedStore.players)
+                        ? parsedStore.players.find(p => p.id === badgeId)
                         : null;
 
                     if (!match) {
-                        showToast(`Badge "${badgeId}" not found in Local Room ${roomId}. Create it in gamemaker.html first!`, "crimson");
+                        showToast(`Badge "${badgeId}" not found in Local Room ${roomId}. Issue it in gamemaker.html first!`, "crimson");
                         return;
                     }
 
@@ -1165,26 +1246,26 @@
                     previousAliveSet = null;
                     hasLoadedInitialAnnouncements = false;
                     loadSandboxRoom(roomId);
-                    triggerHaptics([120, 60, 120]);
-                    showToast(`Verified: ${match.name} (${match.id})`, "emerald");
+                    triggerVibration([100, 60, 120]);
+                    showToast(`Authenticated: ${match.name} (${match.id})`, "emerald");
                 }
             } finally {
                 if (btn) btn.disabled = false;
             }
         }
 
-        window.switchTributeIdentity = function() {
+        window.logoutTribute = function() {
             stopEliminationCamera();
             myPlayerId = null;
             sessionStorage.removeItem("arena_player_id");
-            document.getElementById("pinned-announcement-banner").classList.add("hidden");
-            renderTerminalHUD();
+            document.getElementById("pinned-broadcast-banner").classList.add("hidden");
+            renderHudView();
         };
 
-        window.startSelfBadgeScanner = async function() {
-            unlockAudioAndHaptics();
-            const wrapper = document.getElementById("self-scanner-wrapper");
-            wrapper.classList.remove("hidden");
+        window.startSelfQrJoinScanner = async function() {
+            unlockAudioContext();
+            const box = document.getElementById("self-scanner-box");
+            box.classList.remove("hidden");
 
             try {
                 if (!selfQrScanner) {
@@ -1195,41 +1276,41 @@
                     { facingMode: "environment" },
                     { fps: 10, qrbox: { width: 210, height: 210 } },
                     async (decodedText) => {
-                        const parsed = parseArenaQrString(decodedText);
+                        const parsed = parseArenaQrPayload(decodedText);
                         if (parsed) {
-                            await stopSelfBadgeScanner();
-                            document.getElementById("input-room-id").value = parsed.roomId;
-                            document.getElementById("input-badge-id").value = parsed.playerId;
-                            await verifyAndEnterArena(parsed.roomId, parsed.playerId);
+                            await stopSelfQrJoinScanner();
+                            document.getElementById("login-room-id").value = parsed.roomId;
+                            document.getElementById("login-badge-id").value = parsed.playerId;
+                            await authenticateAndDeploy(parsed.roomId, parsed.playerId);
                         } else {
-                            showToast("Invalid Arena QR Badge format.", "crimson");
+                            showToast("Invalid Arena QR badge format.", "crimson");
                         }
                     },
                     () => {}
                 );
             } catch (err) {
                 isSelfCamRunning = false;
-                wrapper.classList.add("hidden");
-                showToast("Camera access unavailable. Type your Room ID & Badge ID manually.", "gold");
+                box.classList.add("hidden");
+                showToast("Camera access unavailable. Enter Room ID and Badge ID manually.", "gold");
             }
         };
 
-        window.stopSelfBadgeScanner = async function() {
+        window.stopSelfQrJoinScanner = async function() {
             if (selfQrScanner && isSelfCamRunning) {
                 try { await selfQrScanner.stop(); } catch (e) {}
             }
             isSelfCamRunning = false;
-            document.getElementById("self-scanner-wrapper").classList.add("hidden");
+            document.getElementById("self-scanner-box").classList.add("hidden");
         };
 
         // =====================================================================
-        // 10. CAMERA QR ELIMINATION SCANNER & ATOMIC FIRESTORE TRANSACTION
+        // 9. ATOMIC QR ELIMINATION SCANNER & AUTOMATIC VICTOR CHECK
         // =====================================================================
         window.toggleManualFallback = function() {
-            const box = document.getElementById("manual-fallback-box");
-            const chev = document.getElementById("manual-chevron");
-            const isHidden = box.classList.contains("hidden");
-            box.classList.toggle("hidden", !isHidden);
+            const panel = document.getElementById("manual-fallback-panel");
+            const chev = document.getElementById("manual-fallback-chevron");
+            const isHidden = panel.classList.contains("hidden");
+            panel.classList.toggle("hidden", !isHidden);
             if (chev) {
                 chev.setAttribute("data-lucide", isHidden ? "chevron-up" : "chevron-down");
                 lucide.createIcons();
@@ -1237,7 +1318,7 @@
         };
 
         window.toggleEliminationCamera = function() {
-            unlockAudioAndHaptics();
+            unlockAudioContext();
             if (isElimCamRunning) {
                 stopEliminationCamera();
             } else {
@@ -1252,19 +1333,19 @@
                 return;
             }
             if (arenaDoc.status !== "GAME_ACTIVE") {
-                showToast("Arena is not active yet! Wait for Gamemaker to start.", "gold");
+                showToast("Eliminations locked until Gamemaker starts the Games.", "gold");
                 return;
             }
 
-            const placeholder = document.getElementById("elim-cam-placeholder");
-            const btnText = document.getElementById("elim-cam-btn-text");
+            const standby = document.getElementById("elim-cam-standby");
+            const label = document.getElementById("elim-cam-label");
 
             try {
                 if (!elimQrScanner) {
                     elimQrScanner = new Html5Qrcode("elim-qr-reader");
                 }
-                placeholder.classList.add("hidden");
-                btnText.textContent = "Stop Camera";
+                standby.classList.add("hidden");
+                label.textContent = "STOP CAMERA";
                 isElimCamRunning = true;
 
                 await elimQrScanner.start(
@@ -1274,15 +1355,15 @@
                         if (elimScanCooldown) return;
                         elimScanCooldown = true;
                         setTimeout(() => { elimScanCooldown = false; }, 2500);
-                        await processEliminationScan(decodedText);
+                        await executeAtomicElimination(decodedText);
                     },
                     () => {}
                 );
             } catch (err) {
                 isElimCamRunning = false;
-                placeholder.classList.remove("hidden");
-                btnText.textContent = "Start Camera";
-                showToast("Rear camera unavailable. Use Manual QR / Badge + Secret Fallback below.", "gold");
+                standby.classList.remove("hidden");
+                label.textContent = "START CAMERA";
+                showToast("Camera unavailable. Use Manual Code Fallback below.", "gold");
             }
         }
 
@@ -1291,48 +1372,43 @@
                 try { await elimQrScanner.stop(); } catch (e) {}
             }
             isElimCamRunning = false;
-            const placeholder = document.getElementById("elim-cam-placeholder");
-            const btnText = document.getElementById("elim-cam-btn-text");
-            if (placeholder) placeholder.classList.remove("hidden");
-            if (btnText) btnText.textContent = "Start Camera";
+            const standby = document.getElementById("elim-cam-standby");
+            const label = document.getElementById("elim-cam-label");
+            if (standby) standby.classList.remove("hidden");
+            if (label) label.textContent = "START CAMERA";
         }
 
-        window.handleManualPayloadSubmit = async function() {
-            unlockAudioAndHaptics();
-            const inp = document.getElementById("manual-qr-string");
-            const val = inp.value.trim();
-            if (!val) return;
-            inp.value = "";
-            await processEliminationScan(val);
-        };
-
-        window.handleManualSplitSubmit = async function() {
-            unlockAudioAndHaptics();
-            const idInp = document.getElementById("manual-split-id");
-            const secInp = document.getElementById("manual-split-secret");
+        window.handleManualEliminationSubmit = async function() {
+            unlockAudioContext();
+            const idInp = document.getElementById("manual-target-id");
+            const secInp = document.getElementById("manual-target-secret");
             const tId = idInp.value.trim().toUpperCase();
             const tSec = secInp.value.trim().toUpperCase();
-            if (!tId || !tSec) return;
+
+            if (!tId || !tSec) {
+                showToast("Enter both Target Badge ID and 4-char Secret.", "gold");
+                return;
+            }
             idInp.value = "";
             secInp.value = "";
-            await processEliminationScan(`ARENA|${currentRoomId}|${tId}|${tSec}`);
+            await executeAtomicElimination(`ARENA|${currentRoomId}|${tId}|${tSec}`);
         };
 
-        async function processEliminationScan(rawQrText) {
+        async function executeAtomicElimination(rawQrString) {
             if (arenaDoc.status !== "GAME_ACTIVE") {
-                showToast("Eliminations disabled: Arena status is not GAME_ACTIVE.", "gold");
+                showToast("Arena is not active! Eliminations are locked.", "gold");
                 return;
             }
 
             const me = playersList.find(p => p.id === myPlayerId);
             if (!me || me.status !== "ALIVE") {
-                showToast("Your tribute signal has been terminated.", "crimson");
+                showToast("Eliminated tributes cannot eliminate others.", "crimson");
                 return;
             }
 
-            const parsed = parseArenaQrString(rawQrText);
+            const parsed = parseArenaQrPayload(rawQrString);
             if (!parsed) {
-                showToast("Invalid QR format. Expected ARENA|ROOM|ID|SECRET", "crimson");
+                showToast("Invalid QR format. Expected ARENA|ROOM|ID|SECRET.", "crimson");
                 return;
             }
 
@@ -1342,80 +1418,120 @@
             }
 
             if (parsed.playerId === me.id) {
-                showToast("You cannot eliminate yourself!", "gold");
+                showToast("Cannot eliminate yourself!", "gold");
                 return;
             }
 
             const targetId = parsed.playerId;
             const scannedSecret = parsed.secret;
+            const totalPlayersCount = playersList.length;
+            const currentAliveCount = playersList.filter(p => p.status === "ALIVE").length;
+            const projectedRemainingAlive = currentAliveCount - 1;
 
             if (isLiveFirebase && db) {
                 try {
-                    const targetRef = doc(db, "arenas", currentRoomId, "players", targetId);
+                    const arenaRef = doc(db, "arenas", currentRoomId);
                     const killerRef = doc(db, "arenas", currentRoomId, "players", me.id);
+                    const targetRef = doc(db, "arenas", currentRoomId, "players", targetId);
                     const logRef = doc(collection(db, "arenas", currentRoomId, "logs"));
+                    const victoryAnnRef = doc(db, "arenas", currentRoomId, "announcements", "GAME_ENDED_VICTORY");
+
                     const nowMs = Date.now();
                     const timeStr = new Date(nowMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
 
-                    const victimName = await runTransaction(db, async (tx) => {
-                        const targetSnap = await tx.get(targetRef);
+                    const result = await runTransaction(db, async (tx) => {
+                        const arenaSnap = await tx.get(arenaRef);
                         const killerSnap = await tx.get(killerRef);
+                        const targetSnap = await tx.get(targetRef);
 
-                        if (!targetSnap.exists()) {
-                            throw new Error("Target tribute badge does not exist.");
+                        if (!arenaSnap.exists() || arenaSnap.data().status !== "GAME_ACTIVE") {
+                            throw new Error("Arena is not in GAME_ACTIVE state.");
                         }
                         if (!killerSnap.exists() || killerSnap.data().status !== "ALIVE") {
-                            throw new Error("You are no longer alive in this arena.");
+                            throw new Error("Your tribute is no longer alive.");
+                        }
+                        if (!targetSnap.exists()) {
+                            throw new Error("Target tribute badge not found.");
                         }
 
+                        const killerData = killerSnap.data();
                         const targetData = targetSnap.data();
+
                         if ((targetData.secret || "").toUpperCase() !== scannedSecret) {
                             throw new Error("Invalid QR secret signature — counterfeit badge rejected!");
                         }
                         if (targetData.status !== "ALIVE") {
-                            throw new Error(`${targetData.name} is already eliminated!`);
+                            throw new Error(`${targetData.name} is already fallen!`);
                         }
+
+                        const newKills = (killerData.kills || 0) + 1;
 
                         tx.update(targetRef, {
                             status: "DEAD",
-                            eliminatedBy: me.id,
-                            eliminatedByName: me.name,
+                            eliminatedBy: `${killerData.name} (${me.id})`,
+                            eliminatedByName: killerData.name,
                             eliminatedAt: serverTimestamp()
                         });
 
                         tx.update(killerRef, {
-                            kills: increment(1)
+                            kills: newKills
                         });
 
                         tx.set(logRef, {
+                            type: "ELIMINATION",
+                            killerId: me.id,
+                            killerName: killerData.name,
                             victimId: targetId,
                             victimName: targetData.name,
-                            killerId: me.id,
-                            killerName: me.name,
-                            method: "QR Scan",
+                            message: `${targetData.name} (${targetId}) eliminated by ${killerData.name} (${me.id})`,
                             timestamp: timeStr,
                             createdAtMs: nowMs,
                             createdAt: serverTimestamp()
                         });
 
-                        return targetData.name;
+                        // Automatic Last-Tribute-Standing Victor Check inside the same transaction
+                        let becameVictor = false;
+                        if (totalPlayersCount >= 2 && projectedRemainingAlive === 1) {
+                            becameVictor = true;
+                            tx.update(arenaRef, {
+                                status: "ENDED",
+                                winnerId: me.id,
+                                winnerName: killerData.name,
+                                endReason: "LAST_TRIBUTE_STANDING",
+                                endedAt: serverTimestamp()
+                            });
+
+                            tx.set(victoryAnnRef, {
+                                title: "VICTOR CROWNED — GAMES ENDED",
+                                message: `${killerData.name} (${me.id}) is the last tribute standing and victor of the Games!`,
+                                type: "VICTORY",
+                                targetType: "ALL",
+                                recipients: [],
+                                cleared: false,
+                                timestamp: timeStr,
+                                createdAtMs: nowMs + 1,
+                                createdAt: serverTimestamp()
+                            });
+                        }
+
+                        return { victimName: targetData.name, becameVictor };
                     });
 
-                    triggerHaptics([150, 80, 250]);
-                    showToast(`ELIMINATION CONFIRMED: ${victimName}`, "emerald");
+                    triggerVibration([150, 80, 250]);
+                    showToast(`ELIMINATED: ${result.victimName}`, "emerald");
                 } catch (err) {
-                    showToast(err.message || "Elimination failed.", "crimson");
+                    showToast(err.message || "Elimination rejected.", "crimson");
                 }
             } else {
                 // Local Sandbox Atomic Equivalent
                 const raw = localStorage.getItem(`arena_protocol_room_${currentRoomId}`);
                 if (!raw) return;
-                const parsedStore = JSON.parse(raw);
-                const tObj = (parsedStore.players || []).find(p => p.id === targetId);
-                const kObj = (parsedStore.players || []).find(p => p.id === me.id);
+                const store = JSON.parse(raw);
+                const kObj = (store.players || []).find(p => p.id === me.id);
+                const tObj = (store.players || []).find(p => p.id === targetId);
 
                 if (!tObj) {
-                    showToast("Target tribute badge does not exist.", "crimson");
+                    showToast("Target tribute badge not found.", "crimson");
                     return;
                 }
                 if ((tObj.secret || "").toUpperCase() !== scannedSecret) {
@@ -1423,178 +1539,231 @@
                     return;
                 }
                 if (tObj.status !== "ALIVE") {
-                    showToast(`${tObj.name} is already eliminated!`, "gold");
+                    showToast(`${tObj.name} is already fallen!`, "gold");
                     return;
                 }
 
                 const nowMs = Date.now();
                 const timeStr = new Date(nowMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-                tObj.status = "DEAD";
-                tObj.eliminatedBy = me.id;
-                tObj.eliminatedByName = me.name;
-                tObj.eliminatedAt = timeStr;
-                if (kObj) kObj.kills = (kObj.kills || 0) + 1;
 
-                parsedStore.logs = parsedStore.logs || [];
-                parsedStore.logs.unshift({
+                tObj.status = "DEAD";
+                tObj.eliminatedBy = `${kObj.name} (${kObj.id})`;
+                tObj.eliminatedByName = kObj.name;
+                tObj.eliminatedAt = timeStr;
+                kObj.kills = (kObj.kills || 0) + 1;
+
+                store.logs = store.logs || [];
+                store.logs.unshift({
+                    type: "ELIMINATION",
+                    killerId: kObj.id,
+                    killerName: kObj.name,
                     victimId: tObj.id,
                     victimName: tObj.name,
-                    killerId: me.id,
-                    killerName: me.name,
-                    method: "QR Scan",
+                    message: `${tObj.name} (${tObj.id}) eliminated by ${kObj.name} (${kObj.id})`,
                     timestamp: timeStr,
                     createdAtMs: nowMs
                 });
 
-                localStorage.setItem(`arena_protocol_room_${currentRoomId}`, JSON.stringify(parsedStore));
+                const aliveAfter = store.players.filter(p => p.status === "ALIVE");
+                if (store.players.length >= 2 && aliveAfter.length === 1) {
+                    store.arenaDoc = {
+                        ...(store.arenaDoc || {}),
+                        status: "ENDED",
+                        winnerId: kObj.id,
+                        winnerName: kObj.name,
+                        endReason: "LAST_TRIBUTE_STANDING"
+                    };
+                    store.announcements = store.announcements || [];
+                    if (!store.announcements.some(a => a.docId === "GAME_ENDED_VICTORY")) {
+                        store.announcements.unshift({
+                            docId: "GAME_ENDED_VICTORY",
+                            title: "VICTOR CROWNED — GAMES ENDED",
+                            message: `${kObj.name} (${kObj.id}) is the last tribute standing and victor of the Games!`,
+                            type: "VICTORY",
+                            targetType: "ALL",
+                            recipients: [],
+                            cleared: false,
+                            timestamp: timeStr,
+                            createdAtMs: nowMs + 1
+                        });
+                    }
+                }
+
+                localStorage.setItem(`arena_protocol_room_${currentRoomId}`, JSON.stringify(store));
                 if (sandboxChannel) sandboxChannel.postMessage({ roomId: currentRoomId });
                 loadSandboxRoom(currentRoomId);
-                showToast(`ELIMINATION CONFIRMED: ${tObj.name}`, "emerald");
+                showToast(`ELIMINATED: ${tObj.name}`, "emerald");
             }
         }
 
         // =====================================================================
-        // 11. UI RENDERING ENGINE
+        // 10. HUD & STATE MACHINE RENDERER
         // =====================================================================
-        window.setRosterFilter = function(f) {
-            rosterFilter = f;
+        window.setRosterTab = function(tab) {
+            rosterTabFilter = tab;
             ["ALL", "ALIVE", "DEAD"].forEach(k => {
-                const btn = document.getElementById(`tab-roster-${k}`);
+                const btn = document.getElementById(`roster-tab-${k}`);
                 if (btn) {
-                    btn.className = k === f
+                    btn.className = k === tab
                         ? "px-2 py-0.5 rounded bg-gold/20 text-gold font-bold"
                         : "px-2 py-0.5 rounded text-slate-400";
                 }
             });
-            renderLiveRoster();
+            renderArenaTributesList();
         };
 
-        function renderTerminalHUD() {
-            const alivePlayers = playersList.filter(p => p.status === "ALIVE");
-            document.getElementById("hud-alive-count").textContent = alivePlayers.length;
-            document.getElementById("hud-total-count").textContent = playersList.length;
-            document.getElementById("hud-room-display").textContent = currentRoomId;
+        function renderHudView() {
+            const loginScreen = document.getElementById("login-screen");
+            const hudScreen = document.getElementById("arena-hud-screen");
+            const exitBtn = document.getElementById("exit-arena-btn");
 
-            const statusPill = document.getElementById("hud-arena-status");
-            const statusMap = {
-                REGISTRATION_OPEN: {
-                    label: "REGISTRATION OPEN",
-                    cls: "inline-block px-2 py-0.5 rounded font-mono text-[10px] font-bold bg-gold/15 text-gold border border-gold/35"
-                },
-                GAME_ACTIVE: {
-                    label: "GAME ACTIVE",
-                    cls: "inline-block px-2 py-0.5 rounded font-mono text-[10px] font-bold bg-emerald/15 text-emerald border border-emerald/35"
-                },
-                GAME_ENDED: {
-                    label: "GAME ENDED",
-                    cls: "inline-block px-2 py-0.5 rounded font-mono text-[10px] font-bold bg-crimson/15 text-crimson border border-crimson/35"
-                },
-                ROOM_NOT_FOUND: {
-                    label: "ROOM NOT FOUND",
-                    cls: "inline-block px-2 py-0.5 rounded font-mono text-[10px] font-bold bg-slate-800 text-slate-400 border border-slate-700"
-                }
-            };
-            const st = statusMap[arenaDoc.status] || statusMap.REGISTRATION_OPEN;
-            statusPill.textContent = st.label;
-            statusPill.className = st.cls;
-
-            const checkinView = document.getElementById("checkin-view");
-            const hudView = document.getElementById("hud-view");
-            const exitBtn = document.getElementById("switch-id-btn");
             const me = playersList.find(p => p.id === myPlayerId);
-
             if (!me) {
-                checkinView.classList.remove("hidden");
-                hudView.classList.add("hidden");
+                loginScreen.classList.remove("hidden");
+                hudScreen.classList.add("hidden");
                 exitBtn.classList.add("hidden");
-                document.getElementById("hud-my-kills").textContent = "0";
-            } else {
-                checkinView.classList.add("hidden");
-                hudView.classList.remove("hidden");
-                exitBtn.classList.remove("hidden");
-
-                document.getElementById("hud-my-kills").textContent = me.kills || 0;
-                document.getElementById("my-name-display").textContent = me.name;
-                document.getElementById("my-district-badge").textContent = (me.district || "DISTRICT").toUpperCase();
-                document.getElementById("my-id-display").textContent = me.id;
-
-                const idCard = document.getElementById("identity-card");
-                const statusBadge = document.getElementById("my-status-badge");
-                const fallenPanel = document.getElementById("fallen-lockout-panel");
-                const scannerMod = document.getElementById("scanner-module");
-                const leftStripe = document.getElementById("hud-left-stripe");
-                const pregameNotice = document.getElementById("pregame-notice");
-
-                if (me.status === "ALIVE") {
-                    idCard.className = "bg-panel border-2 border-emerald/50 rounded-2xl p-4 shadow-xl transition-all";
-                    statusBadge.className = "px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold bg-emerald/15 text-emerald border border-emerald/40";
-                    statusBadge.textContent = "STATUS: ALIVE";
-                    leftStripe.className = "absolute inset-y-0 left-0 w-1.5 bg-emerald";
-
-                    fallenPanel.classList.add("hidden");
-                    scannerMod.classList.remove("hidden");
-                    pregameNotice.classList.toggle("hidden", arenaDoc.status === "GAME_ACTIVE");
-                } else {
-                    if (isElimCamRunning) stopEliminationCamera();
-                    idCard.className = "bg-panel border-2 border-crimson rounded-2xl p-4 shadow-[0_0_30px_rgba(239,68,68,0.25)] transition-all";
-                    statusBadge.className = "px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold bg-crimson/20 text-crimson border border-crimson/50";
-                    statusBadge.textContent = "STATUS: ELIMINATED";
-                    leftStripe.className = "absolute inset-y-0 left-0 w-1.5 bg-crimson";
-
-                    scannerMod.classList.add("hidden");
-                    fallenPanel.classList.remove("hidden");
-
-                    const killerObj = playersList.find(k => k.id === me.eliminatedBy);
-                    const killerStr = me.eliminatedByName
-                        || (killerObj ? `${killerObj.name} (${killerObj.id})` : (me.eliminatedBy || "Capitol Gamemaker"));
-                    document.getElementById("fallen-eliminated-by").innerHTML = `Eliminated by <strong class="text-gold">${escapeHtml(killerStr)}</strong>`;
-                }
-
-                renderLiveRoster();
+                return;
             }
 
+            loginScreen.classList.add("hidden");
+            hudScreen.classList.remove("hidden");
+            exitBtn.classList.remove("hidden");
+
+            const total = playersList.length;
+            const aliveCount = playersList.filter(p => p.status === "ALIVE").length;
+            const fallenCount = playersList.filter(p => p.status === "DEAD").length;
+
+            // Identity & Telemetry Metrics
+            document.getElementById("hud-tribute-name").textContent = me.name;
+            document.getElementById("hud-tribute-id").textContent = me.id;
+            document.getElementById("hud-district-tag").textContent = (me.district || "DISTRICT").toUpperCase();
+            document.getElementById("metric-my-kills").textContent = me.kills || 0;
+            document.getElementById("metric-alive-count").innerHTML = `${aliveCount}<span class="text-xs text-slate-500 font-mono">/${total}</span>`;
+            document.getElementById("metric-fallen-count").innerHTML = `${fallenCount}<span class="text-xs text-slate-500 font-mono">/${total}</span>`;
+
+            // State Machine Panels
+            const telemetryCard = document.getElementById("telemetry-card");
+            const statusBadge = document.getElementById("hud-status-badge");
+
+            const standbyCard = document.getElementById("state-standby-card");
+            const fallenCard = document.getElementById("state-fallen-card");
+            const victorSelfCard = document.getElementById("state-victor-self-card");
+            const victorOtherCard = document.getElementById("state-victor-other-card");
+            const haltedCard = document.getElementById("state-halted-card");
+            const scannerSection = document.getElementById("scanner-section");
+
+            // Reset visibility of all state blocks first
+            [standbyCard, fallenCard, victorSelfCard, victorOtherCard, haltedCard, scannerSection].forEach(el => {
+                if (el) el.classList.add("hidden");
+            });
+
+            const arenaStatus = arenaDoc.status || "REGISTRATION_OPEN";
+
+            if (arenaStatus === "ENDED") {
+                // Immediately stop camera & lock scanner
+                if (isElimCamRunning) stopEliminationCamera();
+
+                if (arenaDoc.winnerId === me.id) {
+                    telemetryCard.className = "bg-panel border-2 border-gold rounded-2xl p-4 sm:p-5 shadow-[0_0_35px_rgba(245,158,11,0.3)] space-y-4 transition-all";
+                    statusBadge.className = "px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold bg-gold/20 text-gold border border-gold";
+                    statusBadge.textContent = "STATUS: ARENA VICTOR";
+                    victorSelfCard.classList.remove("hidden");
+                } else if (arenaDoc.winnerId) {
+                    telemetryCard.className = "bg-panel border-2 border-gold/60 rounded-2xl p-4 sm:p-5 shadow-xl space-y-4 transition-all";
+                    statusBadge.className = me.status === "ALIVE"
+                        ? "px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold bg-emerald/15 text-emerald border border-emerald/40"
+                        : "px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold bg-crimson/15 text-crimson border border-crimson/40";
+                    statusBadge.textContent = me.status === "ALIVE" ? "STATUS: SURVIVOR" : "STATUS: FALLEN";
+
+                    const wObj = playersList.find(p => p.id === arenaDoc.winnerId);
+                    const wLabel = arenaDoc.winnerName
+                        ? `${arenaDoc.winnerName} (${arenaDoc.winnerId})`
+                        : (wObj ? `${wObj.name} (${wObj.id})` : arenaDoc.winnerId);
+                    document.getElementById("ended-victor-name").textContent = wLabel;
+                    victorOtherCard.classList.remove("hidden");
+                } else {
+                    telemetryCard.className = "bg-panel border-2 border-gold/60 rounded-2xl p-4 sm:p-5 shadow-xl space-y-4 transition-all";
+                    statusBadge.className = "px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold bg-gold/15 text-gold border border-gold/40";
+                    statusBadge.textContent = "STATUS: GAMES HALTED";
+                    haltedCard.classList.remove("hidden");
+                }
+            } else if (me.status === "DEAD") {
+                if (isElimCamRunning) stopEliminationCamera();
+                telemetryCard.className = "bg-panel border-2 border-crimson rounded-2xl p-4 sm:p-5 shadow-[0_0_30px_rgba(239,68,68,0.25)] space-y-4 transition-all";
+                statusBadge.className = "px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold bg-crimson/20 text-crimson border border-crimson/50";
+                statusBadge.textContent = "STATUS: FALLEN — ELIMINATED";
+
+                const killerObj = playersList.find(k => k.id === me.eliminatedBy);
+                const elimByStr = me.eliminatedByName
+                    ? `${me.eliminatedByName} (${me.eliminatedBy})`
+                    : (killerObj ? `${killerObj.name} (${killerObj.id})` : (me.eliminatedBy || "Capitol Gamemaker"));
+                document.getElementById("fallen-by-detail").innerHTML = `Eliminated by <strong class="text-gold">${escapeHtml(elimByStr)}</strong>`;
+                fallenCard.classList.remove("hidden");
+            } else if (arenaStatus === "REGISTRATION_OPEN") {
+                if (isElimCamRunning) stopEliminationCamera();
+                telemetryCard.className = "bg-panel border-2 border-gold/60 rounded-2xl p-4 sm:p-5 shadow-xl space-y-4 transition-all";
+                statusBadge.className = "px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold bg-gold/15 text-gold border border-gold/40";
+                statusBadge.textContent = "STATUS: STANDBY";
+                standbyCard.classList.remove("hidden");
+            } else {
+                // State B: GAME_ACTIVE & ALIVE
+                telemetryCard.className = "bg-panel border-2 border-emerald/60 rounded-2xl p-4 sm:p-5 shadow-xl space-y-4 transition-all";
+                statusBadge.className = "px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold bg-emerald/15 text-emerald border border-emerald/40";
+                statusBadge.textContent = "STATUS: ALIVE — HUNTING";
+                scannerSection.classList.remove("hidden");
+            }
+
+            renderArenaTributesList();
             lucide.createIcons();
         }
 
-        function renderLiveRoster() {
-            const listEl = document.getElementById("live-roster-list");
-            const filtered = playersList.filter(p => rosterFilter === "ALL" ? true : p.status === rosterFilter);
+        function renderArenaTributesList() {
+            const listEl = document.getElementById("arena-tributes-list");
+            const filtered = playersList.filter(p => rosterTabFilter === "ALL" ? true : p.status === rosterTabFilter);
 
             if (filtered.length === 0) {
                 listEl.innerHTML = `<p class="text-xs text-slate-500 italic text-center py-6">No tributes in this category.</p>`;
                 return;
             }
 
-            // Secrets are intentionally never rendered in the player roster DOM
+            // Secrets are strictly omitted from DOM rendering
             listEl.innerHTML = filtered.map(p => {
                 const isAlive = p.status === "ALIVE";
+                const isVictor = arenaDoc.status === "ENDED" && arenaDoc.winnerId === p.id;
                 const killerObj = !isAlive ? playersList.find(k => k.id === p.eliminatedBy) : null;
-                const killerStr = p.eliminatedByName || (killerObj ? killerObj.name : (p.eliminatedBy || "Gamemaker"));
+                const killerLabel = p.eliminatedByName || (killerObj ? killerObj.name : (p.eliminatedBy || "Gamemaker"));
+
+                let pillHtml = "";
+                if (isVictor) {
+                    pillHtml = `<span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-gold/20 text-gold border border-gold">VICTOR</span>`;
+                } else if (isAlive) {
+                    pillHtml = `<span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-emerald/15 text-emerald">ALIVE</span>`;
+                } else {
+                    pillHtml = `<span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-crimson/15 text-crimson">FALLEN</span>`;
+                }
 
                 return `
-                    <div class="p-3 rounded-xl bg-void border ${isAlive ? "border-edge" : "border-crimson/35 bg-red-950/15"} flex items-center justify-between gap-2">
+                    <div class="p-3 rounded-xl bg-void border ${isVictor ? "border-gold/70 bg-gold/5" : (isAlive ? "border-edge" : "border-crimson/35 bg-red-950/15")} flex items-center justify-between gap-2">
                         <div class="flex items-center gap-2.5 min-w-0">
-                            <span class="w-2 h-2 rounded-full shrink-0 ${isAlive ? "bg-emerald" : "bg-crimson"}"></span>
+                            <span class="w-2 h-2 rounded-full shrink-0 ${isVictor ? "bg-gold" : (isAlive ? "bg-emerald" : "bg-crimson")}"></span>
                             <div class="min-w-0">
                                 <p class="text-xs font-bold ${isAlive ? "text-white" : "text-red-300 line-through"} truncate">
                                     ${escapeHtml(p.name)}
                                 </p>
                                 <p class="font-mono text-[10px] text-slate-400 truncate">
                                     ${p.id} • ${escapeHtml(p.district || "DISTRICT")}
-                                    ${!isAlive ? ` • Fallen to <span class="text-gold">${escapeHtml(killerStr)}</span>` : ""}
+                                    ${!isAlive ? ` • Fallen to <span class="text-gold">${escapeHtml(killerLabel)}</span>` : ""}
                                 </p>
                             </div>
                         </div>
-                        <span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded shrink-0 ${isAlive ? "bg-emerald/10 text-emerald" : "bg-crimson/15 text-crimson"}">
-                            ${isAlive ? "ALIVE" : "FALLEN"}
-                        </span>
+                        <div class="shrink-0">${pillHtml}</div>
                     </div>
                 `;
             }).join("");
         }
 
         // =====================================================================
-        // 12. TOAST & ESCAPE HELPERS
+        // 11. TOAST & ESCAPE HELPERS
         // =====================================================================
         function showToast(msg, tone = "emerald") {
             const container = document.getElementById("toast-container");
@@ -1624,7 +1793,7 @@
                 .replace(/"/g, "&quot;");
         }
 
-        window.addEventListener("load", initTributeTerminal);
+        window.addEventListener("load", initPlayerApp);
     </script>
 </body>
 </html>
