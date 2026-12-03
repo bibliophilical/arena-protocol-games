@@ -115,6 +115,9 @@
             <h2 id="cannon-victim-name" class="font-display text-2xl sm:text-3xl font-bold text-white uppercase tracking-wide mt-1">
                 TRIBUTE NAME
             </h2>
+            <p id="cannon-victim-district" class="font-mono text-xs font-bold text-gold uppercase tracking-widest mt-0.5">
+                DISTRICT 12
+            </p>
 
             <div class="my-4 py-3 px-4 rounded-2xl bg-obsidian border border-edge">
                 <p id="cannon-killer-text" class="text-base text-zinc-200 font-semibold">
@@ -214,13 +217,17 @@
         <div class="max-w-md mx-auto px-4 py-3 flex items-center justify-between gap-2">
             <div class="min-w-0">
                 <div class="flex items-center gap-2">
-                    <span class="font-display text-sm font-bold tracking-wider text-white truncate">
+                    <span id="header-terminal-title" class="font-display text-sm font-bold tracking-wider text-white truncate">
                         ARENA // TRIBUTE
                     </span>
-                    <span id="header-room-badge" class="px-2 py-0.5 rounded bg-panel border border-gold/40 font-mono text-[10px] font-bold text-gold">
+                    <span id="header-room-badge" class="px-2 py-0.5 rounded bg-panel border border-gold/40 font-mono text-[10px] font-bold text-gold shrink-0">
                         ARENA-01
                     </span>
                 </div>
+                <!-- Personalized Tribute District Sub-Badge once logged in -->
+                <p id="header-district-sub" class="hidden font-mono text-[10px] font-bold text-gold uppercase tracking-wider mt-0.5 truncate">
+                    DISTRICT 12
+                </p>
                 <div class="flex flex-wrap items-center gap-2 mt-1 font-mono text-[10px]">
                     <span class="inline-flex items-center gap-1.5 text-zinc-400">
                         <span id="sync-dot" class="w-1.5 h-1.5 rounded-full bg-gold animate-pulse"></span>
@@ -337,7 +344,7 @@
                 <p id="deflection-banner-msg" class="text-xs text-cyan-100">Your protective shield blocked an incoming elimination scan!</p>
             </div>
 
-            <!-- MANHUNT RADAR CARD (Triggered by MANHUNT announcement or SELF_BOUNTY) -->
+            <!-- MANHUNT RADAR CARD (Triggered by MANHUNT announcement or SELF_BOUNTY; cleared by MANHUNT_CANCEL) -->
             <div id="manhunt-card" class="hidden bg-panel border-2 border-crimson rounded-3xl p-4 shadow-[0_0_35px_rgba(220,38,38,0.3)] space-y-3">
                 <div class="flex items-center justify-between">
                     <div class="flex items-center gap-2">
@@ -360,6 +367,7 @@
                     <div class="min-w-0 space-y-1">
                         <p class="font-mono text-[9px] text-zinc-400 uppercase">HUNTED TARGET</p>
                         <h4 id="mh-target-name" class="font-display text-lg font-bold text-white uppercase truncate">TARGET</h4>
+                        <p id="mh-target-district" class="font-mono text-[10px] font-bold text-gold uppercase truncate">DISTRICT 12</p>
                         <div class="flex items-center gap-3 pt-0.5">
                             <div>
                                 <p class="font-mono text-[9px] text-zinc-500">DISTANCE</p>
@@ -391,6 +399,7 @@
                     <div class="min-w-0 space-y-1">
                         <p class="font-mono text-[9px] text-zinc-400 uppercase">CLOSEST UNCLOAKED RIVAL</p>
                         <h4 id="nr-target-name" class="font-display text-base font-bold text-white uppercase truncate">SCANNING...</h4>
+                        <p id="nr-target-district" class="font-mono text-[10px] font-bold text-gold uppercase truncate"></p>
                         <div class="flex items-center gap-3">
                             <span id="nr-distance" class="font-display text-base font-bold text-emerald">-- m</span>
                             <span id="nr-bearing" class="font-mono text-xs font-bold text-gold">---° (--)</span>
@@ -415,8 +424,11 @@
                         <h2 id="identity-name" class="font-display text-2xl font-bold text-white uppercase truncate mt-1.5">
                             TRIBUTE NAME
                         </h2>
-                        <p class="font-mono text-xs text-zinc-400 mt-0.5">
-                            BADGE ID: <span id="identity-badge-id" class="text-gold font-bold">TRB-001</span>
+                        <p id="identity-district" class="font-mono text-xs font-bold text-gold uppercase tracking-wider mt-0.5">
+                            DISTRICT 12
+                        </p>
+                        <p class="font-mono text-[11px] text-zinc-400 mt-0.5">
+                            BADGE ID: <span id="identity-badge-id" class="text-zinc-200 font-bold">TRB-001</span>
                         </p>
                     </div>
 
@@ -448,6 +460,7 @@
                 <div id="state-victor-me" class="hidden p-5 rounded-2xl bg-gradient-to-b from-amber-900/60 to-yellow-950/70 border-2 border-gold text-center space-y-2 shadow-[0_0_40px_rgba(234,179,8,0.35)]">
                     <p class="font-mono text-[10px] font-bold tracking-[0.25em] text-gold uppercase">LAST TRIBUTE STANDING</p>
                     <h3 class="font-display text-2xl font-bold text-white uppercase">VICTOR OF THE ARENA</h3>
+                    <p id="victor-me-district" class="font-mono text-xs font-bold text-gold uppercase">DISTRICT 12</p>
                     <p class="text-xs text-amber-100 leading-relaxed">
                         You have outlasted every rival in the Arena. Report to Capitol Command for crowning!
                     </p>
@@ -459,6 +472,7 @@
                     <h3 class="font-display text-xl font-bold text-white uppercase">
                         VICTOR: <span id="victor-other-name" class="text-gold">TRIBUTE</span>
                     </h3>
+                    <p id="victor-other-district" class="font-mono text-xs font-bold text-gold/90 uppercase"></p>
                     <p class="text-xs text-zinc-300">All scanners are locked. Proceed to the Capitol Assembly Zone.</p>
                 </div>
 
@@ -516,7 +530,7 @@
                             SPONSOR ASSASSINATION DOSSIER
                         </h3>
                         <p class="text-xs text-zinc-300 mt-1">
-                            Assigned Target: <strong id="dossier-target-name" class="text-whisper">TARGET NAME</strong>. Get close enough to read the <code class="text-gold">KEY: XXXXXX</code> printed on their shirt badge!
+                            Assigned Target: <strong id="dossier-target-name" class="text-whisper">TARGET NAME</strong> <span id="dossier-target-district" class="font-mono text-[11px] text-gold font-bold"></span>. Get close enough to read the <code class="text-gold">KEY: XXXXXX</code> printed on their shirt badge!
                         </p>
                     </div>
 
@@ -567,7 +581,7 @@
                 </div>
             </div>
 
-            <!-- ARENA SURVIVORS & FALLEN ROSTER (Name-Only Display) -->
+            <!-- ARENA SURVIVORS & FALLEN ROSTER (Name + District Display, No Badge IDs) -->
             <div class="bg-panel border border-edge rounded-3xl p-4 shadow-xl space-y-3">
                 <div class="flex items-center justify-between">
                     <h3 class="font-display text-sm font-bold text-white uppercase tracking-wider">ARENA TRIBUTES</h3>
@@ -684,8 +698,9 @@
         let gpsHeartbeatTimer = null;
         let myGps = null; // { lat, lng, accuracy }
         let lastGpsWriteMs = 0;
-        let activeManhunt = null; // { docId, targetId, targetName, targetLat, targetLng }
+        let activeManhunt = null; // { docId, targetId, targetName, targetDistrict, targetLat, targetLng, triggeredAtMs }
         let dismissedManhuntId = null;
+        const MANHUNT_DURATION_MS = 6 * 60 * 1000;
 
         // Timers & Siren Loop
         let hudTickInterval = null;
@@ -1017,7 +1032,8 @@
                     enterHudView();
                     startGpsSharing();
                     startHudLoops();
-                    showToast(`Bound to ${res.player.name}`, "emerald");
+                    const dTag = res.player.district ? ` (${res.player.district})` : "";
+                    showToast(`Bound to ${res.player.name}${dTag}`, "emerald");
                 } else {
                     // Local Sandbox Mode Atomic Check
                     const key = `arena_protocol_room_${roomId}`;
@@ -1067,7 +1083,8 @@
                     enterHudView();
                     startGpsSharing();
                     startHudLoops();
-                    showToast(`Bound to ${pData.name}`, "emerald");
+                    const dTag = pData.district ? ` (${pData.district})` : "";
+                    showToast(`Bound to ${pData.name}${dTag}`, "emerald");
                 }
             } catch (err) {
                 console.error("Login error:", err);
@@ -1103,6 +1120,8 @@
             commsBtn.classList.add("hidden");
             commsBtn.classList.remove("flex");
             document.getElementById("pinned-banner").classList.add("hidden");
+            document.getElementById("header-district-sub").classList.add("hidden");
+            document.getElementById("header-terminal-title").textContent = "ARENA // TRIBUTE";
 
             if (reasonMsg) {
                 showLoginError("SESSION UNBOUND", reasonMsg);
@@ -1222,7 +1241,7 @@
                 const newlyDead = list.filter(p => p.status === "DEAD" && previousAliveSet.has(p.id));
                 if (newlyDead.length > 0) {
                     const latestVictim = newlyDead[newlyDead.length - 1];
-                    triggerCannonModal(latestVictim, currentAlive.size);
+                    triggerCannonModal(latestVictim, currentAlive.size, newMap);
                 }
             }
             previousAliveSet = currentAlive;
@@ -1243,14 +1262,25 @@
             setTimeout(() => banner.classList.add("hidden"), 8000);
         }
 
-        function triggerCannonModal(victim, remainingCount) {
+        function triggerCannonModal(victim, remainingCount, playersLookupMap = allPlayersMap) {
             playCannonBlast();
 
-            // Strictly name-only display (no Badge IDs)
+            // Clean Name + District display (strictly no bracketed Badge IDs)
             document.getElementById("cannon-victim-name").textContent = victim.name;
-            const killerName = victim.eliminatedByName || resolveNameOnly(victim.eliminatedBy) || "Capitol Command";
+            const victimDistrictEl = document.getElementById("cannon-victim-district");
+            if (victim.district) {
+                victimDistrictEl.textContent = victim.district.toUpperCase();
+                victimDistrictEl.classList.remove("hidden");
+            } else {
+                victimDistrictEl.classList.add("hidden");
+            }
+
+            const killerObj = victim.eliminatedBy ? playersLookupMap.get(victim.eliminatedBy) : null;
+            const killerName = victim.eliminatedByName || (killerObj ? killerObj.name : resolveNameOnly(victim.eliminatedBy)) || "Capitol Command";
+            const killerDistrict = killerObj && killerObj.district ? ` (${killerObj.district})` : "";
+
             document.getElementById("cannon-killer-text").innerHTML =
-                `Eliminated by <span class="text-gold font-bold">${escapeHtml(killerName)}</span>`;
+                `Eliminated by <span class="text-gold font-bold">${escapeHtml(killerName + killerDistrict)}</span>`;
             document.getElementById("cannon-remaining-text").textContent =
                 `${remainingCount} TRIBUTE${remainingCount === 1 ? "" : "S"} REMAINING`;
 
@@ -1270,11 +1300,20 @@
         };
 
         // =====================================================================
-        // 8. ANNOUNCEMENTS, MANHUNT PINGS & COMMS DRAWER
+        // 8. ANNOUNCEMENTS, MANHUNT PINGS, MANHUNT_CANCEL & COMMS DRAWER
         // =====================================================================
+        function getMsgTimestampMs(msg) {
+            if (!msg) return 0;
+            if (typeof msg.createdAtMs === "number") return msg.createdAtMs;
+            if (msg.createdAt && typeof msg.createdAt.toMillis === "function") return msg.createdAt.toMillis();
+            if (msg.createdAt && typeof msg.createdAt.seconds === "number") return msg.createdAt.seconds * 1000;
+            return Date.now();
+        }
+
         function processAnnouncementsSnapshot(list) {
             const me = myPlayerId ? allPlayersMap.get(myPlayerId) : null;
             const myStatus = me ? me.status : "ALIVE";
+            const now = Date.now();
 
             filteredComms = list.filter(msg => {
                 const t = msg.targetType || "ALL";
@@ -1287,25 +1326,35 @@
                 return false;
             });
 
-            // Detect latest active Manhunt announcement
-            const latestMh = filteredComms.find(m =>
-                !m.cleared && (m.type === "MANHUNT" || (typeof m.targetLat === "number" && typeof m.targetLng === "number"))
-            );
-            if (latestMh) {
-                activeManhunt = {
-                    docId: latestMh.docId || String(latestMh.createdAtMs || Date.now()),
-                    targetId: latestMh.targetId || "",
-                    targetName: latestMh.targetName || "Hunted Tribute",
-                    targetLat: latestMh.targetLat,
-                    targetLng: latestMh.targetLng
-                };
-            } else {
-                activeManhunt = null;
+            // Determine latest Manhunt state (respecting MANHUNT_CANCEL both live and on reload)
+            let resolvedManhunt = null;
+            for (const m of filteredComms) {
+                if (m.type === "MANHUNT_CANCEL") {
+                    // Most recent manhunt event is a cancellation -> clear immediately & block older pings
+                    resolvedManhunt = null;
+                    break;
+                }
+                if (!m.cleared && (m.type === "MANHUNT" || (typeof m.targetLat === "number" && typeof m.targetLng === "number"))) {
+                    const triggeredAtMs = getMsgTimestampMs(m);
+                    if (now - triggeredAtMs <= MANHUNT_DURATION_MS) {
+                        resolvedManhunt = {
+                            docId: m.docId || String(triggeredAtMs),
+                            targetId: m.targetId || "",
+                            targetName: m.targetName || "Hunted Tribute",
+                            targetDistrict: m.targetDistrict || "",
+                            targetLat: m.targetLat,
+                            targetLng: m.targetLng,
+                            triggeredAtMs
+                        };
+                    }
+                    break;
+                }
             }
+            activeManhunt = resolvedManhunt;
             updateRadars();
 
-            // Pinned top banner
-            const latestActive = filteredComms.find(m => !m.cleared);
+            // Pinned top banner (hide MANHUNT_CANCEL from pinned alert banner)
+            const latestActive = filteredComms.find(m => !m.cleared && m.type !== "MANHUNT_CANCEL");
             const banner = document.getElementById("pinned-banner");
             if (latestActive && myPlayerId) {
                 const isWhisper = latestActive.targetType === "SPECIFIC" || latestActive.type === "WHISPER";
@@ -1326,15 +1375,22 @@
             // Trigger audio + modal for newly arrived unseen transmissions
             if (filteredComms.length > 0 && myPlayerId) {
                 const newest = filteredComms[0];
-                const id = newest.docId || String(newest.createdAtMs);
+                const id = newest.docId || String(getMsgTimestampMs(newest));
                 if (!initialCommsSynced) {
-                    filteredComms.forEach(m => seenCommsIds.add(m.docId || String(m.createdAtMs)));
+                    filteredComms.forEach(m => seenCommsIds.add(m.docId || String(getMsgTimestampMs(m))));
                     sessionStorage.setItem("arena_seen_comms", JSON.stringify(Array.from(seenCommsIds).slice(-60)));
                 } else if (!seenCommsIds.has(id)) {
                     seenCommsIds.add(id);
                     sessionStorage.setItem("arena_seen_comms", JSON.stringify(Array.from(seenCommsIds).slice(-60)));
-                    unreadCommsCount += 1;
-                    openIncomingCommsModal(newest);
+
+                    if (newest.type === "MANHUNT_CANCEL") {
+                        activeManhunt = null;
+                        updateRadars();
+                        showToast("Capitol Command called off the active Manhunt.", "emerald");
+                    } else {
+                        unreadCommsCount += 1;
+                        openIncomingCommsModal(newest);
+                    }
                 }
             }
             initialCommsSynced = true;
@@ -1431,12 +1487,13 @@
             }
 
             const listEl = document.getElementById("comms-drawer-list");
-            if (filteredComms.length === 0) {
+            const displayList = filteredComms.filter(m => m.type !== "MANHUNT_CANCEL");
+            if (displayList.length === 0) {
                 listEl.innerHTML = `<p class="text-xs text-zinc-500 italic text-center py-12">No transmissions received yet.</p>`;
                 return;
             }
 
-            listEl.innerHTML = filteredComms.map(m => {
+            listEl.innerHTML = displayList.map(m => {
                 const isWhisper = m.targetType === "SPECIFIC" || m.type === "WHISPER";
                 const isDanger = m.type === "HAZARD" || m.type === "MANHUNT";
                 return `
@@ -1455,7 +1512,7 @@
         }
 
         // =====================================================================
-        // 9. LIVE GPS COORDINATE SHARING & COMPASS RADAR ENGINE
+        // 9. LIVE GPS COORDINATE SHARING (WITH GHOST CLOAK MASKING) & RADARS
         // =====================================================================
         function isPlayerCloaked(p) {
             if (!p) return false;
@@ -1522,11 +1579,11 @@
         function refreshGpsHeaderState() {
             const me = myPlayerId ? allPlayersMap.get(myPlayerId) : null;
             if (me && isPlayerCloaked(me)) {
-                updateGpsHeaderPill("CLOAKED", "text-whisper");
+                updateGpsHeaderPill("GPS: CLOAKED", "text-whisper");
                 return;
             }
             if (myGps) {
-                updateGpsHeaderPill(`LOCKED (±${Math.round(myGps.accuracy)}m)`, "text-emerald");
+                updateGpsHeaderPill(`GPS: LOCKED (±${Math.round(myGps.accuracy)}m)`, "text-emerald");
             }
         }
 
@@ -1541,6 +1598,9 @@
             if (!myPlayerId || !currentRoomId) return;
             const me = allPlayersMap.get(myPlayerId);
             if (me && me.status === "DEAD") return;
+
+            // Respect Ghost Cloak: pause/mask GPS pushes while cloaked
+            if (me && isPlayerCloaked(me)) return;
 
             try {
                 if (isLiveFirebase && db) {
@@ -1616,6 +1676,11 @@
             const now = Date.now();
             const me = myPlayerId ? allPlayersMap.get(myPlayerId) : null;
 
+            // Expire activeManhunt after 6 minutes
+            if (activeManhunt && (now - activeManhunt.triggeredAtMs > MANHUNT_DURATION_MS)) {
+                activeManhunt = null;
+            }
+
             // 1. Manhunt Radar Card
             const mhCard = document.getElementById("manhunt-card");
             const selfBountyActive = me && Number(me.selfBountyUntil || 0) > now;
@@ -1639,6 +1704,15 @@
                         document.getElementById("mh-self-warning").classList.add("hidden");
                         document.getElementById("mh-hunter-box").classList.remove("hidden");
                         document.getElementById("mh-target-name").textContent = activeManhunt.targetName;
+
+                        const tDistrict = (targetObj && targetObj.district) || activeManhunt.targetDistrict || "";
+                        const distEl = document.getElementById("mh-target-district");
+                        if (tDistrict) {
+                            distEl.textContent = tDistrict.toUpperCase();
+                            distEl.classList.remove("hidden");
+                        } else {
+                            distEl.classList.add("hidden");
+                        }
 
                         const tLat = targetObj && typeof targetObj.lat === "number" ? targetObj.lat : activeManhunt.targetLat;
                         const tLng = targetObj && typeof targetObj.lng === "number" ? targetObj.lng : activeManhunt.targetLng;
@@ -1682,6 +1756,7 @@
 
                 if (!myGps || candidates.length === 0) {
                     document.getElementById("nr-target-name").textContent = !myGps ? "ENABLE DEVICE GPS" : "NO UNCLOAKED SIGNALS";
+                    document.getElementById("nr-target-district").textContent = "";
                     document.getElementById("nr-distance").textContent = "-- m";
                     document.getElementById("nr-bearing").textContent = "---° (--)";
                 } else {
@@ -1696,6 +1771,7 @@
                     });
                     if (closest && bestVec) {
                         document.getElementById("nr-target-name").textContent = closest.name;
+                        document.getElementById("nr-target-district").textContent = (closest.district || "").toUpperCase();
                         document.getElementById("nr-distance").textContent = bestVec.distStr;
                         document.getElementById("nr-bearing").textContent = `${bestVec.padDeg}° (${bestVec.cardinal})`;
                         document.getElementById("nr-arrow").style.transform = `rotate(${bestVec.deg}deg)`;
@@ -1874,16 +1950,18 @@
                     const remaining = aliveBefore.filter(p => p.id !== myPlayerId);
                     if (remaining.length === 1) {
                         const victor = remaining[0];
+                        const distTag = victor.district ? ` of ${victor.district}` : "";
                         tx.update(arenaRef, {
                             status: "ENDED",
                             allowManualKill: false,
                             winnerId: victor.id,
                             winnerName: victor.name,
+                            winnerDistrict: victor.district || "",
                             updatedAt: serverTimestamp()
                         });
                         tx.set(victoryRef, {
                             title: "THE GAMES HAVE ENDED",
-                            message: `VICTOR CROWNED: ${victor.name} is the last tribute standing!`,
+                            message: `VICTOR CROWNED: ${victor.name}${distTag} is the last tribute standing!`,
                             type: "VICTORY",
                             targetType: "ALL",
                             recipients: [],
@@ -1917,14 +1995,16 @@
                 const remaining = store.players.filter(p => p.status === "ALIVE");
                 if (remaining.length === 1) {
                     const victor = remaining[0];
+                    const distTag = victor.district ? ` of ${victor.district}` : "";
                     store.arenaDoc.status = "ENDED";
                     store.arenaDoc.allowManualKill = false;
                     store.arenaDoc.winnerId = victor.id;
                     store.arenaDoc.winnerName = victor.name;
+                    store.arenaDoc.winnerDistrict = victor.district || "";
                     store.announcements.unshift({
                         docId: "GAME_ENDED_VICTORY",
                         title: "THE GAMES HAVE ENDED",
-                        message: `VICTOR CROWNED: ${victor.name} is the last tribute standing!`,
+                        message: `VICTOR CROWNED: ${victor.name}${distTag} is the last tribute standing!`,
                         type: "VICTORY",
                         targetType: "ALL",
                         recipients: [],
@@ -2095,13 +2175,13 @@
                 title: "SPONSOR ASSASSINATION DOSSIER",
                 category: "BUFF",
                 duration: "SINGLE-USE CONTRACT",
-                desc: "Target Name and Badge ID unlocked on your HUD! Get close enough to read the printed 6-character Secret Key off their shirt badge."
+                desc: "Target Name, District, and Badge ID unlocked on your HUD! Get close enough to read the printed 6-character Secret Key off their shirt badge."
             },
             DOSSIER: {
                 title: "SPONSOR ASSASSINATION DOSSIER",
                 category: "BUFF",
                 duration: "SINGLE-USE CONTRACT",
-                desc: "Target Name and Badge ID unlocked on your HUD! Get close enough to read the printed 6-character Secret Key off their shirt badge."
+                desc: "Target Name, District, and Badge ID unlocked on your HUD! Get close enough to read the printed 6-character Secret Key off their shirt badge."
             },
             EMP_JAMMER: {
                 title: "EMP SCANNER JAMMER",
@@ -2193,7 +2273,6 @@
                     const meRef = doc(db, "arenas", currentRoomId, "players", myPlayerId);
                     const logRef = doc(collection(db, "arenas", currentRoomId, "logs"));
 
-                    // Support both `supplyDrops` (gamemaker.html collection) and `drops`
                     let dropColName = "supplyDrops";
                     let dropSnapCheck = await getDoc(doc(db, "arenas", currentRoomId, "supplyDrops", dropId));
                     if (!dropSnapCheck.exists()) {
@@ -2253,6 +2332,7 @@
                             if (randomRival) {
                                 playerUpdates.dossierTargetId = randomRival.id;
                                 playerUpdates.dossierTargetName = randomRival.name;
+                                playerUpdates.dossierTargetDistrict = randomRival.district || "";
                             } else {
                                 playerUpdates.shieldUntil = nowMs + 180000;
                             }
@@ -2264,12 +2344,14 @@
                             playerUpdates.sirenUntil = nowMs + 30000;
                         } else if (rawCode === "SELF_BOUNTY" || rawCode === "BOUNTY") {
                             playerUpdates.selfBountyUntil = nowMs + 180000;
+                            const distLabel = mData.district ? ` (${mData.district})` : "";
                             extraAnn = {
                                 title: `CAPITOL MANHUNT: ${mData.name.toUpperCase()}`,
-                                message: `BOUNTY TRAP TRIGGERED: ${mData.name.toUpperCase()} opened a rigged Supply Crate! Track their live GPS bearing now!`,
+                                message: `BOUNTY TRAP TRIGGERED: ${mData.name.toUpperCase()}${distLabel} opened a rigged Supply Crate! Track their live GPS bearing now!`,
                                 type: "MANHUNT",
                                 targetId: myPlayerId,
                                 targetName: mData.name,
+                                targetDistrict: mData.district || "",
                                 targetLat: myGps ? myGps.lat : (mData.lat || null),
                                 targetLng: myGps ? myGps.lng : (mData.lng || null),
                                 targetType: "ALL",
@@ -2324,7 +2406,10 @@
                             createdAt: serverTimestamp()
                         });
 
-                        return { ok: true, code: rawCode, rivalName: randomRival ? randomRival.name : null };
+                        const rivalDisplay = randomRival
+                            ? `${randomRival.name}${randomRival.district ? ` (${randomRival.district})` : ""}`
+                            : null;
+                        return { ok: true, code: rawCode, rivalDisplay };
                     });
 
                     if (!result.ok) {
@@ -2332,7 +2417,7 @@
                         return;
                     }
 
-                    openDropRevealModal(result.code, result.rivalName);
+                    openDropRevealModal(result.code, result.rivalDisplay);
                 } else {
                     // Local Sandbox Mode Supply Drop Claim
                     const key = `arena_protocol_room_${currentRoomId}`;
@@ -2381,6 +2466,7 @@
                         if (randomRival) {
                             me.dossierTargetId = randomRival.id;
                             me.dossierTargetName = randomRival.name;
+                            me.dossierTargetDistrict = randomRival.district || "";
                         } else {
                             me.shieldUntil = nowMs + 180000;
                         }
@@ -2392,13 +2478,15 @@
                         me.sirenUntil = nowMs + 30000;
                     } else if (rawCode === "SELF_BOUNTY" || rawCode === "BOUNTY") {
                         me.selfBountyUntil = nowMs + 180000;
+                        const distLabel = me.district ? ` (${me.district})` : "";
                         store.announcements.unshift({
                             docId: `MH-${nowMs}`,
                             title: `CAPITOL MANHUNT: ${me.name.toUpperCase()}`,
-                            message: `BOUNTY TRAP TRIGGERED: ${me.name.toUpperCase()} opened a rigged Supply Crate! Track their live GPS bearing now!`,
+                            message: `BOUNTY TRAP TRIGGERED: ${me.name.toUpperCase()}${distLabel} opened a rigged Supply Crate! Track their live GPS bearing now!`,
                             type: "MANHUNT",
                             targetId: myPlayerId,
                             targetName: me.name,
+                            targetDistrict: me.district || "",
                             targetLat: myGps ? myGps.lat : (me.lat || null),
                             targetLng: myGps ? myGps.lng : (me.lng || null),
                             targetType: "ALL",
@@ -2437,7 +2525,10 @@
                     localStorage.setItem(key, JSON.stringify(store));
                     if (sandboxChannel) sandboxChannel.postMessage({ roomId: currentRoomId });
                     syncFromSandbox(currentRoomId);
-                    openDropRevealModal(rawCode, randomRival ? randomRival.name : null);
+                    const rivalDisplay = randomRival
+                        ? `${randomRival.name}${randomRival.district ? ` (${randomRival.district})` : ""}`
+                        : null;
+                    openDropRevealModal(rawCode, rivalDisplay);
                 }
             } catch (err) {
                 console.error("Supply drop claim error:", err);
@@ -2445,7 +2536,7 @@
             }
         }
 
-        function openDropRevealModal(code, dossierRivalName) {
+        function openDropRevealModal(code, dossierRivalDisplay) {
             const meta = DROP_EFFECT_META[code] || DROP_EFFECT_META.AEGIS_SHIELD;
             const isTrap = meta.category === "TRAP";
 
@@ -2469,8 +2560,8 @@
 
             document.getElementById("drop-reveal-title").textContent = meta.title;
             document.getElementById("drop-reveal-duration").textContent = `DURATION: ${meta.duration}`;
-            document.getElementById("drop-reveal-desc").textContent = dossierRivalName
-                ? `${meta.desc} Your assigned target is ${dossierRivalName}.`
+            document.getElementById("drop-reveal-desc").textContent = dossierRivalDisplay
+                ? `${meta.desc} Your assigned target is ${dossierRivalDisplay}.`
                 : meta.desc;
 
             const modal = document.getElementById("drop-reveal-modal");
@@ -2633,10 +2724,11 @@
                         if (sourceMethod === "DOSSIER") {
                             hunterUpdates.dossierTargetId = null;
                             hunterUpdates.dossierTargetName = null;
+                            hunterUpdates.dossierTargetDistrict = null;
                         }
                         tx.update(hunterRef, hunterUpdates);
 
-                        // Name-only kill feed entry
+                        // Name-only kill feed entry (no Badge IDs)
                         tx.set(logRef, {
                             type: "ELIMINATION",
                             message: `${hData.name} eliminated ${tData.name}`,
@@ -2649,16 +2741,18 @@
                         const remaining = aliveBefore.filter(p => p.id !== targetId);
                         if (remaining.length === 1) {
                             const victor = remaining[0];
+                            const distTag = victor.district ? ` of ${victor.district}` : "";
                             tx.update(arenaRef, {
                                 status: "ENDED",
                                 allowManualKill: false,
                                 winnerId: victor.id,
                                 winnerName: victor.name,
+                                winnerDistrict: victor.district || "",
                                 updatedAt: serverTimestamp()
                             });
                             tx.set(victoryRef, {
                                 title: "THE GAMES HAVE ENDED",
-                                message: `VICTOR CROWNED: ${victor.name} is the last tribute standing!`,
+                                message: `VICTOR CROWNED: ${victor.name}${distTag} is the last tribute standing!`,
                                 type: "VICTORY",
                                 targetType: "ALL",
                                 recipients: [],
@@ -2740,6 +2834,7 @@
                     if (sourceMethod === "DOSSIER") {
                         hunter.dossierTargetId = null;
                         hunter.dossierTargetName = null;
+                        hunter.dossierTargetDistrict = null;
                     }
 
                     store.logs.unshift({
@@ -2752,14 +2847,16 @@
                     const remaining = store.players.filter(p => p.status === "ALIVE");
                     if (remaining.length === 1) {
                         const victor = remaining[0];
+                        const distTag = victor.district ? ` of ${victor.district}` : "";
                         store.arenaDoc.status = "ENDED";
                         store.arenaDoc.allowManualKill = false;
                         store.arenaDoc.winnerId = victor.id;
                         store.arenaDoc.winnerName = victor.name;
+                        store.arenaDoc.winnerDistrict = victor.district || "";
                         store.announcements.unshift({
                             docId: "GAME_ENDED_VICTORY",
                             title: "THE GAMES HAVE ENDED",
-                            message: `VICTOR CROWNED: ${victor.name} is the last tribute standing!`,
+                            message: `VICTOR CROWNED: ${victor.name}${distTag} is the last tribute standing!`,
                             type: "VICTORY",
                             targetType: "ALL",
                             recipients: [],
@@ -2783,7 +2880,7 @@
         }
 
         // =====================================================================
-        // 14. FOUR-STATE HUD & NAME-ONLY ROSTER RENDERING
+        // 14. FOUR-STATE HUD & DISTRICT-PERSONALIZED ROSTER RENDERING
         // =====================================================================
         window.setRosterTab = function(val) {
             rosterTab = val;
@@ -2817,7 +2914,17 @@
 
             if (!me) return;
 
+            const myDistrict = (me.district || "District 12").toUpperCase();
+
+            // Sticky Header Personalization
+            document.getElementById("header-terminal-title").textContent = me.name.toUpperCase();
+            const headerDistEl = document.getElementById("header-district-sub");
+            headerDistEl.textContent = myDistrict;
+            headerDistEl.classList.remove("hidden");
+
+            // Identity Card Personalization
             document.getElementById("identity-name").textContent = me.name;
+            document.getElementById("identity-district").textContent = myDistrict;
             document.getElementById("identity-badge-id").textContent = me.id;
 
             const idCard = document.getElementById("identity-card");
@@ -2844,9 +2951,19 @@
                 pill.textContent = "GAMES ENDED";
 
                 if (arenaData.winnerId && arenaData.winnerId === me.id) {
+                    document.getElementById("victor-me-district").textContent = myDistrict;
                     vicMeEl.classList.remove("hidden");
                 } else if (arenaData.winnerName) {
+                    const winnerObj = arenaData.winnerId ? allPlayersMap.get(arenaData.winnerId) : null;
+                    const winDistrict = (winnerObj && winnerObj.district) || arenaData.winnerDistrict || "";
                     document.getElementById("victor-other-name").textContent = arenaData.winnerName;
+                    const vicOtherDistEl = document.getElementById("victor-other-district");
+                    if (winDistrict) {
+                        vicOtherDistEl.textContent = winDistrict.toUpperCase();
+                        vicOtherDistEl.classList.remove("hidden");
+                    } else {
+                        vicOtherDistEl.classList.add("hidden");
+                    }
                     vicOtherEl.classList.remove("hidden");
                 } else {
                     haltedEl.classList.remove("hidden");
@@ -2858,9 +2975,11 @@
                 pill.className = "inline-block px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold bg-crimson/20 text-crimson border border-crimson/50";
                 pill.textContent = "STATUS: FALLEN";
 
-                const killerName = me.eliminatedByName || resolveNameOnly(me.eliminatedBy) || "Capitol Command";
+                const killerObj = me.eliminatedBy ? allPlayersMap.get(me.eliminatedBy) : null;
+                const killerName = me.eliminatedByName || (killerObj ? killerObj.name : resolveNameOnly(me.eliminatedBy)) || "Capitol Command";
+                const killerDist = killerObj && killerObj.district ? ` (${killerObj.district})` : "";
                 document.getElementById("fallen-by-line").innerHTML =
-                    `Eliminated by <strong class="text-gold">${escapeHtml(killerName)}</strong>`;
+                    `Eliminated by <strong class="text-gold">${escapeHtml(killerName + killerDist)}</strong>`;
                 fallenEl.classList.remove("hidden");
             } else if (phase === "REGISTRATION_OPEN") {
                 if (isCameraActive) stopScannerCamera();
@@ -2877,7 +2996,7 @@
                 activeGameplayEl.classList.remove("hidden");
                 activeGameplayEl.classList.add("flex");
 
-                // Card A: Sponsor Assassination Dossier (pre-filled Target Badge ID + Secret Key input)
+                // Card A: Sponsor Assassination Dossier
                 const dossierCard = document.getElementById("dossier-kill-card");
                 if (me.dossierTargetId) {
                     const targetObj = allPlayersMap.get(me.dossierTargetId);
@@ -2886,6 +3005,8 @@
                     } else {
                         dossierCard.classList.remove("hidden");
                         document.getElementById("dossier-target-name").textContent = me.dossierTargetName || (targetObj ? targetObj.name : me.dossierTargetId);
+                        const dDist = (targetObj && targetObj.district) || me.dossierTargetDistrict || "";
+                        document.getElementById("dossier-target-district").textContent = dDist ? `(${dDist.toUpperCase()})` : "";
                         document.getElementById("dossier-target-id-input").value = me.dossierTargetId;
                     }
                 } else {
@@ -2916,7 +3037,9 @@
             container.innerHTML = visible.map(p => {
                 const isAlive = p.status === "ALIVE";
                 const isMe = p.id === myPlayerId;
-                const killerName = p.eliminatedByName || resolveNameOnly(p.eliminatedBy);
+                const killerObj = p.eliminatedBy ? allPlayersMap.get(p.eliminatedBy) : null;
+                const killerName = p.eliminatedByName || (killerObj ? killerObj.name : resolveNameOnly(p.eliminatedBy));
+                const districtLabel = p.district || "District 12";
                 return `
                     <div class="px-3.5 py-2.5 rounded-2xl bg-obsidian border ${isAlive ? "border-edge" : "border-crimson/30 opacity-75"} flex items-center justify-between gap-2">
                         <div class="min-w-0">
@@ -2924,6 +3047,7 @@
                                 <span class="text-sm font-bold ${isAlive ? "text-white" : "text-zinc-400 line-through"} truncate">${escapeHtml(p.name)}</span>
                                 ${isMe ? `<span class="px-1.5 py-0.2 rounded bg-gold/20 text-gold font-mono text-[9px] font-bold">YOU</span>` : ""}
                             </div>
+                            <p class="font-mono text-[10px] text-gold/90 uppercase truncate">${escapeHtml(districtLabel)}</p>
                             ${!isAlive && killerName ? `<p class="font-mono text-[10px] text-zinc-500 truncate">Fallen to ${escapeHtml(killerName)}</p>` : ""}
                         </div>
                         <span class="px-2 py-0.5 rounded-full font-mono text-[9px] font-bold shrink-0 ${isAlive ? "bg-emerald/15 text-emerald" : "bg-crimson/15 text-crimson"}">
