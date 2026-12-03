@@ -68,75 +68,69 @@
 
         /* ==================== PRINT STYLESHEET FOR SHIRT BADGES & SUPPLY CRATES ==================== */
         @media print {
-            body {
-                background: #ffffff !important;
-                color: #000000 !important;
-            }
-            .no-print {
-                display: none !important;
-            }
-            .print-only-block {
-                display: block !important;
-            }
-            .print-grid {
-                display: grid !important;
-                grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-                gap: 14px !important;
-            }
-            .print-card {
-                background: #ffffff !important;
-                color: #000000 !important;
-                border: 2px dashed #000000 !important;
-                border-radius: 12px !important;
-                padding: 14px !important;
-                break-inside: avoid !important;
-                page-break-inside: avoid !important;
-                box-shadow: none !important;
-            }
-            .print-card * {
-                color: #000000 !important;
-                border-color: #000000 !important;
-            }
-            .print-badge-card,
-            .print-badge-card * {
-    color: #000000 !important;
-    background-color: #ffffff !important;
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
-  }
-            /* Force white page and strip all dark-mode backgrounds */
-  html, body, #printArea, #printArea * {
-    background: #ffffff !important;
-    background-color: #ffffff !important;
-    color: #000000 !important;
-    box-shadow: none !important;
-    text-shadow: none !important;
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
-  }
+    html, body {
+        background: #ffffff !important;
+        background-color: #ffffff !important;
+        color: #000000 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
 
-  /* Hide dashboard UI, show only the cut-out cards */
-  body > *:not(#printArea) {
-    display: none !important;
-  }
+    /* Hide all normal dashboard UI, modals, and non-printable sections */
+    .no-print {
+        display: none !important;
+    }
 
-  #printArea {
-    display: grid !important;
-    grid-template-columns: repeat(3, 1fr) !important;
-    gap: 10px !important;
-    padding: 0 !important;
-    margin: 0 !important;
-  }
+    /* Make sure parent wrappers of .print-only-block stay visible */
+    body:has(.print-only-block) * {
+        visibility: hidden;
+    }
 
-  /* Clean ink-saving dashed cut-out card border */
-  #printArea > div {
-    border: 1.5px dashed #333333 !important;
-    border-radius: 6px !important;
-    padding: 10px !important;
-    page-break-inside: avoid;
-    break-inside: avoid;
-  }
-        }
+    .print-only-block,
+    .print-only-block * {
+        visibility: visible !important;
+    }
+
+    .print-only-block {
+        display: block !important;
+        position: static !important;
+        width: 100% !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+    }
+
+    .print-grid {
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 14px !important;
+        padding: 10px !important;
+    }
+
+    .print-card,
+    .print-badge-card {
+        background: #ffffff !important;
+        background-color: #ffffff !important;
+        color: #000000 !important;
+        border: 1.5px dashed #000000 !important;
+        border-radius: 10px !important;
+        padding: 12px !important;
+        box-shadow: none !important;
+        text-shadow: none !important;
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .print-card *,
+    .print-badge-card * {
+        color: #000000 !important;
+        background-color: transparent !important;
+        border-color: #000000 !important;
+        box-shadow: none !important;
+        text-shadow: none !important;
+    }
+}
     </style>
 </head>
 <body class="bg-tactical-grid min-h-screen flex flex-col font-sans antialiased selection:bg-gold/30 selection:text-gold">
