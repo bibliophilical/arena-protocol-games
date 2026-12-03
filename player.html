@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>ARENA // TRIBUTE FIELD TERMINAL</title>
+  <title>ARENA // TRIBUTE — FIELD TERMINAL</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -27,7 +27,6 @@
             emeraldArena: '#10b981',
           },
           animation: {
-            'pulse-fast': 'pulse 1.2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
             'cannon-flash': 'cannonFlash 0.65s ease-out',
           },
           keyframes: {
@@ -61,19 +60,6 @@
     #qr-reader__dashboard_section_swaplink,
     #qr-reader__status_span {
       display: none !important;
-    }
-    #qr-reader__dashboard_section_csr button {
-      background-color: #eab308 !important;
-      color: #09090b !important;
-      font-family: 'Chakra Petch', sans-serif !important;
-      font-weight: 700 !important;
-      padding: 0.6rem 1.2rem !important;
-      border-radius: 0.5rem !important;
-      border: none !important;
-      text-transform: uppercase !important;
-      letter-spacing: 0.05em !important;
-      margin-top: 0.5rem !important;
-      cursor: pointer !important;
     }
     .tactical-grid {
       background-image: radial-gradient(rgba(234, 179, 8, 0.12) 1px, transparent 1px);
@@ -353,7 +339,7 @@
           AWAITING GAMEMAKER SIGNAL
         </h3>
         <p class="text-zinc-400 text-sm mt-2 leading-relaxed">
-          Your device is locked to your badge for this session and your GPS beacon is active. The QR Scanner will unlock automatically when the Games begin.
+          Your device is locked to your badge for this session and your GPS beacon is active. When the Games start, tap START CAMERA whenever you want to scan a QR code.
         </p>
         <div class="mt-5 p-3 rounded-xl bg-zinc-950 border border-zinc-800 text-xs font-mono text-zinc-400">
           TIP: Keep this browser tab open during the match so cannon alerts, supply drop timers, and GPS updates run smoothly.
@@ -363,21 +349,22 @@
 
     <!-- ==================== STATE B: ACTIVE HUNTING (GAME_ACTIVE + ALIVE) ==================== -->
     <section id="activeHuntSection" class="hidden px-4 mt-4 space-y-4">
-      <!-- Camera QR Scanner Card -->
+      <!-- Camera QR Scanner Card (Manual START / STOP Toggle Only — Never Auto-Starts) -->
       <div class="bg-panel border border-zinc-800 rounded-2xl p-4 shadow-xl">
-        <div class="flex items-center justify-between mb-3">
-          <div class="flex items-center gap-2">
-            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
-            <h3 class="font-display text-base font-bold uppercase tracking-wider text-white">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2 min-w-0">
+            <span id="camIndicatorDot" class="w-2.5 h-2.5 rounded-full bg-zinc-600 shrink-0"></span>
+            <h3 class="font-display text-base font-bold uppercase tracking-wider text-white truncate">
               TACTICAL QR SCANNER
             </h3>
           </div>
+
           <button
-            id="restartCameraBtn"
+            id="toggleCameraBtn"
             type="button"
-            class="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-[11px] font-mono text-zinc-300 transition"
+            class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-black font-display font-bold text-xs uppercase tracking-wider transition shrink-0"
           >
-            RESET CAM
+            START CAMERA
           </button>
         </div>
 
@@ -394,8 +381,16 @@
           </div>
         </div>
 
-        <div id="qrReaderWrapper" class="relative rounded-xl overflow-hidden bg-black border border-zinc-800 min-h-[260px] flex items-center justify-center">
-          <div id="qr-reader" class="w-full"></div>
+        <div id="qrReaderWrapper" class="relative rounded-xl overflow-hidden bg-zinc-950 border border-zinc-800 min-h-[220px] flex flex-col items-center justify-center">
+          <div id="qr-reader" class="hidden w-full"></div>
+          <div id="cameraStandbyOverlay" class="p-6 text-center space-y-1.5">
+            <p class="font-mono text-xs font-bold text-zinc-300 uppercase">
+              CAMERA STANDBY (OFF)
+            </p>
+            <p class="text-[11px] font-mono text-zinc-500">
+              Tap START CAMERA to scan rival badges or Supply Drop crates. Tap STOP CAMERA anytime to turn off.
+            </p>
+          </div>
         </div>
 
         <div id="scanFeedbackBox" class="hidden mt-3 p-3 rounded-xl text-xs font-mono text-center"></div>
@@ -531,7 +526,7 @@
           Your QR scanner has been permanently locked for this match. Report to the Capitol Holding Zone or spectate live broadcasts.
         </p>
         <div class="mt-5 p-3 rounded-xl bg-black/50 border border-red-900/60 text-xs font-mono text-red-300/80">
-          ANTI-REENTRY ACTIVE: This device cannot claim another tribute badge in this Arena.
+          ANTI-REENTRY ACTIVE: This device is locked to your badge and cannot claim another tribute badge in this Arena.
         </div>
       </div>
     </section>
@@ -556,17 +551,20 @@
       </div>
     </section>
 
-    <!-- Recent Arena Kill Feed Strip -->
+    <!-- ==================== ARENA TRIBUTES / ACTIVE PLAYER LIST & STATUS ==================== -->
     <section class="px-4 mt-5">
-      <div class="bg-panel/80 border border-zinc-800/90 rounded-2xl p-4">
-        <div class="flex items-center justify-between mb-2.5">
-          <h4 class="font-mono text-xs font-bold uppercase tracking-wider text-zinc-400">
-            RECENT ARENA TELEMETRY
+      <div class="bg-panel/90 border border-zinc-800 rounded-2xl p-4 shadow-xl">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <h4 class="font-mono text-xs font-bold uppercase tracking-wider text-zinc-300">
+            ARENA TRIBUTES & STATUS
           </h4>
-          <span class="text-[10px] font-mono text-zinc-500">LIVE FEED</span>
+          <span id="rosterSummaryBadge" class="text-[10px] font-mono text-emerald-400 font-bold">
+            0 ALIVE
+          </span>
         </div>
-        <div id="recentLogsList" class="space-y-2 text-xs font-mono text-zinc-300 max-h-40 overflow-y-auto">
-          <div class="text-zinc-500 italic">No arena events recorded yet...</div>
+
+        <div id="arenaTributesList" class="space-y-2 max-h-64 overflow-y-auto pr-0.5">
+          <div class="text-zinc-500 font-mono text-xs italic py-2">Loading arena tributes...</div>
         </div>
       </div>
     </section>
@@ -698,8 +696,6 @@
     import {
       getFirestore,
       doc,
-      getDoc,
-      setDoc,
       updateDoc,
       addDoc,
       collection,
@@ -732,7 +728,7 @@
       document.getElementById("sandboxBadgeLogin").classList.remove("hidden");
     }
 
-    // ==================== PERSISTENT DEVICE UUID ====================
+    // ==================== PERSISTENT DEVICE UUID & SESSION LOCK KEYS ====================
     function getDeviceUUID() {
       let uuid = localStorage.getItem("arena_device_uuid");
       if (!uuid) {
@@ -744,6 +740,33 @@
       return uuid;
     }
     const DEVICE_UUID = getDeviceUUID();
+
+    function getDeviceSessionLockKey(targetRoomId) {
+      return `arena_device_badge_${DEVICE_UUID}_${targetRoomId}`;
+    }
+
+    function getRoomSessionLockKey(targetRoomId) {
+      return `arena_locked_badge_${targetRoomId}`;
+    }
+
+    function getLockedBadgeForDeviceInRoom(targetRoomId) {
+      return (
+        localStorage.getItem(getDeviceSessionLockKey(targetRoomId)) ||
+        localStorage.getItem(getRoomSessionLockKey(targetRoomId)) ||
+        null
+      );
+    }
+
+    function setLockedBadgeForDeviceInRoom(targetRoomId, badgeId) {
+      localStorage.setItem(getDeviceSessionLockKey(targetRoomId), badgeId);
+      localStorage.setItem(getRoomSessionLockKey(targetRoomId), badgeId);
+    }
+
+    function clearSessionLocksForRoom(targetRoomId) {
+      localStorage.removeItem(getDeviceSessionLockKey(targetRoomId));
+      localStorage.removeItem(getRoomSessionLockKey(targetRoomId));
+      localStorage.removeItem("arena_eliminated_" + targetRoomId);
+    }
 
     // ==================== SUPPLY DROP CATALOG METADATA ====================
     const SUPPLY_CATALOG = {
@@ -841,7 +864,7 @@
     let myAnnouncements = [];
     let unreadCommsCount = 0;
 
-    let activeManhunt = null; // { targetId, targetName, targetDistrict, targetLat, targetLng, triggeredAtMs }
+    let activeManhunt = null;
     let myLat = null;
     let myLng = null;
     let myAccuracy = null;
@@ -860,7 +883,6 @@
     let unsubArena = null;
     let unsubPlayers = null;
     let unsubAnnouncements = null;
-    let unsubLogs = null;
 
     // ==================== MANDATORY LOCKED-ON AUDIO & HAPTICS ====================
     let audioCtx = null;
@@ -1186,7 +1208,6 @@
       if (!force && now - lastGpsPushMs < 10000) return;
       lastGpsPushMs = now;
 
-      // If Ghost Cloak is active, mask coordinates from Firestore
       const cloaked = isGhostCloaked(myPlayerData);
 
       if (isSandbox) {
@@ -1246,8 +1267,7 @@
           updateManhuntRadarUI();
           updateNearestRivalRadarUI();
         },
-        (err) => {
-          console.warn("Geolocation error:", err);
+        () => {
           gpsEl.textContent = "TAP TO ENABLE";
           gpsEl.className = "text-[11px] font-mono font-bold text-red-400 leading-tight mt-0.5";
         },
@@ -1303,11 +1323,9 @@
       const isAlive = myPlayerData.status === "ALIVE";
       const isGameActive = arenaData.status === "GAME_ACTIVE";
 
-      // 1. Loud Tracker Siren Check
       const sirenActive = isGameActive && isAlive && typeof myPlayerData.sirenUntilMs === "number" && myPlayerData.sirenUntilMs > now;
       syncSirenLoop(sirenActive);
 
-      // 2. Scanner Jam Check (Personal Weapon Jam OR Global EMP Jammer by another player)
       const personalJam = typeof myPlayerData.weaponJamUntilMs === "number" && myPlayerData.weaponJamUntilMs > now;
       const globalEmp =
         typeof arenaData.empJamUntilMs === "number" &&
@@ -1319,6 +1337,9 @@
       const qrWrapper = document.getElementById("qrReaderWrapper");
 
       if (isScannerJammed) {
+        if (scannerRunning) {
+          stopQrScanner();
+        }
         const jamExpiry = Math.max(
           personalJam ? myPlayerData.weaponJamUntilMs : 0,
           globalEmp ? arenaData.empJamUntilMs : 0
@@ -1334,7 +1355,6 @@
         qrWrapper.classList.remove("hidden");
       }
 
-      // 3. Countdown Curse Check (Auto-Eliminate at 00:00 if still active)
       if (isGameActive && isAlive && typeof myPlayerData.curseUntilMs === "number" && myPlayerData.curseUntilMs > 0) {
         if (myPlayerData.curseUntilMs <= now && !curseTriggerInFlight) {
           curseTriggerInFlight = true;
@@ -1342,7 +1362,6 @@
         }
       }
 
-      // 4. Build Active Buffs/Traps Strip
       const pills = [];
       if (isGameActive && isAlive) {
         if (typeof myPlayerData.shieldUntilMs === "number" && myPlayerData.shieldUntilMs > now) {
@@ -1443,6 +1462,77 @@
       }
     }
 
+    // ==================== ARENA TRIBUTES & STATUS LIST RENDERER ====================
+    function renderArenaTributesList() {
+      const listEl = document.getElementById("arenaTributesList");
+      const summaryEl = document.getElementById("rosterSummaryBadge");
+      if (!listEl) return;
+
+      const tributes = Array.from(allPlayersMap.values());
+      const aliveCount = tributes.filter((p) => p.status === "ALIVE").length;
+      if (summaryEl) {
+        summaryEl.textContent = `${aliveCount} ALIVE / ${tributes.length} TOTAL`;
+      }
+
+      if (tributes.length === 0) {
+        listEl.innerHTML = `<div class="text-zinc-500 font-mono text-xs italic py-2">No tributes registered yet.</div>`;
+        return;
+      }
+
+      // Sort ALIVE tributes first, then FALLEN
+      tributes.sort((a, b) => {
+        if (a.status === b.status) return (a.id || "").localeCompare(b.id || "");
+        return a.status === "ALIVE" ? -1 : 1;
+      });
+
+      listEl.innerHTML = tributes
+        .map((p) => {
+          const isAlive = p.status === "ALIVE";
+          const isMe = p.id === myPlayerId;
+          const districtText = p.district || "District Unassigned";
+          const killsNum = Number(p.kills || 0);
+
+          return `
+            <div class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border ${
+              isMe
+                ? "bg-gold/10 border-gold/50"
+                : isAlive
+                  ? "bg-zinc-950/90 border-zinc-800"
+                  : "bg-red-950/20 border-red-900/40 opacity-75"
+            }">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="font-display text-sm font-bold ${isAlive ? "text-white" : "text-zinc-400 line-through"} truncate">
+                    ${escapeHtml(p.name || "Tribute")}
+                  </span>
+                  <span class="text-[10px] font-mono px-1.5 py-0.2 rounded bg-zinc-800 text-zinc-300">
+                    ${escapeHtml(p.id || "")}
+                  </span>
+                  ${isMe ? `<span class="text-[10px] font-mono px-1.5 py-0.2 rounded bg-gold text-black font-bold">YOU</span>` : ""}
+                </div>
+                <div class="text-[11px] font-mono text-gold/85 truncate mt-0.5">
+                  ${escapeHtml(districtText)}
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="text-[11px] font-mono font-bold text-amber-300" title="Eliminations">
+                  ⚔️ ${killsNum}
+                </span>
+                <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full uppercase ${
+                  isAlive
+                    ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40"
+                    : "bg-red-600/25 text-red-300 border border-red-500/40"
+                }">
+                  ${isAlive ? "ALIVE" : "FALLEN"}
+                </span>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
     // ==================== UI & HUD STATE RENDERING ====================
     function showLoginError(msg) {
       const box = document.getElementById("loginErrorBox");
@@ -1452,6 +1542,29 @@
 
     function hideLoginError() {
       document.getElementById("loginErrorBox").classList.add("hidden");
+    }
+
+    function updateCameraToggleButtonUI() {
+      const btn = document.getElementById("toggleCameraBtn");
+      const dot = document.getElementById("camIndicatorDot");
+      const readerEl = document.getElementById("qr-reader");
+      const standbyOverlay = document.getElementById("cameraStandbyOverlay");
+
+      if (!btn) return;
+
+      if (scannerRunning) {
+        btn.textContent = "STOP CAMERA";
+        btn.className = "px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-500 active:scale-[0.98] text-white font-display font-bold text-xs uppercase tracking-wider transition shrink-0";
+        if (dot) dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping shrink-0";
+        if (readerEl) readerEl.classList.remove("hidden");
+        if (standbyOverlay) standbyOverlay.classList.add("hidden");
+      } else {
+        btn.textContent = "START CAMERA";
+        btn.className = "px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-black font-display font-bold text-xs uppercase tracking-wider transition shrink-0";
+        if (dot) dot.className = "w-2.5 h-2.5 rounded-full bg-zinc-600 shrink-0";
+        if (readerEl) readerEl.classList.add("hidden");
+        if (standbyOverlay) standbyOverlay.classList.remove("hidden");
+      }
     }
 
     function renderHUDState() {
@@ -1473,14 +1586,12 @@
       fallenSec.classList.add("hidden");
       endedSec.classList.add("hidden");
 
-      // Toggle Global Gamemaker Manual Kill Override Card
       if (status === "GAME_ACTIVE" && isAlive && allowManualKill) {
         manualKillCard.classList.remove("hidden");
       } else {
         manualKillCard.classList.add("hidden");
       }
 
-      // Toggle Single-Use Sponsor Assassination Dossier Card
       if (status === "GAME_ACTIVE" && isAlive && myPlayerData.dossierTargetId) {
         dossierKillCard.classList.remove("hidden");
         const targetObj = allPlayersMap.get(myPlayerData.dossierTargetId);
@@ -1498,7 +1609,7 @@
       } else if (status === "GAME_ACTIVE") {
         if (isAlive) {
           activeHuntSec.classList.remove("hidden");
-          startQrScanner();
+          updateCameraToggleButtonUI();
         } else {
           stopQrScanner();
           fallenSec.classList.remove("hidden");
@@ -1531,17 +1642,36 @@
         }
       }
 
+      renderArenaTributesList();
       renderActiveEffectsAndTimers();
     }
 
-    // ==================== CAMERA QR SCANNER (html5-qrcode) ====================
+    // ==================== MANUAL CAMERA TOGGLE (NO AUTO-START) ====================
     async function startQrScanner() {
       if (scannerRunning) return;
+      if (!arenaData || arenaData.status !== "GAME_ACTIVE" || !myPlayerData || myPlayerData.status !== "ALIVE") {
+        showScanFeedback("Scanner can only be started during an active match while alive.", "error");
+        return;
+      }
+
+      const now = Date.now();
+      const personalJam = typeof myPlayerData.weaponJamUntilMs === "number" && myPlayerData.weaponJamUntilMs > now;
+      const globalEmp =
+        typeof arenaData.empJamUntilMs === "number" &&
+        arenaData.empJamUntilMs > now &&
+        arenaData.empSourceId !== myPlayerId;
+      if (personalJam || globalEmp) {
+        showScanFeedback("SCANNER JAMMED: Cannot activate camera while jammed!", "error");
+        return;
+      }
+
       try {
         if (!html5QrCode) {
           html5QrCode = new Html5Qrcode("qr-reader");
         }
         scannerRunning = true;
+        updateCameraToggleButtonUI();
+
         await html5QrCode.start(
           { facingMode: "environment" },
           {
@@ -1554,17 +1684,27 @@
         );
       } catch (err) {
         scannerRunning = false;
-        showScanFeedback("Camera permission needed or unavailable. Tap RESET CAM after allowing camera.", "error");
+        updateCameraToggleButtonUI();
+        showScanFeedback("Camera permission needed or unavailable. Tap START CAMERA after granting permission.", "error");
       }
     }
 
     async function stopQrScanner() {
-      if (!html5QrCode || !scannerRunning) return;
+      scannerRunning = false;
+      updateCameraToggleButtonUI();
+      if (!html5QrCode) return;
       try {
         await html5QrCode.stop();
-      } catch (e) {
-      } finally {
-        scannerRunning = false;
+      } catch (e) {}
+    }
+
+    async function toggleCamera() {
+      unlockAudioContext();
+      if (scannerRunning) {
+        await stopQrScanner();
+        showScanFeedback("Camera stopped.", "info");
+      } else {
+        await startQrScanner();
       }
     }
 
@@ -1614,9 +1754,6 @@
       }
     }
 
-    // Dual-mode QR parser:
-    // 1) ARENA|<roomId>|<targetPlayerId>|<secret>
-    // 2) DROP|<roomId>|<dropId>|<secret>
     async function onQrCodeScanned(decodedText) {
       if (scanCooldown) return;
       scanCooldown = true;
@@ -1766,7 +1903,6 @@
 
         playAnnouncementNotificationSound(meta.category === "TRAP" ? "TRAP" : "SUPPLY", "SPECIFIC");
 
-        // Trigger Self-Bounty Manhunt Announcement if the player hit the Self-Bounty Trap
         if (claimedItemType === "SELF_BOUNTY") {
           await addDoc(collection(db, "arenas", roomId, "announcements"), {
             title: "TRAP TRIGGERED: SELF-BOUNTY",
@@ -1783,14 +1919,12 @@
           });
         }
 
-        // Write Audit Log
         await addDoc(collection(db, "arenas", roomId, "logs"), {
           message: `${myPlayerData.name} opened a ${isMysteryCrate ? "Mystery Crate" : "Supply Drop"} (${meta.name})`,
           type: "SUPPLY",
           timestamp: serverTimestamp()
         });
 
-        // Show Dramatic Reveal Modal
         showSupplyRevealModal(meta, isMysteryCrate, dossierAssignedTarget);
         showScanFeedback(`CLAIMED: ${meta.name.toUpperCase()}`, "success");
       } catch (err) {
@@ -1961,7 +2095,6 @@
 
           const txNow = Date.now();
 
-          // Check Aegis Immunity Shield on target
           if (typeof targetObj.shieldUntilMs === "number" && targetObj.shieldUntilMs > txNow) {
             deflectedReason = `SHIELD DEFLECTED! ${targetObj.name} is protected by an Aegis Immunity Shield!`;
             tx.update(targetRef, {
@@ -1970,7 +2103,6 @@
             return;
           }
 
-          // Check Phoenix Med-Kit auto-revive on target
           if (targetObj.hasPhoenixMedkit) {
             deflectedReason = `PHOENIX MED-KIT TRIGGERED! ${targetObj.name} survived the hit and gained a 20s sprint shield!`;
             tx.update(targetRef, {
@@ -1984,14 +2116,12 @@
           eliminatedTargetName = targetObj.name;
           hunterName = hunterObj.name;
 
-          // Mark target DEAD
           tx.update(targetRef, {
             status: "DEAD",
             eliminatedBy: myPlayerId,
             eliminatedAt: serverTimestamp()
           });
 
-          // Credit kill to hunter, purge Countdown Curse if active, and consume Dossier if used
           const hunterUpdates = {
             kills: (hunterObj.kills || 0) + 1,
             curseUntilMs: null
@@ -2002,7 +2132,6 @@
           }
           tx.update(hunterRef, hunterUpdates);
 
-          // Check if this leaves exactly 1 survivor -> Auto-Victory!
           const otherAlive = Array.from(allPlayersMap.values()).filter(
             (p) => p.status === "ALIVE" && p.id !== targetId
           );
@@ -2034,7 +2163,6 @@
           return;
         }
 
-        // Write Name-Only Kill Feed Audit Log
         await addDoc(collection(db, "arenas", roomId, "logs"), {
           message: `${hunterName} eliminated ${eliminatedTargetName}`,
           type: "KILL",
@@ -2228,7 +2356,6 @@
         return;
       }
 
-      // 1. Arena Document Listener
       const arenaRef = doc(db, "arenas", roomId);
       unsubArena = onSnapshot(arenaRef, (snap) => {
         if (!snap.exists()) {
@@ -2238,17 +2365,14 @@
         }
         arenaData = snap.data();
 
-        // When Gamemaker resets the Arena to REGISTRATION_OPEN, clear session locks for a fresh match
         if (arenaData.status === "REGISTRATION_OPEN") {
-          localStorage.removeItem("arena_eliminated_" + roomId);
-          localStorage.removeItem("arena_locked_badge_" + roomId);
+          clearSessionLocksForRoom(roomId);
           refreshLoginLockBanner();
         }
 
         renderHUDState();
       });
 
-      // 2. Players Roster & Session Watchdog Listener
       const playersCol = collection(db, "arenas", roomId, "players");
       unsubPlayers = onSnapshot(playersCol, (snap) => {
         const updatedMap = new Map();
@@ -2268,7 +2392,6 @@
           return;
         }
 
-        // Detect Shield / Med-Kit Deflection Alert on myself
         if (typeof me.lastDeflectedAtMs === "number" && me.lastDeflectedAtMs > prevDeflectedAtMs) {
           if (prevDeflectedAtMs !== 0) {
             triggerVibration([400, 100, 400]);
@@ -2277,7 +2400,6 @@
           prevDeflectedAtMs = me.lastDeflectedAtMs;
         }
 
-        // Detect any tribute transitioning from ALIVE -> DEAD
         if (initialPlayersLoaded) {
           updatedMap.forEach((player, pid) => {
             const prev = previousStatuses.get(pid);
@@ -2315,7 +2437,6 @@
         renderHUDState();
       });
 
-      // 3. Targeted Announcements, Manhunt Pings & MANHUNT_CANCEL Listener
       const annQuery = query(
         collection(db, "arenas", roomId, "announcements"),
         orderBy("createdAt", "desc"),
@@ -2369,7 +2490,6 @@
                 badge.classList.remove("hidden");
               }
             } else if (!resolvedInitialManhunt) {
-              // Ordered newest -> oldest: respect MANHUNT_CANCEL before any older MANHUNT
               if (data.type === "MANHUNT_CANCEL") {
                 activeManhunt = null;
                 resolvedInitialManhunt = true;
@@ -2399,46 +2519,20 @@
         }
         renderCommsHistory();
       });
-
-      // 4. Live Audit Logs Listener
-      const logsQuery = query(
-        collection(db, "arenas", roomId, "logs"),
-        orderBy("timestamp", "desc"),
-        limit(12)
-      );
-      unsubLogs = onSnapshot(logsQuery, (snap) => {
-        const listEl = document.getElementById("recentLogsList");
-        if (snap.empty) {
-          listEl.innerHTML = `<div class="text-zinc-500 italic">No arena events recorded yet...</div>`;
-          return;
-        }
-        const items = [];
-        snap.forEach((docSnap) => {
-          const d = docSnap.data();
-          items.push(`
-            <div class="flex items-start gap-2 py-1 border-b border-zinc-800/60 last:border-none">
-              <span class="text-gold">▸</span>
-              <span class="text-zinc-200">${escapeHtml(d.message || "")}</span>
-            </div>
-          `);
-        });
-        listEl.innerHTML = items.join("");
-      });
     }
 
     function detachAllListeners() {
       if (unsubArena) { unsubArena(); unsubArena = null; }
       if (unsubPlayers) { unsubPlayers(); unsubPlayers = null; }
       if (unsubAnnouncements) { unsubAnnouncements(); unsubAnnouncements = null; }
-      if (unsubLogs) { unsubLogs(); unsubLogs = null; }
       if (effectTickInterval) { clearInterval(effectTickInterval); effectTickInterval = null; }
       syncSirenLoop(false);
     }
 
-    // ==================== LOGIN / STRICT 1-BADGE-PER-SESSION BINDING ====================
+    // ==================== LOGIN / STRICT 1-DEVICE-TO-1-BADGE LOCK ====================
     function refreshLoginLockBanner() {
       const currentRoom = document.getElementById("roomInput").value.trim().toUpperCase();
-      const lockedBadge = currentRoom ? localStorage.getItem("arena_locked_badge_" + currentRoom) : null;
+      const lockedBadge = currentRoom ? getLockedBadgeForDeviceInRoom(currentRoom) : null;
       const notice = document.getElementById("sessionLockNotice");
       if (lockedBadge) {
         document.getElementById("sessionLockedBadgeLabel").textContent = lockedBadge;
@@ -2467,17 +2561,16 @@
 
       try {
         const wasEliminatedHere = localStorage.getItem("arena_eliminated_" + rawRoom) === "true";
-        const lockedBadgeForRoom = localStorage.getItem("arena_locked_badge_" + rawRoom);
+        const lockedBadgeForDevice = getLockedBadgeForDeviceInRoom(rawRoom);
 
         if (isSandbox) {
           const state = loadSandboxState();
           if (state.arena.status === "REGISTRATION_OPEN") {
-            localStorage.removeItem("arena_eliminated_" + rawRoom);
-            localStorage.removeItem("arena_locked_badge_" + rawRoom);
+            clearSessionLocksForRoom(rawRoom);
           } else {
-            if (lockedBadgeForRoom && lockedBadgeForRoom !== rawBadge) {
+            if (lockedBadgeForDevice && lockedBadgeForDevice !== rawBadge) {
               throw new Error(
-                `SESSION DEVICE LOCK: This phone is already locked to Badge ID ${lockedBadgeForRoom} for ${rawRoom} and cannot switch to ${rawBadge}.`
+                `SESSION DEVICE LOCK: This phone is already locked to Badge ID ${lockedBadgeForDevice} for ${rawRoom} and cannot switch to ${rawBadge} during this game session.`
               );
             }
             if (wasEliminatedHere) {
@@ -2510,15 +2603,12 @@
 
             const aData = arenaSnap.data();
 
-            // If Gamemaker reopened registration for a new match, lift previous session locks
             if (aData.status === "REGISTRATION_OPEN") {
-              localStorage.removeItem("arena_eliminated_" + rawRoom);
-              localStorage.removeItem("arena_locked_badge_" + rawRoom);
+              clearSessionLocksForRoom(rawRoom);
             } else {
-              // Enforce strict 1-device-to-1-badge lock for the entire active/ended game session
-              if (lockedBadgeForRoom && lockedBadgeForRoom !== rawBadge) {
+              if (lockedBadgeForDevice && lockedBadgeForDevice !== rawBadge) {
                 throw new Error(
-                  `SESSION DEVICE LOCK: This device is locked to Badge ID ${lockedBadgeForRoom} for ${rawRoom}. You cannot switch to ${rawBadge} during this game session.`
+                  `SESSION DEVICE LOCK: This device is locked to Badge ID ${lockedBadgeForDevice} for ${rawRoom}. You cannot switch to ${rawBadge} during this game session.`
                 );
               }
               if (wasEliminatedHere) {
@@ -2534,7 +2624,7 @@
 
             if (pData.status === "DEAD") {
               localStorage.setItem("arena_eliminated_" + rawRoom, "true");
-              localStorage.setItem("arena_locked_badge_" + rawRoom, rawBadge);
+              setLockedBadgeForDeviceInRoom(rawRoom, rawBadge);
               throw new Error(`ELIMINATED TRIBUTE: ${pData.name} has already fallen and cannot enter the Arena.`);
             }
 
@@ -2553,14 +2643,17 @@
           localStorage.removeItem("arena_eliminated_" + rawRoom);
         }
 
-        // Lock this device to this Badge ID for the entire game session in this Arena
-        localStorage.setItem("arena_locked_badge_" + rawRoom, rawBadge);
+        // Persist device-bound session lock so this phone cannot switch to another badge in this game session
+        setLockedBadgeForDeviceInRoom(rawRoom, rawBadge);
         localStorage.setItem("arena_active_session", JSON.stringify({ roomId, myPlayerId }));
         refreshLoginLockBanner();
 
         document.getElementById("hudRoomTag").textContent = roomId;
         document.getElementById("loginView").classList.add("hidden");
         document.getElementById("hudView").classList.remove("hidden");
+
+        // Ensure camera starts in manual OFF state (never auto-started)
+        await stopQrScanner();
 
         startGpsTracking();
         attachRealtimeListeners();
@@ -2597,10 +2690,7 @@
       }
     });
 
-    document.getElementById("restartCameraBtn").addEventListener("click", async () => {
-      await stopQrScanner();
-      await startQrScanner();
-    });
+    document.getElementById("toggleCameraBtn").addEventListener("click", toggleCamera);
 
     document.getElementById("gpsRetryBtn").addEventListener("click", () => {
       startGpsTracking();
