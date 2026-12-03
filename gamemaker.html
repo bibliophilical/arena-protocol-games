@@ -3,17 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CAPITOL COMMAND // Gamemaker Terminal</title>
+    <title>ARENA // CAPITOL COMMAND — GAMEMAKER TERMINAL</title>
 
-    <!-- Tailwind CSS -->
+    <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
 
-    <!-- Google Fonts: Orbitron, Inter, JetBrains Mono -->
+    <!-- Google Fonts: Chakra Petch, Inter, JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 
-    <!-- QRCode.js for crisp scannable shirt badges -->
+    <!-- QRCode.js CDN -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
     <script>
@@ -22,16 +22,16 @@
             theme: {
                 extend: {
                     fontFamily: {
-                        display: ['Orbitron', 'sans-serif'],
+                        display: ['Chakra Petch', 'sans-serif'],
                         sans: ['Inter', 'sans-serif'],
                         mono: ['JetBrains Mono', 'monospace'],
                     },
                     colors: {
-                        obsidian: '#060911',
-                        panel: '#0d1322',
-                        edge: '#1c273f',
+                        obsidian: '#09090b',
+                        panel: '#121216',
+                        edge: '#27272a',
                         gold: '#eab308',
-                        crimson: '#ef4444',
+                        crimson: '#dc2626',
                         emerald: '#10b981',
                         cyan: '#06b6d4',
                         whisper: '#a855f7',
@@ -43,29 +43,30 @@
 
     <style>
         body {
-            background-color: #060911;
-            color: #e2e8f0;
+            background-color: #09090b;
+            color: #e4e4e7;
         }
-        .bg-capitol-grid {
-            background-size: 32px 32px;
+        .bg-tactical-grid {
+            background-size: 28px 28px;
             background-image:
-                linear-gradient(to right, rgba(28, 39, 63, 0.35) 1px, transparent 1px),
-                linear-gradient(to bottom, rgba(28, 39, 63, 0.35) 1px, transparent 1px);
+                linear-gradient(to right, rgba(39, 39, 42, 0.35) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(39, 39, 42, 0.35) 1px, transparent 1px);
         }
         .qr-box img, .qr-box canvas {
             margin: 0 auto;
             display: block;
         }
 
-        /* Print Stylesheet: Prints ONLY the cut-out QR shirt badges */
+        /* Dedicated @media print layout for either Tribute Shirt Badges or Supply Drop Cards */
         @media print {
             body * {
                 visibility: hidden !important;
             }
-            #print-sheet-container, #print-sheet-container * {
+            body.print-mode-tributes #tribute-print-sheet,
+            body.print-mode-tributes #tribute-print-sheet * {
                 visibility: visible !important;
             }
-            #print-sheet-container {
+            body.print-mode-tributes #tribute-print-sheet {
                 position: absolute !important;
                 left: 0 !important;
                 top: 0 !important;
@@ -76,7 +77,24 @@
                 padding: 16px !important;
                 background: #ffffff !important;
             }
-            .badge-print-card {
+
+            body.print-mode-drops #drops-print-sheet,
+            body.print-mode-drops #drops-print-sheet * {
+                visibility: visible !important;
+            }
+            body.print-mode-drops #drops-print-sheet {
+                position: absolute !important;
+                left: 0 !important;
+                top: 0 !important;
+                width: 100% !important;
+                display: grid !important;
+                grid-template-columns: repeat(2, 1fr) !important;
+                gap: 16px !important;
+                padding: 16px !important;
+                background: #ffffff !important;
+            }
+
+            .print-cutout-card {
                 border: 3px solid #000000 !important;
                 border-radius: 12px !important;
                 padding: 16px !important;
@@ -85,29 +103,27 @@
                 page-break-inside: avoid !important;
                 text-align: center !important;
             }
-            .badge-print-card * {
+            .print-cutout-card * {
                 color: #000000 !important;
             }
         }
     </style>
 </head>
-<body class="bg-capitol-grid min-h-screen flex flex-col font-sans antialiased selection:bg-gold/30 selection:text-gold">
+<body class="bg-tactical-grid min-h-screen flex flex-col font-sans antialiased selection:bg-gold/30 selection:text-gold print-mode-tributes">
 
-    <!-- ==================== TOAST NOTIFICATION STACK ==================== -->
+    <!-- ==================== TOAST FEEDBACK STACK ==================== -->
     <div id="toast-stack" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
 
-    <!-- ==================== PHASE & ACTION CONFIRMATION MODAL ==================== -->
+    <!-- ==================== CONFIRMATION MODAL ==================== -->
     <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-sm">
         <div class="max-w-md w-full bg-panel border-2 border-gold/60 rounded-2xl p-6 shadow-2xl space-y-4">
             <div class="flex items-center gap-2.5 text-gold">
                 <span class="w-2.5 h-2.5 rounded-full bg-gold animate-ping"></span>
-                <h3 id="confirm-modal-title" class="font-display text-base font-bold uppercase tracking-wider">CONFIRM DIRECTIVE</h3>
+                <h3 id="confirm-modal-title" class="font-display text-lg font-bold uppercase tracking-wider">CONFIRM DIRECTIVE</h3>
             </div>
-            <p id="confirm-modal-body" class="text-sm text-slate-300 leading-relaxed">
-                Confirm arena phase transition?
-            </p>
+            <p id="confirm-modal-body" class="text-sm text-zinc-300 leading-relaxed">Confirm action?</p>
             <div class="flex justify-end gap-3 pt-2">
-                <button type="button" onclick="resolveConfirmModal(false)" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-mono text-xs font-bold transition">
+                <button type="button" onclick="resolveConfirmModal(false)" class="px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-mono text-xs font-bold transition">
                     CANCEL
                 </button>
                 <button type="button" id="confirm-modal-ok" onclick="resolveConfirmModal(true)" class="px-5 py-2.5 rounded-xl bg-gold hover:bg-amber-400 text-obsidian font-mono text-xs font-bold transition">
@@ -117,19 +133,19 @@
         </div>
     </div>
 
-    <!-- ==================== QR BADGE INSPECT MODAL ==================== -->
+    <!-- ==================== QR INSPECT MODAL ==================== -->
     <div id="qr-inspect-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-sm" onclick="closeQrInspect()">
         <div class="max-w-sm w-full bg-panel border-2 border-gold rounded-2xl p-6 text-center shadow-2xl space-y-4" onclick="event.stopPropagation()">
-            <p class="font-mono text-[10px] tracking-[0.25em] text-gold uppercase">CAPITOL BADGE CREDENTIAL</p>
-            <h3 id="inspect-tribute-name" class="font-display text-xl font-bold text-white uppercase">TRIBUTE NAME</h3>
-            <p id="inspect-tribute-district" class="font-mono text-xs text-slate-400">DISTRICT</p>
+            <p id="inspect-kicker" class="font-mono text-[10px] tracking-[0.25em] text-gold uppercase">CAPITOL CREDENTIAL</p>
+            <h3 id="inspect-title" class="font-display text-xl font-bold text-white uppercase">TITLE</h3>
+            <p id="inspect-subtitle" class="font-mono text-xs text-zinc-400">SUBTITLE</p>
             <div class="bg-white p-4 rounded-2xl inline-block mx-auto shadow-inner">
                 <div id="inspect-qr-canvas" class="qr-box"></div>
             </div>
             <div class="p-3 rounded-xl bg-obsidian border border-edge font-mono text-xs space-y-1">
-                <p class="text-gold font-bold" id="inspect-badge-id">TRB-001</p>
-                <p class="text-slate-400 text-[11px]" id="inspect-secret-code">SECRET: XXXXXX</p>
-                <p class="text-slate-500 text-[10px] break-all" id="inspect-payload">ARENA|ARENA-01|TRB-001|XXXXXX</p>
+                <p class="text-gold font-bold" id="inspect-code-line">TRB-001</p>
+                <p class="text-zinc-200 text-xs font-bold" id="inspect-secret-line">KEY: XXXXXX</p>
+                <p class="text-zinc-500 text-[10px] break-all" id="inspect-payload-line">ARENA|ARENA-01|TRB-001|XXXXXX</p>
             </div>
             <button type="button" onclick="closeQrInspect()" class="w-full py-2.5 rounded-xl bg-gold hover:bg-amber-400 text-obsidian font-mono text-xs font-bold uppercase transition">
                 CLOSE
@@ -138,79 +154,70 @@
     </div>
 
     <!-- ========================================================================= -->
-    <!-- 1. TOP HEADER BAR ("CAPITOL COMMAND // GAMEMAKER TERMINAL")               -->
+    <!-- 1. TOP HEADER BAR                                                         -->
     <!-- ========================================================================= -->
     <header class="sticky top-0 z-30 bg-obsidian/95 backdrop-blur-md border-b border-edge">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
-            <!-- Brand & Live Connection Badge -->
             <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-gold to-amber-600 flex items-center justify-center text-obsidian font-display font-black text-lg shadow-lg shadow-gold/20 shrink-0">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-gold to-amber-600 flex items-center justify-center text-obsidian font-display font-extrabold text-lg shadow-lg shadow-gold/20 shrink-0">
                     CC
                 </div>
                 <div>
                     <div class="flex flex-wrap items-center gap-2">
-                        <h1 class="font-display text-sm sm:text-base md:text-lg font-extrabold tracking-wider text-white">
+                        <h1 class="font-display text-base sm:text-lg md:text-xl font-bold tracking-wider text-white">
                             CAPITOL COMMAND // GAMEMAKER TERMINAL
                         </h1>
                         <span id="conn-pill" class="px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold bg-gold/15 text-gold border border-gold/40">
-                            CONNECTING...
+                            INITIALIZING...
                         </span>
                     </div>
-                    <p class="font-mono text-[11px] text-slate-400">REAL-TIME ARENA TELEMETRY &amp; SHIRT QR BADGE FACTORY</p>
+                    <p class="font-mono text-[11px] text-zinc-400">QR BADGE FACTORY, SUPPLY CRATES, LIVE GPS RADAR &amp; BROADCASTS</p>
                 </div>
             </div>
 
-            <!-- Room Switcher + Print & Reset Actions -->
-            <div class="flex flex-wrap items-center gap-2.5">
+            <div class="flex flex-wrap items-center gap-2">
                 <div class="flex items-center gap-1.5 bg-panel p-1.5 rounded-xl border border-edge">
-                    <label for="room-id-input" class="font-mono text-[11px] text-slate-400 pl-2 uppercase">ROOM:</label>
+                    <label for="room-id-input" class="font-mono text-[11px] text-zinc-400 pl-2 uppercase">ROOM:</label>
                     <input type="text" id="room-id-input" value="ARENA-01" maxlength="20" oninput="this.value = this.value.toUpperCase()" onkeydown="if(event.key==='Enter') connectArenaRoom()" class="w-28 sm:w-32 px-2.5 py-1.5 rounded-lg bg-obsidian border border-edge font-mono text-xs font-bold text-gold uppercase focus:outline-none focus:border-gold">
                     <button type="button" onclick="connectArenaRoom()" class="px-3 py-1.5 rounded-lg bg-gold hover:bg-amber-400 text-obsidian font-mono text-[11px] font-bold transition whitespace-nowrap">
-                        CONNECT / SWITCH ROOM
+                        SWITCH / LOAD ROOM
                     </button>
                 </div>
 
-                <button type="button" onclick="window.print()" class="px-3.5 py-2.5 rounded-xl bg-panel hover:bg-slate-800 border border-edge text-slate-200 font-mono text-[11px] font-bold transition whitespace-nowrap">
-                    PRINT SHIRT BADGES
-                </button>
-
-                <button type="button" onclick="promptResetArena()" class="px-3.5 py-2.5 rounded-xl bg-red-950/70 hover:bg-red-900/80 border border-crimson/50 text-crimson font-mono text-[11px] font-bold transition whitespace-nowrap">
+                <button type="button" onclick="promptResetArena()" class="px-3.5 py-2.5 rounded-xl bg-red-950/75 hover:bg-red-900/90 border border-crimson/50 text-crimson font-mono text-[11px] font-bold transition whitespace-nowrap">
                     RESET ARENA
                 </button>
             </div>
         </div>
     </header>
 
-    <!-- ==================== MAIN COMMAND WORKSPACE ==================== -->
+    <!-- ==================== MAIN GAMEMAKER WORKSPACE ==================== -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
 
         <!-- ===================================================================== -->
-        <!-- 2. ARENA LIFECYCLE PHASE CONTROL BAR (ISOLATED AT TOP BELOW HEADER)   -->
+        <!-- 2. TOP-LEVEL ARENA LIFECYCLE CONTROL BAR (BELOW HEADER, ABOVE CARDS)  -->
         <!-- ===================================================================== -->
         <section class="bg-panel border-2 border-edge rounded-2xl p-5 sm:p-6 shadow-2xl mb-8">
             <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                 <div>
                     <div class="flex items-center gap-2">
                         <span class="w-2 h-2 rounded-full bg-gold"></span>
-                        <h2 class="font-display text-xs sm:text-sm font-bold tracking-[0.2em] text-gold uppercase">
-                            ARENA LIFECYCLE CONTROL
+                        <h2 class="font-display text-sm font-bold tracking-[0.2em] text-gold uppercase">
+                            ARENA LIFECYCLE PHASE CONTROL
                         </h2>
                     </div>
-                    <p class="text-xs text-slate-400 mt-1">
-                        Isolated phase controls. Switching phases requires confirmation to prevent accidental taps during active gameplay.
+                    <p class="text-xs text-zinc-400 mt-1">
+                        Dedicated match phase controls. Confirmation required before switching phases.
                     </p>
                 </div>
 
-                <!-- 3 Distinct Stage Buttons -->
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 w-full lg:w-auto">
                     <button type="button" id="btn-phase-REGISTRATION_OPEN" onclick="promptPhaseChange('REGISTRATION_OPEN')" class="px-4 py-3 rounded-xl font-mono text-xs font-bold border transition flex items-center justify-center gap-2">
                         <span>1. OPEN REGISTRATION</span>
                     </button>
-
                     <button type="button" id="btn-phase-GAME_ACTIVE" onclick="promptPhaseChange('GAME_ACTIVE')" class="px-4 py-3 rounded-xl font-mono text-xs font-bold border transition flex items-center justify-center gap-2">
                         <span>2. LOCK QR &amp; START GAME</span>
                     </button>
-
                     <button type="button" id="btn-phase-ENDED" onclick="promptPhaseChange('ENDED')" class="px-4 py-3 rounded-xl font-mono text-xs font-bold border transition flex items-center justify-center gap-2">
                         <span>3. END GAME</span>
                     </button>
@@ -219,52 +226,42 @@
         </section>
 
         <!-- ===================================================================== -->
-        <!-- 3. 4-CARD ARENA SUMMARY GRID + VICTOR CROWNED BANNER                  -->
+        <!-- 3. FOUR SUMMARY TELEMETRY CARDS + VICTOR BANNER                       -->
         <!-- ===================================================================== -->
         <section class="space-y-4 mb-10">
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <!-- Card 1: Total Tributes -->
                 <div class="bg-panel border border-edge rounded-2xl p-5 shadow-lg">
                     <div class="flex items-center justify-between">
-                        <p class="font-mono text-[11px] font-bold text-slate-400 uppercase">TOTAL TRIBUTES</p>
-                        <span id="kpi-cap-badge" class="px-2 py-0.5 rounded bg-obsidian border border-edge font-mono text-[10px] text-gold font-bold">
-                            CAP: 30
-                        </span>
+                        <p class="font-mono text-[11px] font-bold text-zinc-400 uppercase">TOTAL TRIBUTES</p>
+                        <span id="kpi-cap-badge" class="px-2 py-0.5 rounded bg-obsidian border border-edge font-mono text-[10px] text-gold font-bold">CAP: 24</span>
                     </div>
-                    <p id="kpi-total" class="font-display text-3xl sm:text-4xl font-extrabold text-white mt-2">0</p>
+                    <p id="kpi-total" class="font-display text-3xl sm:text-4xl font-bold text-white mt-2">0</p>
                 </div>
 
-                <!-- Card 2: Alive Survivors -->
                 <div class="bg-panel border border-emerald/40 rounded-2xl p-5 shadow-lg">
                     <p class="font-mono text-[11px] font-bold text-emerald uppercase">ALIVE SURVIVORS</p>
-                    <p id="kpi-alive" class="font-display text-3xl sm:text-4xl font-extrabold text-emerald mt-2">0</p>
+                    <p id="kpi-alive" class="font-display text-3xl sm:text-4xl font-bold text-emerald mt-2">0</p>
                 </div>
 
-                <!-- Card 3: Fallen Tributes -->
                 <div class="bg-panel border border-crimson/40 rounded-2xl p-5 shadow-lg">
                     <p class="font-mono text-[11px] font-bold text-crimson uppercase">FALLEN TRIBUTES</p>
-                    <p id="kpi-dead" class="font-display text-3xl sm:text-4xl font-extrabold text-crimson mt-2">0</p>
+                    <p id="kpi-dead" class="font-display text-3xl sm:text-4xl font-bold text-crimson mt-2">0</p>
                 </div>
 
-                <!-- Card 4: Arena Phase -->
                 <div class="bg-panel border border-gold/40 rounded-2xl p-5 shadow-lg">
                     <p class="font-mono text-[11px] font-bold text-gold uppercase">ARENA PHASE</p>
-                    <p id="kpi-status" class="font-display text-base sm:text-lg font-extrabold text-gold mt-3 truncate">
-                        REGISTRATION_OPEN
-                    </p>
+                    <p id="kpi-status" class="font-display text-base sm:text-lg font-bold text-gold mt-3 truncate">REGISTRATION OPEN</p>
                 </div>
             </div>
 
-            <!-- Golden Victor Crowned Celebration Banner (Shown when ENDED & victor identified) -->
+            <!-- Golden Victor Banner -->
             <div id="victor-banner" class="hidden rounded-2xl bg-gradient-to-r from-amber-950/95 via-yellow-900/75 to-amber-950/95 border-2 border-gold p-5 sm:p-6 shadow-[0_0_50px_rgba(234,179,8,0.28)] flex flex-col sm:flex-row items-center justify-between gap-4">
                 <div class="text-center sm:text-left">
                     <p class="font-mono text-xs font-bold tracking-[0.25em] text-gold uppercase">THE GAMES HAVE ENDED // LAST TRIBUTE STANDING</p>
-                    <h2 class="font-display text-xl sm:text-2xl font-black text-white uppercase mt-1">
+                    <h2 class="font-display text-xl sm:text-2xl font-bold text-white uppercase mt-1">
                         VICTOR CROWNED: <span id="victor-banner-name" class="text-gold">TRIBUTE</span>
                     </h2>
-                    <p class="text-xs sm:text-sm text-amber-100/90 mt-1">
-                        All field terminals are locked and the global Victory Announcement has been broadcasted.
-                    </p>
+                    <p class="text-xs sm:text-sm text-amber-100/90 mt-1">All field terminals are locked and the global Victory Announcement has been broadcasted.</p>
                 </div>
                 <span class="px-4 py-2 rounded-xl bg-gold text-obsidian font-mono text-xs font-bold uppercase tracking-wider shrink-0">
                     CHAMPION CROWNED
@@ -273,17 +270,23 @@
         </section>
 
         <!-- ===================================================================== -->
-        <!-- 4. MAIN WORKSPACE NAVIGATION TABS (CLEARLY SEPARATED BELOW CARDS)     -->
+        <!-- 4. WORKSPACE NAVIGATION TABS (5 TABS, SEPARATED BELOW SUMMARY CARDS)    -->
         <!-- ===================================================================== -->
         <div class="pt-4 border-t border-edge/80 space-y-6">
-            <nav class="flex flex-wrap items-center gap-2.5 bg-panel p-2 rounded-2xl border border-edge">
-                <button type="button" id="tab-btn-roster" onclick="switchCommandTab('roster')" class="flex-1 sm:flex-initial px-5 py-3 rounded-xl font-mono text-xs font-bold bg-gold text-obsidian transition">
+            <nav class="flex flex-wrap items-center gap-2 bg-panel p-2 rounded-2xl border border-edge">
+                <button type="button" id="tab-btn-roster" onclick="switchTab('roster')" class="flex-1 sm:flex-initial px-4 py-3 rounded-xl font-mono text-xs font-bold bg-gold text-obsidian transition">
                     ROSTER &amp; QR FACTORY
                 </button>
-                <button type="button" id="tab-btn-announcement" onclick="switchCommandTab('announcement')" class="flex-1 sm:flex-initial px-5 py-3 rounded-xl font-mono text-xs font-bold text-slate-400 hover:text-white transition">
+                <button type="button" id="tab-btn-drops" onclick="switchTab('drops')" class="flex-1 sm:flex-initial px-4 py-3 rounded-xl font-mono text-xs font-bold text-zinc-400 hover:text-white transition">
+                    SUPPLY DROPS &amp; CRATES
+                </button>
+                <button type="button" id="tab-btn-radar" onclick="switchTab('radar')" class="flex-1 sm:flex-initial px-4 py-3 rounded-xl font-mono text-xs font-bold text-zinc-400 hover:text-white transition">
+                    GPS RADAR &amp; MANHUNT
+                </button>
+                <button type="button" id="tab-btn-comms" onclick="switchTab('comms')" class="flex-1 sm:flex-initial px-4 py-3 rounded-xl font-mono text-xs font-bold text-zinc-400 hover:text-white transition">
                     ANNOUNCEMENT
                 </button>
-                <button type="button" id="tab-btn-logs" onclick="switchCommandTab('logs')" class="flex-1 sm:flex-initial px-5 py-3 rounded-xl font-mono text-xs font-bold text-slate-400 hover:text-white transition">
+                <button type="button" id="tab-btn-logs" onclick="switchTab('logs')" class="flex-1 sm:flex-initial px-4 py-3 rounded-xl font-mono text-xs font-bold text-zinc-400 hover:text-white transition">
                     KILL FEED &amp; LOGS
                 </button>
             </nav>
@@ -292,32 +295,58 @@
             <!-- TAB 1: ROSTER & QR FACTORY                                        -->
             <!-- ================================================================= -->
             <section id="tab-panel-roster" class="space-y-6">
+
+                <!-- RESTORED REAL-TIME MANUAL KILL OVERRIDE CONTROL CARD -->
+                <div class="bg-panel border-2 border-gold/40 rounded-2xl p-5 shadow-xl flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div class="space-y-1">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-gold"></span>
+                            <h3 class="font-display text-sm sm:text-base font-bold text-white uppercase tracking-wider">
+                                MANUAL KILL OVERRIDE (SPONSOR CODE ENTRY)
+                            </h3>
+                            <span id="manual-kill-status-pill" class="px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold bg-zinc-800 text-zinc-400 border border-edge">
+                                LOCKED — QR SCAN ONLY
+                            </span>
+                        </div>
+                        <p class="text-xs text-zinc-400">
+                            Updates <code class="text-gold">arenas/{roomId}.allowManualKill</code> in real time. When unlocked, all alive tributes can type a target's Badge ID + Secret Key to eliminate them remotely.
+                        </p>
+                    </div>
+
+                    <button type="button" id="btn-toggle-manual-kill" onclick="toggleManualKillOverride()" role="switch" aria-checked="false" class="inline-flex items-center gap-3 px-4 py-3 rounded-xl bg-obsidian border border-edge hover:border-gold/60 transition self-start lg:self-auto shrink-0">
+                        <span id="manual-kill-track" class="relative inline-flex h-6 w-11 items-center rounded-full bg-zinc-700 transition-colors">
+                            <span id="manual-kill-thumb" class="inline-block h-4 w-4 transform rounded-full bg-white transition-transform translate-x-1"></span>
+                        </span>
+                        <span id="manual-kill-label" class="font-mono text-xs font-bold text-zinc-300">LOCKED</span>
+                    </button>
+                </div>
+
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
 
-                    <!-- Left Column: Quota Cap & QR Badge Factory (4 cols) -->
+                    <!-- Left Column: Quota Cap & Tribute QR Minting (4 cols) -->
                     <div class="lg:col-span-4 space-y-5">
-                        <!-- Max Tribute Quota Card -->
                         <div class="bg-panel border border-edge rounded-2xl p-5 shadow-xl space-y-3">
                             <div class="flex items-center justify-between">
-                                <h3 class="font-display text-xs font-bold text-white uppercase tracking-wider">TRIBUTE QUOTA CAP</h3>
-                                <span id="cap-counter-pill" class="font-mono text-xs font-bold text-gold">0 / 30</span>
+                                <h3 class="font-display text-sm font-bold text-white uppercase tracking-wider">MAX TRIBUTE CAP</h3>
+                                <span id="cap-counter-pill" class="font-mono text-xs font-bold text-gold">0 / 24</span>
                             </div>
                             <div class="flex gap-2">
-                                <input type="number" id="max-tributes-input" min="2" max="500" value="30" class="w-full px-3.5 py-2 rounded-xl bg-obsidian border border-edge font-mono text-sm font-bold text-white focus:outline-none focus:border-gold">
-                                <button type="button" onclick="updateMaxTributesCap()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-edge font-mono text-xs font-bold text-gold transition whitespace-nowrap">
+                                <input type="number" id="max-tributes-input" min="2" max="500" value="24" class="w-full px-3.5 py-2 rounded-xl bg-obsidian border border-edge font-mono text-sm font-bold text-white focus:outline-none focus:border-gold">
+                                <button type="button" onclick="updateMaxTributesCap()" class="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-edge font-mono text-xs font-bold text-gold transition whitespace-nowrap">
                                     SET CAP
                                 </button>
                             </div>
                         </div>
 
-                        <!-- QR Generator Factory Card -->
                         <div class="bg-panel border border-edge rounded-2xl p-5 shadow-xl relative overflow-hidden space-y-5">
-                            <!-- Strict Lock Overlay when status !== REGISTRATION_OPEN or cap reached -->
+                            <!-- Strict QR Lock Overlay -->
                             <div id="qr-factory-lock-overlay" class="hidden absolute inset-0 z-20 bg-obsidian/92 backdrop-blur-sm p-6 flex-col items-center justify-center text-center border-2 border-gold/50 rounded-2xl">
-                                <p class="font-mono text-xs font-bold text-gold uppercase tracking-widest mb-1">QR FACTORY FROZEN</p>
-                                <h4 id="qr-lock-headline" class="font-display text-base font-bold text-white uppercase">GAME IN PROGRESS</h4>
-                                <p id="qr-lock-subtext" class="text-xs text-slate-400 mt-1.5 mb-4 leading-relaxed">
-                                    No new QR badges can be created while the arena is locked.
+                                <span class="px-3 py-1 rounded-full bg-crimson/20 border border-crimson/50 font-mono text-[10px] font-bold text-crimson uppercase mb-2">
+                                    QR FACTORY LOCKED
+                                </span>
+                                <h4 id="qr-lock-headline" class="font-display text-lg font-bold text-white uppercase">MINTING DISABLED</h4>
+                                <p id="qr-lock-subtext" class="text-xs text-zinc-400 mt-1.5 mb-4 leading-relaxed">
+                                    No new tribute QR badges can be created while the arena is locked.
                                 </p>
                                 <button type="button" id="btn-unlock-reg-overlay" onclick="promptPhaseChange('REGISTRATION_OPEN')" class="px-4 py-2.5 rounded-xl bg-gold hover:bg-amber-400 text-obsidian font-mono text-xs font-bold transition">
                                     REOPEN REGISTRATION
@@ -325,50 +354,46 @@
                             </div>
 
                             <div>
-                                <h3 class="font-display text-sm font-bold text-white uppercase tracking-wider">MINT TRIBUTE QR BADGE</h3>
-                                <p class="text-xs text-slate-400 mt-0.5">Generates sequential IDs with cryptographic secrets.</p>
+                                <h3 class="font-display text-base font-bold text-white uppercase tracking-wider">MINT TRIBUTE QR BADGE</h3>
+                                <p class="text-xs text-zinc-400 mt-0.5">Sequential IDs (<code class="text-gold">TRB-001</code>) with 6-character Secret Keys printed on shirt badges.</p>
                             </div>
 
                             <div class="space-y-3">
                                 <div>
-                                    <label class="block font-mono text-[11px] text-slate-400 uppercase mb-1">Tribute Name *</label>
-                                    <input type="text" id="mint-name-input" maxlength="40" placeholder="e.g. Katniss Everdeen" onkeydown="if(event.key==='Enter') mintSingleTribute()" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-edge text-sm text-white placeholder-slate-600 focus:outline-none focus:border-gold">
+                                    <label class="block font-mono text-[11px] text-zinc-400 uppercase mb-1">Tribute Name *</label>
+                                    <input type="text" id="mint-name-input" maxlength="40" placeholder="e.g. Katniss Everdeen" onkeydown="if(event.key==='Enter') mintSingleTribute()" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-edge text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-gold">
                                 </div>
-                                <div>
-                                    <label class="block font-mono text-[11px] text-slate-400 uppercase mb-1">District / Squad (Optional)</label>
-                                    <input type="text" id="mint-district-input" maxlength="30" placeholder="e.g. District 12" onkeydown="if(event.key==='Enter') mintSingleTribute()" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-edge text-sm text-white placeholder-slate-600 focus:outline-none focus:border-gold">
-                                </div>
-                                <button type="button" onclick="mintSingleTribute()" class="w-full py-3 rounded-xl bg-gold hover:bg-amber-400 text-obsidian font-mono text-xs font-bold uppercase tracking-wider transition shadow-lg shadow-gold/20">
-                                    + ISSUE TRIBUTE QR BADGE
+                                <button type="button" id="btn-mint-single" onclick="mintSingleTribute()" class="w-full py-3 rounded-xl bg-gold hover:bg-amber-400 text-obsidian font-mono text-xs font-bold uppercase tracking-wider transition shadow-lg shadow-gold/20">
+                                    MINT TRIBUTE QR
                                 </button>
                             </div>
 
                             <div class="pt-4 border-t border-edge space-y-3">
-                                <h4 class="font-display text-xs font-bold text-slate-300 uppercase tracking-wider">BULK NUMBERED MINTING</h4>
+                                <h4 class="font-display text-xs font-bold text-zinc-300 uppercase tracking-wider">BULK GENERATOR</h4>
                                 <div class="flex gap-2">
-                                    <input type="number" id="bulk-count-input" min="1" max="50" value="4" class="w-24 px-3 py-2 rounded-xl bg-obsidian border border-edge font-mono text-sm font-bold text-white focus:outline-none focus:border-gold">
-                                    <button type="button" onclick="mintBulkTributes()" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-edge font-mono text-xs font-bold text-white transition">
-                                        MINT BATCH
+                                    <input type="number" id="bulk-count-input" min="1" max="50" value="6" class="w-24 px-3 py-2 rounded-xl bg-obsidian border border-edge font-mono text-sm font-bold text-white focus:outline-none focus:border-gold">
+                                    <button type="button" id="btn-mint-bulk" onclick="mintBulkTributes()" class="flex-1 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-edge font-mono text-xs font-bold text-white transition">
+                                        BULK MINT NUMBERED TRIBUTES
                                     </button>
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Right Column: Live Arena Roster Table (8 cols) -->
+                    <!-- Right Column: Live Tribute Roster (8 cols) -->
                     <div class="lg:col-span-8 bg-panel border border-edge rounded-2xl p-5 shadow-xl space-y-4">
                         <div class="flex flex-wrap items-center justify-between gap-3">
                             <div>
-                                <h3 class="font-display text-sm font-bold text-white uppercase tracking-wider">LIVE ARENA ROSTER</h3>
-                                <p class="text-xs text-slate-400">Monitor device bindings, unbind backup phones, or apply Gamemaker life overrides.</p>
+                                <h3 class="font-display text-base font-bold text-white uppercase tracking-wider">LIVE TRIBUTE ROSTER</h3>
+                                <p class="text-xs text-zinc-400">Active buffs/traps, device locks, secret keys, Sponsor Intel copy, and manual overrides.</p>
                             </div>
 
                             <div class="flex flex-wrap items-center gap-2">
-                                <input type="text" id="roster-search-input" oninput="renderRosterAndBadges()" placeholder="Search name or ID..." class="px-3 py-1.5 rounded-xl bg-obsidian border border-edge text-xs text-white placeholder-slate-500 focus:outline-none focus:border-gold">
+                                <input type="text" id="roster-search-input" oninput="renderRosterAndBadges()" placeholder="Search name or ID..." class="px-3 py-1.5 rounded-xl bg-obsidian border border-edge text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-gold">
                                 <div class="flex bg-obsidian p-1 rounded-xl border border-edge font-mono text-[11px]">
                                     <button type="button" id="filter-pill-ALL" onclick="setRosterStatusFilter('ALL')" class="px-2.5 py-1 rounded-lg bg-gold text-obsidian font-bold">ALL</button>
-                                    <button type="button" id="filter-pill-ALIVE" onclick="setRosterStatusFilter('ALIVE')" class="px-2.5 py-1 rounded-lg text-slate-400">ALIVE</button>
-                                    <button type="button" id="filter-pill-DEAD" onclick="setRosterStatusFilter('DEAD')" class="px-2.5 py-1 rounded-lg text-slate-400">DEAD</button>
+                                    <button type="button" id="filter-pill-ALIVE" onclick="setRosterStatusFilter('ALIVE')" class="px-2.5 py-1 rounded-lg text-zinc-400">ALIVE</button>
+                                    <button type="button" id="filter-pill-DEAD" onclick="setRosterStatusFilter('DEAD')" class="px-2.5 py-1 rounded-lg text-zinc-400">DEAD</button>
                                 </div>
                             </div>
                         </div>
@@ -376,17 +401,17 @@
                         <div class="overflow-x-auto">
                             <table class="w-full text-left border-collapse">
                                 <thead>
-                                    <tr class="border-b border-edge font-mono text-[11px] uppercase text-slate-400">
-                                        <th class="py-3 px-3">Badge ID</th>
-                                        <th class="py-3 px-3">Tribute &amp; Kills</th>
-                                        <th class="py-3 px-3">Status</th>
+                                    <tr class="border-b border-edge font-mono text-[11px] uppercase text-zinc-400">
+                                        <th class="py-3 px-3">Tribute &amp; Active Effects</th>
+                                        <th class="py-3 px-3">Badge / Secret Key</th>
+                                        <th class="py-3 px-3">Status &amp; Kills</th>
                                         <th class="py-3 px-3">Device Lock</th>
-                                        <th class="py-3 px-3 text-right">Command Actions</th>
+                                        <th class="py-3 px-3 text-right">Actions</th>
                                     </tr>
                                 </thead>
                                 <tbody id="gm-roster-tbody" class="divide-y divide-edge/60 text-sm">
                                     <tr>
-                                        <td colspan="5" class="py-10 text-center text-slate-500 text-xs">No tributes registered in this Arena Room yet.</td>
+                                        <td colspan="5" class="py-10 text-center text-zinc-500 text-xs">No tributes registered yet.</td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -394,162 +419,353 @@
                     </div>
                 </div>
 
-                <!-- Printable Cut-Out Shirt Badges Sheet -->
+                <!-- Printable Cut-Out Tribute Shirt Badges -->
                 <div class="bg-panel border border-edge rounded-2xl p-5 shadow-xl space-y-4">
                     <div class="flex flex-wrap items-center justify-between gap-3">
                         <div>
-                            <h3 class="font-display text-sm font-bold text-white uppercase tracking-wider">PRINTABLE SHIRT QR BADGES</h3>
-                            <p class="text-xs text-slate-400">Cut-out high-contrast QR badges encoding <code class="text-gold">ARENA|ROOM|ID|SECRET</code>.</p>
+                            <h3 class="font-display text-base font-bold text-white uppercase tracking-wider">PRINTABLE SHIRT QR BADGES</h3>
+                            <p class="text-xs text-zinc-400">Each card prints Arena Room ID, Tribute Name, scannable QR, Badge ID, and <code class="text-gold">KEY: XXXXXX</code> clearly beneath the Badge ID.</p>
                         </div>
-                        <button type="button" onclick="window.print()" class="px-4 py-2.5 rounded-xl bg-gold hover:bg-amber-400 text-obsidian font-mono text-xs font-bold uppercase transition">
-                            PRINT SHIRT BADGES
+                        <button type="button" onclick="printTributeBadges()" class="px-4 py-2.5 rounded-xl bg-gold hover:bg-amber-400 text-obsidian font-mono text-xs font-bold uppercase transition">
+                            PRINT TRIBUTE QR BADGES
                         </button>
                     </div>
 
-                    <div id="print-sheet-container" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                        <p class="col-span-full text-center text-slate-500 text-xs py-8">Minted QR badges will render here automatically.</p>
+                    <div id="tribute-print-sheet" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                        <p class="col-span-full text-center text-zinc-500 text-xs py-8">Minted tribute QR badges will render here automatically.</p>
                     </div>
                 </div>
             </section>
 
             <!-- ================================================================= -->
-            <!-- TAB 2: ANNOUNCEMENT & TARGETED / GROUP MESSAGING                  -->
+            <!-- TAB 2: SUPPLY DROPS & CRATES                                      -->
             <!-- ================================================================= -->
-            <section id="tab-panel-announcement" class="hidden grid-cols-1 lg:grid-cols-12 gap-6">
-                <!-- Left: Composer (7 cols) -->
-                <div class="lg:col-span-7 bg-panel border border-edge rounded-2xl p-5 sm:p-6 shadow-xl space-y-5">
-                    <div>
-                        <h3 class="font-display text-base font-bold text-white uppercase tracking-wider">CAPITOL BROADCAST &amp; TARGETED COMMS</h3>
-                        <p class="text-xs text-slate-400 mt-0.5">Transmit global announcements or private sponsor alerts to specific tributes.</p>
+            <section id="tab-panel-drops" class="hidden space-y-6">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+                    <!-- Left Column: Supply Drop & Mystery Crate Generator (5 cols) -->
+                    <div class="lg:col-span-5 space-y-5">
+                        <div class="bg-panel border border-edge rounded-2xl p-5 sm:p-6 shadow-xl space-y-4">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span class="w-2 h-2 rounded-full bg-cyan"></span>
+                                    <h3 class="font-display text-base font-bold text-white uppercase tracking-wider">SUPPLY DROPS &amp; MYSTERY CRATES</h3>
+                                </div>
+                                <p class="text-xs text-zinc-400 mt-1">
+                                    Mint field QR codes (<code class="text-cyan">DROP|ROOM|ID|SECRET</code>) stored in <code class="text-zinc-300">arenas/{roomId}/supplyDrops</code>.
+                                </p>
+                            </div>
+
+                            <!-- Item / Trap Selector (All 11 Items) -->
+                            <div>
+                                <label class="block font-mono text-[11px] text-zinc-400 uppercase mb-1">Select Item, Advantage, or Trap</label>
+                                <select id="drop-type-select" onchange="onDropTypeChange()" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-edge font-mono text-xs font-bold text-white focus:outline-none focus:border-gold">
+                                    <optgroup label="SURVIVAL BUFFS">
+                                        <option value="AEGIS_SHIELD">Aegis Immunity Shield (3m Survival Buff)</option>
+                                        <option value="GHOST_CLOAK">Ghost Cloak (4m GPS &amp; Manhunt Immunity)</option>
+                                        <option value="PHOENIX_MEDKIT">Phoenix Med-Kit (1x Auto-Revive + 20s Shield)</option>
+                                    </optgroup>
+                                    <optgroup label="INTEL &amp; OFFENSE">
+                                        <option value="NEAREST_RADAR">Nearest-Rival Radar (2m Compass &amp; Distance)</option>
+                                        <option value="ASSASSINATION_DOSSIER">Sponsor Assassination Dossier (1x Target Name + ID)</option>
+                                        <option value="EMP_JAMMER">EMP Scanner Jammer (45s Arena-Wide Scanner Freeze)</option>
+                                    </optgroup>
+                                    <optgroup label="MYSTERY TRAPS &amp; CURSES">
+                                        <option value="LOUD_SIREN">Loud Tracker Siren (30s Trap: Alarm + Vibration)</option>
+                                        <option value="SELF_BOUNTY">Instant Self-Bounty (3m Trap: Self Manhunt Ping)</option>
+                                        <option value="WEAPON_JAM">Weapon Jam (2m Trap: Locks Finder's Scanner)</option>
+                                        <option value="COUNTDOWN_CURSE">Countdown Curse (4m Trap: Kill Before 00:00)</option>
+                                    </optgroup>
+                                    <optgroup label="CHAOS WILDCARD">
+                                        <option value="BLOODBATH_PULSE">Bloodbath Pulse (60s All-Rivals Neighbor Ping)</option>
+                                    </optgroup>
+                                </select>
+                            </div>
+
+                            <!-- Live Effect Preview Description Box -->
+                            <div id="drop-preview-box" class="p-3.5 rounded-xl bg-obsidian border border-edge space-y-1">
+                                <div class="flex items-center justify-between">
+                                    <span id="drop-preview-cat" class="font-mono text-[10px] font-bold text-emerald uppercase">SURVIVAL BUFF</span>
+                                    <span id="drop-preview-dur" class="font-mono text-[10px] text-zinc-400">3 MINS</span>
+                                </div>
+                                <p id="drop-preview-desc" class="text-xs text-zinc-300 leading-relaxed">
+                                    Blocks incoming elimination scans for 3 minutes; flashes "SHIELD DEFLECTED" on attacker's phone and vibrates defender.
+                                </p>
+                            </div>
+
+                            <!-- Claim Limit Selector & Mystery Crate Cover Checkbox -->
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block font-mono text-[11px] text-zinc-400 uppercase mb-1">Claim Limit</label>
+                                    <select id="drop-max-claims-select" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-edge font-mono text-xs font-bold text-gold focus:outline-none focus:border-gold">
+                                        <option value="1">1 — Single-Use</option>
+                                        <option value="3">3 — Multi-Use (3 Claims)</option>
+                                        <option value="0">0 — Unlimited</option>
+                                    </select>
+                                </div>
+
+                                <div class="flex items-center">
+                                    <label class="w-full flex items-center gap-2.5 p-2.5 rounded-xl bg-obsidian border border-whisper/40 cursor-pointer hover:border-whisper">
+                                        <input type="checkbox" id="drop-mystery-checkbox" class="w-4 h-4 accent-purple-500">
+                                        <div class="leading-tight">
+                                            <span class="block font-mono text-[11px] font-bold text-whisper uppercase">Mystery Crate Cover</span>
+                                            <span class="block text-[10px] text-zinc-400">Hide item on print card</span>
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Mint Single Drop Button -->
+                            <button type="button" onclick="mintSingleSupplyDrop()" class="w-full py-3 rounded-xl bg-cyan hover:bg-cyan-400 text-obsidian font-mono text-xs font-bold uppercase tracking-wider transition shadow-lg shadow-cyan/20">
+                                MINT SUPPLY DROP QR
+                            </button>
+
+                            <!-- Quick 6 Random Mystery Crates Button -->
+                            <div class="pt-4 border-t border-edge space-y-2.5">
+                                <div class="flex items-center justify-between">
+                                    <span class="font-display text-xs font-bold text-whisper uppercase tracking-wider">QUICK CHAOS PACK</span>
+                                    <span class="font-mono text-[10px] text-zinc-400">SINGLE-USE MIX</span>
+                                </div>
+                                <button type="button" onclick="mintBulkMysteryPack()" class="w-full py-3 rounded-xl bg-whisper/20 hover:bg-whisper/30 border border-whisper/60 text-whisper font-mono text-xs font-bold uppercase tracking-wider transition">
+                                    MINT 6 RANDOM MYSTERY CRATES
+                                </button>
+                            </div>
+                        </div>
                     </div>
 
-                    <!-- Quick-Fill Presets -->
-                    <div class="space-y-1.5">
-                        <span class="block font-mono text-[10px] text-slate-400 uppercase">Quick-Fill Presets</span>
+                    <!-- Right Column: Active Supply Drops Inventory (7 cols) -->
+                    <div class="lg:col-span-7 bg-panel border border-edge rounded-2xl p-5 sm:p-6 shadow-xl space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                                <h3 class="font-display text-base font-bold text-white uppercase tracking-wider">ACTIVE SUPPLY DROPS</h3>
+                                <p class="text-xs text-zinc-400">Drop ID, True Item Name, Mystery status, claim counts, QR preview, and deletion.</p>
+                            </div>
+                            <span id="drops-count-badge" class="px-3 py-1 rounded-full bg-obsidian border border-edge font-mono text-xs font-bold text-cyan">
+                                0 CRATES
+                            </span>
+                        </div>
+
+                        <div id="gm-drops-list" class="space-y-2.5 max-h-[560px] overflow-y-auto pr-1">
+                            <p class="text-xs text-zinc-500 italic text-center py-12">No Supply Drop QR codes minted yet.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Printable Cut-Out Supply Drop & Mystery Crate Cards -->
+                <div class="bg-panel border border-edge rounded-2xl p-5 shadow-xl space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h3 class="font-display text-base font-bold text-white uppercase tracking-wider">PRINTABLE SUPPLY DROP QR CARDS</h3>
+                            <p class="text-xs text-zinc-400">Mystery crates hide their true contents under <code class="text-whisper">MYSTERY CAPITOL CRATE — SCAN AT YOUR OWN RISK</code>.</p>
+                        </div>
+                        <button type="button" onclick="printSupplyDropCards()" class="px-4 py-2.5 rounded-xl bg-cyan hover:bg-cyan-400 text-obsidian font-mono text-xs font-bold uppercase transition">
+                            PRINT SUPPLY DROP QR CARDS
+                        </button>
+                    </div>
+
+                    <div id="drops-print-sheet" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                        <p class="col-span-full text-center text-zinc-500 text-xs py-8">Minted Supply Drop QR cards will render here automatically.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================================================================= -->
+            <!-- TAB 3: GPS RADAR & MANHUNT                                        -->
+            <!-- ================================================================= -->
+            <section id="tab-panel-radar" class="hidden space-y-6">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+                    <!-- Left Column: Interactive HTML5 Canvas Tactical Radar (5 cols) -->
+                    <div class="lg:col-span-5 bg-panel border border-emerald/40 rounded-2xl p-5 shadow-xl space-y-4">
+                        <div class="flex items-center justify-between gap-2">
+                            <div>
+                                <h3 class="font-display text-base font-bold text-white uppercase tracking-wider">LIVE GPS TACTICAL RADAR</h3>
+                                <p class="text-xs text-zinc-400">Plots uncloaked alive tributes relative to arena centroid.</p>
+                            </div>
+                            <span id="radar-gps-count" class="px-2.5 py-1 rounded-full bg-emerald/15 border border-emerald/40 font-mono text-[10px] font-bold text-emerald">
+                                0 SIGNALS
+                            </span>
+                        </div>
+
+                        <div class="relative rounded-2xl overflow-hidden bg-obsidian border border-edge aspect-square max-h-[380px] w-full mx-auto">
+                            <canvas id="arena-radar-canvas" class="w-full h-full block"></canvas>
+                        </div>
+
+                        <div class="p-3 rounded-xl bg-obsidian border border-edge font-mono text-[11px] text-zinc-400 flex flex-wrap items-center justify-between gap-2">
+                            <span><span class="inline-block w-2 h-2 rounded-full bg-emerald mr-1"></span>ALIVE GPS</span>
+                            <span><span class="inline-block w-2 h-2 rounded-full bg-whisper mr-1"></span>[GHOST CLOAKED]</span>
+                            <span><span class="text-crimson font-bold mr-1">✕</span>FALLEN</span>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Live Coordinate Table & One-Click Manhunt Ping (7 cols) -->
+                    <div class="lg:col-span-7 bg-panel border border-edge rounded-2xl p-5 shadow-xl space-y-4">
+                        <div>
+                            <h3 class="font-display text-base font-bold text-white uppercase tracking-wider">LIVE COORDINATE TABLE &amp; MANHUNT PINGS</h3>
+                            <p class="text-xs text-zinc-400">Shows alive tributes' <code class="text-zinc-300">lat</code>, <code class="text-zinc-300">lng</code>, <code class="text-zinc-300">gpsAccuracy</code>, last update, and one-click Manhunt broadcast.</p>
+                        </div>
+
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="border-b border-edge font-mono text-[11px] uppercase text-zinc-400">
+                                        <th class="py-3 px-3">Tribute</th>
+                                        <th class="py-3 px-3">GPS Status</th>
+                                        <th class="py-3 px-3">Coordinates &amp; Accuracy</th>
+                                        <th class="py-3 px-3 text-right">Manhunt Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="radar-telemetry-tbody" class="divide-y divide-edge/60 text-sm">
+                                    <tr>
+                                        <td colspan="4" class="py-10 text-center text-zinc-500 text-xs">No alive tributes in arena.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================================================================= -->
+            <!-- TAB 4: ANNOUNCEMENT                                               -->
+            <!-- ================================================================= -->
+            <section id="tab-panel-comms" class="hidden space-y-6">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+                    <!-- Left Column: Composer (6 cols) -->
+                    <div class="lg:col-span-6 bg-panel border border-edge rounded-2xl p-5 sm:p-6 shadow-xl space-y-4">
+                        <div>
+                            <h3 class="font-display text-base font-bold text-white uppercase tracking-wider">CAPITOL TRANSMISSION COMPOSER</h3>
+                            <p class="text-xs text-zinc-400 mt-0.5">Broadcast alerts arena-wide or whisper private sponsor intel to selected tributes.</p>
+                        </div>
+
+                        <!-- Quick Preset Buttons -->
                         <div class="flex flex-wrap gap-2">
-                            <button type="button" onclick="applyCommsPreset('HAZARD', 'ARENA BOUNDARY SHRINK', 'Attention Tributes: Outer sectors close in 3 minutes. Move toward the central zone immediately.')" class="px-3 py-1.5 rounded-lg bg-crimson/15 hover:bg-crimson/25 border border-crimson/40 text-crimson font-mono text-[11px] font-bold transition">
-                                Zone Shrink Alert
+                            <button type="button" onclick="applyCommsPreset('HAZARD', 'ARENA BOUNDARY SHRINK', 'Attention Tributes: Outer sectors close in 3 minutes. Move toward the central zone immediately.')" class="px-2.5 py-1.5 rounded-lg bg-crimson/15 hover:bg-crimson/25 border border-crimson/40 text-crimson font-mono text-[10px] font-bold transition">
+                                Zone Shrink
                             </button>
-                            <button type="button" onclick="applyCommsPreset('SUPPLY', 'CORNUCOPIA SUPPLY DROP', 'A high-value sponsor cache has been placed at the central landmark. Approach with caution.')" class="px-3 py-1.5 rounded-lg bg-emerald/15 hover:bg-emerald/25 border border-emerald/40 text-emerald font-mono text-[11px] font-bold transition">
-                                Supply Drop
+                            <button type="button" onclick="applyCommsPreset('SUPPLY', 'NEW SUPPLY CRATES DROPPED', 'Capitol parachutes have landed in the arena! Scan hidden Supply Drop QR codes for buffs—or traps.')" class="px-2.5 py-1.5 rounded-lg bg-emerald/15 hover:bg-emerald/25 border border-emerald/40 text-emerald font-mono text-[10px] font-bold transition">
+                                Supply Drop Alert
                             </button>
-                            <button type="button" onclick="applyCommsPreset('STANDARD', 'CEASEFIRE / REGROUP DIRECTIVE', 'Hold position and await further instructions from Capitol Command.')" class="px-3 py-1.5 rounded-lg bg-cyan/15 hover:bg-cyan/25 border border-cyan/40 text-cyan font-mono text-[11px] font-bold transition">
-                                Regroup Directive
+                            <button type="button" onclick="applyCommsPreset('STANDARD', 'FEAST AT THE CORNUCOPIA', 'A high-value Supply Drop has been placed at the center of the arena. Approach at your own risk.')" class="px-2.5 py-1.5 rounded-lg bg-gold/15 hover:bg-gold/25 border border-gold/40 text-gold font-mono text-[10px] font-bold transition">
+                                Cornucopia Feast
+                            </button>
+                            <button type="button" onclick="pasteCopiedIntelToWhisper()" class="px-2.5 py-1.5 rounded-lg bg-whisper/20 hover:bg-whisper/30 border border-whisper/50 text-whisper font-mono text-[10px] font-bold transition">
+                                PASTE COPIED INTEL
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block font-mono text-[11px] text-zinc-400 uppercase mb-1">Priority Type</label>
+                                <select id="comms-type-select" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-edge font-mono text-xs font-bold text-white focus:outline-none focus:border-gold">
+                                    <option value="STANDARD">STANDARD</option>
+                                    <option value="HAZARD">HAZARD</option>
+                                    <option value="SUPPLY">SUPPLY</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block font-mono text-[11px] text-zinc-400 uppercase mb-1">Target Audience</label>
+                                <select id="comms-target-select" onchange="toggleSpecificRecipientBox()" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-edge font-mono text-xs font-bold text-gold focus:outline-none focus:border-gold">
+                                    <option value="ALL">ALL (All Tributes)</option>
+                                    <option value="ALIVE">ALIVE (Alive Only)</option>
+                                    <option value="DEAD">DEAD (Fallen Only)</option>
+                                    <option value="SPECIFIC">SPECIFIC (Specific Tribute(s) / Custom Group)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Specific Recipients Multi-Select Checkboxes -->
+                        <div id="specific-recipients-box" class="hidden p-4 rounded-2xl bg-obsidian border border-whisper/40 space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <span class="font-mono text-[11px] font-bold text-whisper uppercase">Select Tribute Recipients</span>
+                                <div class="flex gap-2 font-mono text-[10px]">
+                                    <button type="button" onclick="selectAllRecipients(true)" class="text-cyan hover:underline">Select All</button>
+                                    <span class="text-zinc-600">|</span>
+                                    <button type="button" onclick="selectAllRecipients(false)" class="text-zinc-400 hover:underline">Clear</button>
+                                </div>
+                            </div>
+                            <div id="recipients-checklist" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-40 overflow-y-auto pr-1">
+                                <p class="text-xs text-zinc-500 italic col-span-full">No tributes registered yet.</p>
+                            </div>
+                        </div>
+
+                        <div class="space-y-3">
+                            <div>
+                                <label class="block font-mono text-[11px] text-zinc-400 uppercase mb-1">Headline *</label>
+                                <input type="text" id="comms-title-input" maxlength="80" placeholder="e.g. CAPITOL DIRECTIVE" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-edge text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-gold">
+                            </div>
+
+                            <div>
+                                <div class="flex justify-between font-mono text-[11px] text-zinc-400 uppercase mb-1">
+                                    <span>Message Body *</span>
+                                    <span id="comms-char-count">0 / 500</span>
+                                </div>
+                                <textarea id="comms-message-input" rows="4" maxlength="500" oninput="document.getElementById('comms-char-count').textContent = `${this.value.length} / 500`" placeholder="Type announcement or private sponsor whisper..." class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-edge text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-gold"></textarea>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2.5 pt-1">
+                            <button type="button" onclick="sendCapitolAnnouncement()" class="flex-1 py-3 rounded-xl bg-gold hover:bg-amber-400 text-obsidian font-mono text-xs font-bold uppercase tracking-wider transition shadow-lg shadow-gold/20">
+                                TRANSMIT TO ARENA
+                            </button>
+                            <button type="button" onclick="clearActivePinnedBanner()" class="px-4 py-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-edge font-mono text-xs font-bold text-zinc-300 transition">
+                                CLEAR BANNER
                             </button>
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block font-mono text-[11px] text-slate-400 uppercase mb-1.5">Priority Type</label>
-                            <select id="comms-type-select" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-edge font-mono text-xs font-bold text-white focus:outline-none focus:border-gold">
-                                <option value="STANDARD">STANDARD (Standard Broadcast)</option>
-                                <option value="HAZARD">HAZARD (Arena Hazard / Zone Shrink)</option>
-                                <option value="SUPPLY">SUPPLY (Supply Drop / Event)</option>
-                            </select>
-                        </div>
-
-                        <div>
-                            <label class="block font-mono text-[11px] text-slate-400 uppercase mb-1.5">Target Audience</label>
-                            <select id="comms-target-select" onchange="toggleSpecificRecipientBox()" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-edge font-mono text-xs font-bold text-gold focus:outline-none focus:border-gold">
-                                <option value="ALL">ALL (All Tributes)</option>
-                                <option value="ALIVE">ALIVE (Alive Tributes Only)</option>
-                                <option value="DEAD">DEAD (Fallen Tributes)</option>
-                                <option value="SPECIFIC">SPECIFIC (Specific Tribute(s) / Group)</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <!-- Specific Tribute Multi-Select Checkboxes -->
-                    <div id="specific-recipients-box" class="hidden p-4 rounded-2xl bg-obsidian border border-whisper/40 space-y-3">
+                    <!-- Right Column: Live Sent Transmission History (6 cols) -->
+                    <div class="lg:col-span-6 bg-panel border border-edge rounded-2xl p-5 sm:p-6 shadow-xl space-y-4">
                         <div class="flex items-center justify-between">
-                            <span class="font-mono text-[11px] font-bold text-whisper uppercase">Select Target Recipients</span>
-                            <div class="flex gap-2 font-mono text-[10px]">
-                                <button type="button" onclick="selectAllRecipients(true)" class="text-cyan hover:underline">Select All</button>
-                                <span class="text-slate-600">|</span>
-                                <button type="button" onclick="selectAllRecipients(false)" class="text-slate-400 hover:underline">Select None</button>
-                            </div>
+                            <h3 class="font-display text-base font-bold text-white uppercase tracking-wider">SENT TRANSMISSION HISTORY</h3>
+                            <span class="font-mono text-[11px] text-zinc-400">LIVE SYNC</span>
                         </div>
-                        <div id="recipients-checklist" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-44 overflow-y-auto pr-1">
-                            <p class="text-xs text-slate-500 italic col-span-full">No tributes registered yet.</p>
+                        <div id="gm-announcements-list" class="space-y-3 max-h-[540px] overflow-y-auto pr-1">
+                            <p class="text-xs text-zinc-500 italic text-center py-12">No announcements transmitted yet.</p>
                         </div>
-                    </div>
-
-                    <div class="space-y-3">
-                        <div>
-                            <label class="block font-mono text-[11px] text-slate-400 uppercase mb-1">Announcement Headline *</label>
-                            <input type="text" id="comms-title-input" maxlength="80" placeholder="e.g. CAPITOL DIRECTIVE" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-edge text-sm text-white placeholder-slate-600 focus:outline-none focus:border-gold">
-                        </div>
-
-                        <div>
-                            <div class="flex justify-between font-mono text-[11px] text-slate-400 uppercase mb-1">
-                                <span>Message Body (Max 500 Chars) *</span>
-                                <span id="comms-char-count">0 / 500</span>
-                            </div>
-                            <textarea id="comms-message-input" rows="4" maxlength="500" oninput="document.getElementById('comms-char-count').textContent = `${this.value.length} / 500`" placeholder="Type broadcast or private sponsor message..." class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-edge text-sm text-white placeholder-slate-600 focus:outline-none focus:border-gold"></textarea>
-                        </div>
-                    </div>
-
-                    <div class="flex flex-wrap items-center gap-3 pt-1">
-                        <button type="button" onclick="sendCapitolAnnouncement()" class="flex-1 py-3 rounded-xl bg-gold hover:bg-amber-400 text-obsidian font-mono text-xs font-bold uppercase tracking-wider transition shadow-lg shadow-gold/20">
-                            SEND ANNOUNCEMENT
-                        </button>
-                        <button type="button" onclick="clearActivePinnedBanner()" class="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-edge font-mono text-xs font-bold text-slate-300 transition">
-                            CLEAR ACTIVE BANNER
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Right: Broadcast History Log (5 cols) -->
-                <div class="lg:col-span-5 bg-panel border border-edge rounded-2xl p-5 sm:p-6 shadow-xl space-y-4">
-                    <div class="flex items-center justify-between">
-                        <h3 class="font-display text-sm font-bold text-white uppercase tracking-wider">BROADCAST HISTORY</h3>
-                        <span class="font-mono text-[11px] text-slate-400">LIVE ARCHIVE</span>
-                    </div>
-
-                    <div id="gm-announcements-list" class="space-y-3 max-h-[540px] overflow-y-auto pr-1">
-                        <p class="text-xs text-slate-500 italic text-center py-12">No broadcasts transmitted yet.</p>
                     </div>
                 </div>
             </section>
 
             <!-- ================================================================= -->
-            <!-- TAB 3: KILL FEED & AUDIT LOGS                                     -->
+            <!-- TAB 5: KILL FEED & LOGS                                           -->
             <!-- ================================================================= -->
             <section id="tab-panel-logs" class="hidden bg-panel border border-edge rounded-2xl p-5 sm:p-6 shadow-xl space-y-4">
-                <div class="flex items-center justify-between">
+                <div class="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                        <h3 class="font-display text-sm font-bold text-white uppercase tracking-wider">KILL FEED &amp; AUDIT LOGS</h3>
-                        <p class="text-xs text-slate-400">Chronological feed of eliminations, lifecycle shifts, device unbinds, and overrides.</p>
+                        <h3 class="font-display text-base font-bold text-white uppercase tracking-wider">KILL FEED &amp; LOGS</h3>
+                        <p class="text-xs text-zinc-400">Real-time chronological audit log from <code class="text-zinc-300">arenas/{roomId}/logs</code> (clean name-only entries).</p>
                     </div>
-                    <span id="logs-total-badge" class="px-3 py-1 rounded-full bg-obsidian border border-edge font-mono text-xs font-bold text-gold">0 EVENTS</span>
+                    <span id="logs-total-badge" class="px-3 py-1.5 rounded-full bg-obsidian border border-edge font-mono text-xs font-bold text-gold">0 EVENTS</span>
                 </div>
 
                 <div id="gm-logs-list" class="space-y-2.5 max-h-[560px] overflow-y-auto pr-1">
-                    <p class="text-xs text-slate-500 italic text-center py-12">No arena events recorded yet.</p>
+                    <p class="text-xs text-zinc-500 italic text-center py-12">No arena events recorded yet.</p>
                 </div>
             </section>
         </div>
 
     </main>
 
-    <!-- ==================== FIREBASE FIRESTORE V10 REAL-TIME ENGINE ==================== -->
+    <!-- ==================== FIREBASE FIRESTORE V10.12.2 REAL-TIME ENGINE ==================== -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
         import {
             getFirestore,
             doc,
-            setDoc,
             getDoc,
-            addDoc,
+            setDoc,
             updateDoc,
             deleteDoc,
             collection,
+            addDoc,
             onSnapshot,
+            runTransaction,
+            serverTimestamp,
             query,
             orderBy,
-            serverTimestamp,
-            runTransaction,
             getDocs,
             writeBatch
         } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -567,24 +783,145 @@
         };
 
         // =====================================================================
-        // 2. APPLICATION STATE & REAL-TIME LISTENERS
+        // 2. SUPPLY DROP & MYSTERY CRATE CATALOG (ALL 11 ITEMS / TRAPS)
+        // =====================================================================
+        const DROP_CATALOG = {
+            AEGIS_SHIELD: {
+                code: "AEGIS_SHIELD",
+                name: "Aegis Immunity Shield",
+                category: "BUFF",
+                categoryLabel: "SURVIVAL BUFF",
+                durationLabel: "3 MINS",
+                durationMs: 3 * 60 * 1000,
+                defaultMystery: false,
+                description: "Blocks incoming QR elimination scans for 3 minutes; flashes 'SHIELD DEFLECTED' on attacker's phone and vibrates defender."
+            },
+            GHOST_CLOAK: {
+                code: "GHOST_CLOAK",
+                name: "Ghost Cloak",
+                category: "BUFF",
+                categoryLabel: "SURVIVAL BUFF",
+                durationLabel: "4 MINS",
+                durationMs: 4 * 60 * 1000,
+                defaultMystery: false,
+                description: "Hides tribute's live GPS coordinates from Gamemaker radar and blocks Manhunt pings for 4 minutes."
+            },
+            PHOENIX_MEDKIT: {
+                code: "PHOENIX_MEDKIT",
+                name: "Phoenix Med-Kit",
+                category: "BUFF",
+                categoryLabel: "SURVIVAL BUFF",
+                durationLabel: "1x AUTO-REVIVE",
+                durationMs: 0,
+                defaultMystery: false,
+                description: "Auto-revives holder when scanned, consumes the kit, and grants a 20-second invulnerability sprint shield."
+            },
+            NEAREST_RADAR: {
+                code: "NEAREST_RADAR",
+                name: "Nearest-Rival Radar",
+                category: "OFFENSE",
+                categoryLabel: "INTEL & OFFENSE",
+                durationLabel: "2 MINS",
+                durationMs: 2 * 60 * 1000,
+                defaultMystery: false,
+                description: "Displays live compass bearing and distance (m) to the closest alive rival for 2 minutes."
+            },
+            ASSASSINATION_DOSSIER: {
+                code: "ASSASSINATION_DOSSIER",
+                name: "Sponsor Assassination Dossier",
+                category: "OFFENSE",
+                categoryLabel: "INTEL & OFFENSE",
+                durationLabel: "1x CONTRACT",
+                durationMs: 0,
+                defaultMystery: false,
+                description: "Reveals 1 random alive target's Name + Badge ID and unlocks a single-use Secret Key kill box."
+            },
+            EMP_JAMMER: {
+                code: "EMP_JAMMER",
+                name: "EMP Scanner Jammer",
+                category: "OFFENSE",
+                categoryLabel: "INTEL & OFFENSE",
+                durationLabel: "45 SECS",
+                durationMs: 45 * 1000,
+                defaultMystery: false,
+                description: "Freezes all rivals' QR elimination scanners across the arena for 45 seconds."
+            },
+            LOUD_SIREN: {
+                code: "LOUD_SIREN",
+                name: "Loud Tracker Siren",
+                category: "TRAP",
+                categoryLabel: "MYSTERY TRAP",
+                durationLabel: "30 SECS",
+                durationMs: 30 * 1000,
+                defaultMystery: true,
+                description: "Non-stoppable alarm siren + continuous vibration on the finder's phone for 30 seconds."
+            },
+            SELF_BOUNTY: {
+                code: "SELF_BOUNTY",
+                name: "Instant Self-Bounty",
+                category: "TRAP",
+                categoryLabel: "MYSTERY TRAP",
+                durationLabel: "3 MINS",
+                durationMs: 3 * 60 * 1000,
+                defaultMystery: true,
+                description: "Broadcasts a live Manhunt ping of the finder's distance and bearing to all rivals."
+            },
+            WEAPON_JAM: {
+                code: "WEAPON_JAM",
+                name: "Weapon Jam",
+                category: "TRAP",
+                categoryLabel: "MYSTERY TRAP",
+                durationLabel: "2 MINS",
+                durationMs: 2 * 60 * 1000,
+                defaultMystery: true,
+                description: "Locks the finder's own QR elimination scanner for 2 minutes."
+            },
+            COUNTDOWN_CURSE: {
+                code: "COUNTDOWN_CURSE",
+                name: "Countdown Curse",
+                category: "TRAP",
+                categoryLabel: "MYSTERY TRAP",
+                durationLabel: "4 MINS",
+                durationMs: 4 * 60 * 1000,
+                defaultMystery: true,
+                description: "Auto-eliminates the finder at 00:00 unless they eliminate another tribute first."
+            },
+            BLOODBATH_PULSE: {
+                code: "BLOODBATH_PULSE",
+                name: "Bloodbath Pulse",
+                category: "WILDCARD",
+                categoryLabel: "CHAOS WILDCARD",
+                durationLabel: "60 SECS",
+                durationMs: 60 * 1000,
+                defaultMystery: true,
+                description: "Pings every survivor's nearest neighbor distance and bearing to everyone for 60 seconds."
+            }
+        };
+
+        // =====================================================================
+        // 3. APPLICATION STATE & REAL-TIME LISTENERS
         // =====================================================================
         let db = null;
         let isLiveFirebase = false;
         let unsubArena = null;
         let unsubPlayers = null;
+        let unsubDrops = null;
         let unsubAnnouncements = null;
         let unsubLogs = null;
 
         let currentRoomId = (sessionStorage.getItem("gm_arena_room") || "ARENA-01").toUpperCase();
         let arenaDoc = {
             status: "REGISTRATION_OPEN", // 'REGISTRATION_OPEN' | 'GAME_ACTIVE' | 'ENDED'
-            maxTributes: 30,
-            victorId: null,
-            victorName: null,
+            maxPlayers: 24,
+            allowManualKill: false,
+            empUntil: 0,
+            bloodbathUntil: 0,
+            winnerId: null,
+            winnerName: null,
             updatedAt: null
         };
         let tributes = [];
+        let dropsList = [];
         let announcementsList = [];
         let logsList = [];
 
@@ -592,25 +929,27 @@
         let rosterStatusFilter = "ALL";
         let pendingConfirmAction = null;
         let isAutoVictoryRunning = false;
+        let lastCopiedIntelText = "";
 
         const sandboxChannel = typeof BroadcastChannel !== "undefined"
             ? new BroadcastChannel("arena_protocol_sync")
             : null;
 
         // =====================================================================
-        // 3. INITIALIZATION & CONNECTION ROUTING
+        // 4. INITIALIZATION & CONNECTION
         // =====================================================================
         function initCapitolCommand() {
             document.getElementById("room-id-input").value = currentRoomId;
+            onDropTypeChange();
 
             if (firebaseConfig.apiKey && firebaseConfig.apiKey !== "YOUR_API_KEY") {
                 try {
                     const app = initializeApp(firebaseConfig);
                     db = getFirestore(app);
                     isLiveFirebase = true;
-                    setConnStatus("FIREBASE CLOUD LIVE", "emerald");
+                    setConnStatus("LIVE FIRESTORE", "emerald");
                 } catch (err) {
-                    console.error("Firebase init error:", err);
+                    console.error("Firebase init failed:", err);
                     enableLocalSandbox();
                 }
             } else {
@@ -618,6 +957,16 @@
             }
 
             connectArenaRoom();
+            window.addEventListener("resize", () => {
+                if (currentTab === "radar") drawTacticalRadar();
+            });
+            setInterval(() => {
+                if (currentTab === "roster") renderRosterAndBadges();
+                if (currentTab === "radar") {
+                    drawTacticalRadar();
+                    renderRadarTelemetryTable();
+                }
+            }, 5000);
         }
 
         function setConnStatus(label, tone) {
@@ -630,7 +979,7 @@
 
         function enableLocalSandbox() {
             isLiveFirebase = false;
-            setConnStatus("LOCAL SANDBOX MODE", "gold");
+            setConnStatus("LOCAL SANDBOX", "gold");
 
             window.addEventListener("storage", (e) => {
                 if (e.key === `arena_protocol_room_${currentRoomId}`) {
@@ -648,8 +997,8 @@
         }
 
         window.connectArenaRoom = async function() {
-            const rawRoom = document.getElementById("room-id-input").value.trim().toUpperCase();
-            currentRoomId = rawRoom || "ARENA-01";
+            const raw = document.getElementById("room-id-input").value.trim().toUpperCase();
+            currentRoomId = raw || "ARENA-01";
             document.getElementById("room-id-input").value = currentRoomId;
             sessionStorage.setItem("gm_arena_room", currentRoomId);
 
@@ -659,15 +1008,16 @@
                 ensureSandboxRoom(currentRoomId);
                 loadSandboxRoom(currentRoomId);
             }
-            showToast(`Connected to Arena Room: ${currentRoomId}`, "gold");
+            showToast(`Loaded Arena Room: ${currentRoomId}`, "gold");
         };
 
         // =====================================================================
-        // 4. FIREBASE FIRESTORE SUBSCRIPTIONS
+        // 5. FIREBASE FIRESTORE SUBSCRIPTIONS
         // =====================================================================
         async function subscribeFirebaseRoom(roomId) {
             if (unsubArena) unsubArena();
             if (unsubPlayers) unsubPlayers();
+            if (unsubDrops) unsubDrops();
             if (unsubAnnouncements) unsubAnnouncements();
             if (unsubLogs) unsubLogs();
 
@@ -676,41 +1026,51 @@
             if (!snap.exists()) {
                 await setDoc(arenaRef, {
                     status: "REGISTRATION_OPEN",
-                    maxTributes: 30,
-                    victorId: null,
-                    victorName: null,
+                    maxPlayers: 24,
+                    allowManualKill: false,
+                    empUntil: 0,
+                    bloodbathUntil: 0,
+                    winnerId: null,
+                    winnerName: null,
                     updatedAt: serverTimestamp()
                 });
             }
 
-            // 1. Arena Config Document Listener
             unsubArena = onSnapshot(arenaRef, (docSnap) => {
                 if (docSnap.exists()) {
                     arenaDoc = {
                         status: "REGISTRATION_OPEN",
-                        maxTributes: 30,
-                        victorId: null,
-                        victorName: null,
-                        updatedAt: null,
+                        maxPlayers: 24,
+                        allowManualKill: false,
+                        empUntil: 0,
+                        bloodbathUntil: 0,
+                        winnerId: null,
+                        winnerName: null,
                         ...docSnap.data()
                     };
-                    document.getElementById("max-tributes-input").value = arenaDoc.maxTributes || 30;
-                    renderAllCommandUI();
+                    document.getElementById("max-tributes-input").value = arenaDoc.maxPlayers || 24;
+                    renderAllUI();
                     checkLastTributeStandingVictor();
                 }
             });
 
-            // 2. Players Collection Listener
             const playersQ = query(collection(db, "arenas", roomId, "players"), orderBy("createdOrder", "asc"));
             unsubPlayers = onSnapshot(playersQ, (colSnap) => {
                 const arr = [];
                 colSnap.forEach(d => arr.push({ id: d.id, ...d.data() }));
                 tributes = arr;
-                renderAllCommandUI();
+                renderAllUI();
                 checkLastTributeStandingVictor();
             });
 
-            // 3. Announcements Collection Listener
+            const dropsQ = query(collection(db, "arenas", roomId, "supplyDrops"), orderBy("createdOrder", "asc"));
+            unsubDrops = onSnapshot(dropsQ, (colSnap) => {
+                const arr = [];
+                colSnap.forEach(d => arr.push({ id: d.id, ...d.data() }));
+                dropsList = arr;
+                renderSupplyDropsUI();
+            });
+
             const annQ = query(collection(db, "arenas", roomId, "announcements"), orderBy("createdAtMs", "desc"));
             unsubAnnouncements = onSnapshot(annQ, (colSnap) => {
                 const arr = [];
@@ -719,7 +1079,6 @@
                 renderAnnouncementsHistory();
             });
 
-            // 4. Audit Logs Collection Listener
             const logsQ = query(collection(db, "arenas", roomId, "logs"), orderBy("createdAtMs", "desc"));
             unsubLogs = onSnapshot(logsQ, (colSnap) => {
                 const arr = [];
@@ -730,7 +1089,7 @@
         }
 
         // =====================================================================
-        // 5. LOCAL SANDBOX HELPERS
+        // 6. LOCAL SANDBOX STORAGE HELPERS
         // =====================================================================
         function ensureSandboxRoom(roomId) {
             const key = `arena_protocol_room_${roomId}`;
@@ -738,12 +1097,16 @@
                 localStorage.setItem(key, JSON.stringify({
                     arenaDoc: {
                         status: "REGISTRATION_OPEN",
-                        maxTributes: 30,
-                        victorId: null,
-                        victorName: null,
+                        maxPlayers: 24,
+                        allowManualKill: false,
+                        empUntil: 0,
+                        bloodbathUntil: 0,
+                        winnerId: null,
+                        winnerName: null,
                         updatedAt: Date.now()
                     },
                     players: [],
+                    supplyDrops: [],
                     announcements: [],
                     logs: []
                 }));
@@ -755,18 +1118,22 @@
             const store = JSON.parse(localStorage.getItem(`arena_protocol_room_${roomId}`));
             arenaDoc = {
                 status: "REGISTRATION_OPEN",
-                maxTributes: 30,
-                victorId: null,
-                victorName: null,
-                updatedAt: null,
+                maxPlayers: 24,
+                allowManualKill: false,
+                empUntil: 0,
+                bloodbathUntil: 0,
+                winnerId: null,
+                winnerName: null,
                 ...(store.arenaDoc || {})
             };
             tributes = store.players || [];
+            dropsList = store.supplyDrops || [];
             announcementsList = store.announcements || [];
             logsList = store.logs || [];
 
-            document.getElementById("max-tributes-input").value = arenaDoc.maxTributes || 30;
-            renderAllCommandUI();
+            document.getElementById("max-tributes-input").value = arenaDoc.maxPlayers || 24;
+            renderAllUI();
+            renderSupplyDropsUI();
             renderAnnouncementsHistory();
             renderLogsFeed();
             checkLastTributeStandingVictor();
@@ -784,7 +1151,7 @@
         }
 
         // =====================================================================
-        // 6. ARENA LIFECYCLE PHASE TRANSITIONS (WITH CONFIRMATION MODAL)
+        // 7. ARENA LIFECYCLE PHASE TRANSITIONS & AUTO-VICTOR CROWNING
         // =====================================================================
         window.promptPhaseChange = function(targetPhase) {
             if (arenaDoc.status === targetPhase) {
@@ -794,20 +1161,20 @@
 
             const configs = {
                 REGISTRATION_OPEN: {
-                    title: "Open Registration?",
-                    body: "This will unlock the QR Badge Factory so new tributes can be minted or deleted. If a victor was crowned, their title will be cleared.",
+                    title: "1. Open Registration?",
+                    body: "Unlocks the Tribute QR Factory so new badges can be minted or deleted. Clears any previous Victor title.",
                     okLabel: "OPEN REGISTRATION",
                     okClass: "px-5 py-2.5 rounded-xl bg-gold hover:bg-amber-400 text-obsidian font-mono text-xs font-bold transition"
                 },
                 GAME_ACTIVE: {
-                    title: "Lock QR & Start the Games?",
-                    body: "This freezes the QR Badge Factory so no new badges can be created and activates live QR elimination scanners on all deployed tribute phones.",
+                    title: "2. Lock QR & Start Game?",
+                    body: "Freezes tribute QR minting so no unauthorized badges can be created and activates live scanners on all tribute terminals.",
                     okLabel: "START GAMES",
                     okClass: "px-5 py-2.5 rounded-xl bg-emerald hover:bg-emerald-400 text-obsidian font-mono text-xs font-bold transition"
                 },
                 ENDED: {
-                    title: "End the Games Now?",
-                    body: "This immediately sets the Arena to ENDED, locks all player QR scanners, and broadcasts an end-of-game announcement to all tributes.",
+                    title: "3. End Game Now?",
+                    body: "Transitions the Arena to ENDED, locks all tribute scanners, and broadcasts a global announcement notifying all tributes that the Games have ended.",
                     okLabel: "END GAMES",
                     okClass: "px-5 py-2.5 rounded-xl bg-crimson hover:bg-red-500 text-white font-mono text-xs font-bold transition"
                 }
@@ -817,28 +1184,28 @@
             if (!cfg) return;
 
             openConfirmModal(cfg.title, cfg.body, cfg.okLabel, cfg.okClass, async () => {
-                await commitArenaPhaseTransition(targetPhase);
+                await commitPhaseTransition(targetPhase);
             });
         };
 
-        async function commitArenaPhaseTransition(newStatus) {
+        async function commitPhaseTransition(newStatus) {
             const nowMs = Date.now();
             const timeStr = new Date(nowMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
 
             if (newStatus === "ENDED") {
-                const alivePlayers = tributes.filter(t => t.status === "ALIVE");
-                const soleSurvivor = alivePlayers.length === 1 ? alivePlayers[0] : null;
+                const alive = tributes.filter(t => t.status === "ALIVE");
+                const soleSurvivor = alive.length === 1 ? alive[0] : null;
                 const endTitle = "THE GAMES HAVE ENDED";
                 const endMsg = soleSurvivor
                     ? `VICTOR CROWNED: ${soleSurvivor.name} is the last tribute standing!`
                     : "Capitol Command has ended the Games. All scanners are now locked.";
 
                 if (isLiveFirebase && db) {
-                    const arenaRef = doc(db, "arenas", currentRoomId);
-                    await updateDoc(arenaRef, {
+                    await updateDoc(doc(db, "arenas", currentRoomId), {
                         status: "ENDED",
-                        victorId: soleSurvivor ? soleSurvivor.id : null,
-                        victorName: soleSurvivor ? soleSurvivor.name : null,
+                        allowManualKill: false,
+                        winnerId: soleSurvivor ? soleSurvivor.id : null,
+                        winnerName: soleSurvivor ? soleSurvivor.name : null,
                         updatedAt: serverTimestamp()
                     });
 
@@ -866,8 +1233,9 @@
                 } else {
                     saveSandboxStore(currentRoomId, (store) => {
                         store.arenaDoc.status = "ENDED";
-                        store.arenaDoc.victorId = soleSurvivor ? soleSurvivor.id : null;
-                        store.arenaDoc.victorName = soleSurvivor ? soleSurvivor.name : null;
+                        store.arenaDoc.allowManualKill = false;
+                        store.arenaDoc.winnerId = soleSurvivor ? soleSurvivor.id : null;
+                        store.arenaDoc.winnerName = soleSurvivor ? soleSurvivor.name : null;
 
                         store.announcements.unshift({
                             docId: `END-${nowMs}`,
@@ -892,22 +1260,20 @@
                     });
                 }
 
-                showToast("Games ended and global announcement transmitted.", "gold");
+                showToast("Games ended and global announcement broadcasted.", "gold");
                 return;
             }
 
-            // REGISTRATION_OPEN or GAME_ACTIVE
             if (isLiveFirebase && db) {
                 const updates = {
                     status: newStatus,
                     updatedAt: serverTimestamp()
                 };
                 if (newStatus === "REGISTRATION_OPEN") {
-                    updates.victorId = null;
-                    updates.victorName = null;
+                    updates.winnerId = null;
+                    updates.winnerName = null;
                 }
                 await updateDoc(doc(db, "arenas", currentRoomId), updates);
-
                 await addDoc(collection(db, "arenas", currentRoomId, "logs"), {
                     type: "LIFECYCLE",
                     message: `Arena phase set to ${newStatus}`,
@@ -919,8 +1285,8 @@
                 saveSandboxStore(currentRoomId, (store) => {
                     store.arenaDoc.status = newStatus;
                     if (newStatus === "REGISTRATION_OPEN") {
-                        store.arenaDoc.victorId = null;
-                        store.arenaDoc.victorName = null;
+                        store.arenaDoc.winnerId = null;
+                        store.arenaDoc.winnerName = null;
                     }
                     store.logs.unshift({
                         type: "LIFECYCLE",
@@ -933,13 +1299,12 @@
 
             showToast(
                 newStatus === "GAME_ACTIVE"
-                    ? "QR Factory locked! The Games have begun."
+                    ? "QR Factory locked! The Games have started."
                     : "Registration reopened. QR Factory unlocked.",
                 newStatus === "GAME_ACTIVE" ? "emerald" : "gold"
             );
         }
 
-        // Automatic Last-Tribute-Standing Victor Crowning via Atomic Transaction
         async function checkLastTributeStandingVictor() {
             if (arenaDoc.status !== "GAME_ACTIVE") return;
             if (tributes.length < 2) return;
@@ -965,8 +1330,9 @@
 
                         tx.update(arenaRef, {
                             status: "ENDED",
-                            victorId: victor.id,
-                            victorName: victor.name,
+                            allowManualKill: false,
+                            winnerId: victor.id,
+                            winnerName: victor.name,
                             updatedAt: serverTimestamp()
                         });
 
@@ -994,8 +1360,9 @@
                     saveSandboxStore(currentRoomId, (store) => {
                         if (store.arenaDoc.status !== "GAME_ACTIVE") return;
                         store.arenaDoc.status = "ENDED";
-                        store.arenaDoc.victorId = victor.id;
-                        store.arenaDoc.victorName = victor.name;
+                        store.arenaDoc.allowManualKill = false;
+                        store.arenaDoc.winnerId = victor.id;
+                        store.arenaDoc.winnerName = victor.name;
 
                         if (!store.announcements.some(a => a.docId === "GAME_ENDED_VICTORY")) {
                             store.announcements.unshift({
@@ -1031,7 +1398,7 @@
         window.promptResetArena = function() {
             openConfirmModal(
                 "Reset Entire Arena Room?",
-                `This will permanently delete all tributes, QR badges, announcements, and logs in ${currentRoomId} and reopen registration.`,
+                `This will permanently delete all tributes, supply drop crates, announcements, and logs in ${currentRoomId} and reopen registration.`,
                 "RESET ARENA",
                 "px-5 py-2.5 rounded-xl bg-crimson hover:bg-red-500 text-white font-mono text-xs font-bold transition",
                 executeResetArena
@@ -1041,15 +1408,18 @@
         async function executeResetArena() {
             if (isLiveFirebase && db) {
                 const batch = writeBatch(db);
-                for (const colName of ["players", "announcements", "logs"]) {
+                for (const colName of ["players", "supplyDrops", "announcements", "logs"]) {
                     const snap = await getDocs(collection(db, "arenas", currentRoomId, colName));
                     snap.forEach(d => batch.delete(d.ref));
                 }
                 batch.set(doc(db, "arenas", currentRoomId), {
                     status: "REGISTRATION_OPEN",
-                    maxTributes: arenaDoc.maxTributes || 30,
-                    victorId: null,
-                    victorName: null,
+                    maxPlayers: arenaDoc.maxPlayers || 24,
+                    allowManualKill: false,
+                    empUntil: 0,
+                    bloodbathUntil: 0,
+                    winnerId: null,
+                    winnerName: null,
                     updatedAt: serverTimestamp()
                 });
                 await batch.commit();
@@ -1057,40 +1427,84 @@
                 saveSandboxStore(currentRoomId, (store) => {
                     store.arenaDoc = {
                         status: "REGISTRATION_OPEN",
-                        maxTributes: arenaDoc.maxTributes || 30,
-                        victorId: null,
-                        victorName: null,
+                        maxPlayers: arenaDoc.maxPlayers || 24,
+                        allowManualKill: false,
+                        empUntil: 0,
+                        bloodbathUntil: 0,
+                        winnerId: null,
+                        winnerName: null,
                         updatedAt: Date.now()
                     };
                     store.players = [];
+                    store.supplyDrops = [];
                     store.announcements = [];
                     store.logs = [];
                 });
             }
-            showToast(`Arena ${currentRoomId} reset and ready for registration.`, "gold");
+            showToast(`Arena ${currentRoomId} reset and ready.`, "gold");
         }
 
         // =====================================================================
-        // 7. QR BADGE FACTORY & ROSTER ACTIONS (INCLUDING UNBIND DEVICE)
+        // 8. TAB 1: MANUAL KILL OVERRIDE TOGGLE, QR FACTORY, UNBIND & OVERRIDES
         // =====================================================================
-        window.updateMaxTributesCap = async function() {
-            const val = parseInt(document.getElementById("max-tributes-input").value, 10);
-            if (isNaN(val) || val < 2 || val > 500) {
-                showToast("Quota cap must be between 2 and 500 tributes.", "crimson");
-                return;
-            }
+        window.toggleManualKillOverride = async function() {
+            const nextVal = !Boolean(arenaDoc.allowManualKill);
+            const nowMs = Date.now();
+            const timeStr = new Date(nowMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
 
             if (isLiveFirebase && db) {
                 await updateDoc(doc(db, "arenas", currentRoomId), {
-                    maxTributes: val,
+                    allowManualKill: nextVal,
+                    updatedAt: serverTimestamp()
+                });
+                await addDoc(collection(db, "arenas", currentRoomId, "logs"), {
+                    type: "OVERRIDE",
+                    message: nextVal
+                        ? "Manual Kill Override UNLOCKED on all tribute terminals"
+                        : "Manual Kill Override LOCKED (QR Scan Only)",
+                    timestamp: timeStr,
+                    createdAtMs: nowMs,
+                    createdAt: serverTimestamp()
+                });
+            } else {
+                saveSandboxStore(currentRoomId, (store) => {
+                    store.arenaDoc.allowManualKill = nextVal;
+                    store.logs.unshift({
+                        type: "OVERRIDE",
+                        message: nextVal
+                            ? "Manual Kill Override UNLOCKED on all tribute terminals"
+                            : "Manual Kill Override LOCKED (QR Scan Only)",
+                        timestamp: timeStr,
+                        createdAtMs: nowMs
+                    });
+                });
+            }
+
+            showToast(
+                nextVal
+                    ? "Manual Kill Override: UNLOCKED"
+                    : "Manual Kill Override: LOCKED (QR Scan Only)",
+                nextVal ? "gold" : "cyan"
+            );
+        };
+
+        window.updateMaxTributesCap = async function() {
+            const val = parseInt(document.getElementById("max-tributes-input").value, 10);
+            if (isNaN(val) || val < 2 || val > 500) {
+                showToast("Max tribute cap must be between 2 and 500.", "crimson");
+                return;
+            }
+            if (isLiveFirebase && db) {
+                await updateDoc(doc(db, "arenas", currentRoomId), {
+                    maxPlayers: val,
                     updatedAt: serverTimestamp()
                 });
             } else {
                 saveSandboxStore(currentRoomId, (store) => {
-                    store.arenaDoc.maxTributes = val;
+                    store.arenaDoc.maxPlayers = val;
                 });
             }
-            showToast(`Max tribute quota updated to ${val}.`, "gold");
+            showToast(`Max Tribute Cap set to ${val}.`, "gold");
         };
 
         function generateSixCharSecret() {
@@ -1104,16 +1518,17 @@
             return out;
         }
 
-        function getNextSequentialBadgeId(existingList) {
+        function getNextSequentialId(prefix, existingList) {
             let maxNum = 0;
-            existingList.forEach(p => {
-                const match = String(p.id || "").match(/^TRB-(\d+)$/i);
+            const re = new RegExp(`^${prefix}-(\\d+)$`, "i");
+            existingList.forEach(item => {
+                const match = String(item.id || "").match(re);
                 if (match) {
                     const n = parseInt(match[1], 10);
                     if (n > maxNum) maxNum = n;
                 }
             });
-            return `TRB-${String(maxNum + 1).padStart(3, "0")}`;
+            return `${prefix}-${String(maxNum + 1).padStart(3, "0")}`;
         }
 
         window.mintSingleTribute = async function() {
@@ -1121,35 +1536,41 @@
                 showToast("QR Factory is locked! Reopen registration first.", "crimson");
                 return;
             }
-            const cap = arenaDoc.maxTributes || 30;
+            const cap = arenaDoc.maxPlayers || 24;
             if (tributes.length >= cap) {
-                showToast(`Maximum tribute quota (${cap}) reached!`, "crimson");
+                showToast(`Maximum tribute cap (${cap}) reached!`, "crimson");
                 return;
             }
 
             const nameInp = document.getElementById("mint-name-input");
-            const distInp = document.getElementById("mint-district-input");
             const name = nameInp.value.trim();
-            const district = distInp.value.trim() || "District Unassigned";
 
             if (!name) {
                 showToast("Enter a Tribute Name.", "gold");
                 return;
             }
 
-            const newId = getNextSequentialBadgeId(tributes);
+            const newId = getNextSequentialId("TRB", tributes);
             const secret = generateSixCharSecret();
             const orderNum = tributes.length + 1;
 
             const tributeObj = {
                 id: newId,
                 name: name,
-                district: district,
                 secret: secret,
                 status: "ALIVE",
                 kills: 0,
                 boundDeviceId: null,
                 boundAt: null,
+                shieldUntil: 0,
+                ghostUntil: 0,
+                hasMedkit: false,
+                radarUntil: 0,
+                dossierTargetId: null,
+                dossierTargetName: null,
+                sirenUntil: 0,
+                weaponJamUntil: 0,
+                curseDeadline: 0,
                 eliminatedBy: null,
                 eliminatedByName: null,
                 eliminatedAt: null,
@@ -1157,7 +1578,6 @@
             };
 
             nameInp.value = "";
-            distInp.value = "";
 
             if (isLiveFirebase && db) {
                 await setDoc(doc(db, "arenas", currentRoomId, "players", newId), {
@@ -1170,7 +1590,7 @@
                 });
             }
 
-            showToast(`Minted ${newId} for ${name}`, "emerald");
+            showToast(`Minted ${newId} (KEY: ${secret}) for ${name}`, "emerald");
         };
 
         window.mintBulkTributes = async function() {
@@ -1184,56 +1604,72 @@
                 return;
             }
 
-            const cap = arenaDoc.maxTributes || 30;
-            const availableSlots = cap - tributes.length;
-            if (availableSlots <= 0) {
-                showToast(`Maximum tribute quota (${cap}) reached!`, "crimson");
+            const cap = arenaDoc.maxPlayers || 24;
+            const slots = cap - tributes.length;
+            if (slots <= 0) {
+                showToast(`Maximum tribute cap (${cap}) reached!`, "crimson");
                 return;
             }
 
-            const toCreate = Math.min(count, availableSlots);
+            const toCreate = Math.min(count, slots);
             const tempRoster = [...tributes];
 
             if (isLiveFirebase && db) {
                 const batch = writeBatch(db);
                 for (let i = 0; i < toCreate; i++) {
-                    const newId = getNextSequentialBadgeId(tempRoster);
+                    const newId = getNextSequentialId("TRB", tempRoster);
                     const secret = generateSixCharSecret();
                     const orderNum = tempRoster.length + 1;
-                    const tObj = {
+                    const obj = {
                         id: newId,
                         name: `Tribute ${String(orderNum).padStart(2, "0")}`,
-                        district: `District ${((orderNum - 1) % 12) + 1}`,
                         secret: secret,
                         status: "ALIVE",
                         kills: 0,
                         boundDeviceId: null,
                         boundAt: null,
+                        shieldUntil: 0,
+                        ghostUntil: 0,
+                        hasMedkit: false,
+                        radarUntil: 0,
+                        dossierTargetId: null,
+                        dossierTargetName: null,
+                        sirenUntil: 0,
+                        weaponJamUntil: 0,
+                        curseDeadline: 0,
                         eliminatedBy: null,
                         eliminatedByName: null,
                         eliminatedAt: null,
                         createdOrder: orderNum,
                         createdAt: serverTimestamp()
                     };
-                    tempRoster.push(tObj);
-                    batch.set(doc(db, "arenas", currentRoomId, "players", newId), tObj);
+                    tempRoster.push(obj);
+                    batch.set(doc(db, "arenas", currentRoomId, "players", newId), obj);
                 }
                 await batch.commit();
             } else {
                 saveSandboxStore(currentRoomId, (store) => {
                     for (let i = 0; i < toCreate; i++) {
-                        const newId = getNextSequentialBadgeId(store.players);
+                        const newId = getNextSequentialId("TRB", store.players);
                         const secret = generateSixCharSecret();
                         const orderNum = store.players.length + 1;
                         store.players.push({
                             id: newId,
                             name: `Tribute ${String(orderNum).padStart(2, "0")}`,
-                            district: `District ${((orderNum - 1) % 12) + 1}`,
                             secret: secret,
                             status: "ALIVE",
                             kills: 0,
                             boundDeviceId: null,
                             boundAt: null,
+                            shieldUntil: 0,
+                            ghostUntil: 0,
+                            hasMedkit: false,
+                            radarUntil: 0,
+                            dossierTargetId: null,
+                            dossierTargetName: null,
+                            sirenUntil: 0,
+                            weaponJamUntil: 0,
+                            curseDeadline: 0,
                             eliminatedBy: null,
                             eliminatedByName: null,
                             eliminatedAt: null,
@@ -1247,7 +1683,24 @@
             showToast(`Minted ${toCreate} tribute QR badges.`, "emerald");
         };
 
-        // UNBIND DEVICE LOCK BUTTON (Allows backup phone login if player battery dies)
+        window.copySponsorIntel = function(playerId) {
+            const p = tributes.find(t => t.id === playerId);
+            if (!p) return;
+            const intel = `TARGET: ${p.name} | BADGE: ${p.id} | KEY: ${p.secret}`;
+            lastCopiedIntelText = intel;
+
+            const ta = document.createElement("textarea");
+            ta.value = intel;
+            ta.style.position = "fixed";
+            ta.style.left = "-9999px";
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand("copy"); } catch (e) {}
+            document.body.removeChild(ta);
+
+            showToast(`Copied: ${intel}`, "whisper");
+        };
+
         window.unbindTributeDevice = async function(playerId) {
             const target = tributes.find(t => t.id === playerId);
             if (!target) return;
@@ -1260,7 +1713,6 @@
                     boundDeviceId: null,
                     boundAt: null
                 });
-
                 await addDoc(collection(db, "arenas", currentRoomId, "logs"), {
                     type: "DEVICE_UNBIND",
                     message: `Capitol Command unbound device lock for ${target.name}`,
@@ -1284,29 +1736,29 @@
                 });
             }
 
-            showToast(`Device unbound for ${target.name}. Backup phone can now log in.`, "cyan");
+            showToast(`Unbound device for ${target.name}. Backup phone can now log in.`, "cyan");
         };
 
-        // GAMEMAKER MANUAL ELIMINATE / REVIVE OVERRIDE (Clean names without bracketed IDs)
         window.toggleTributeLifeOverride = async function(playerId) {
             const target = tributes.find(t => t.id === playerId);
             if (!target) return;
 
             const nowMs = Date.now();
             const timeStr = new Date(nowMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-            const isCurrentlyAlive = target.status === "ALIVE";
+            const isAlive = target.status === "ALIVE";
 
             if (isLiveFirebase && db) {
                 await updateDoc(doc(db, "arenas", currentRoomId, "players", playerId), {
-                    status: isCurrentlyAlive ? "DEAD" : "ALIVE",
-                    eliminatedBy: isCurrentlyAlive ? "Capitol Gamemaker" : null,
-                    eliminatedByName: isCurrentlyAlive ? "Capitol Gamemaker" : null,
-                    eliminatedAt: isCurrentlyAlive ? serverTimestamp() : null
+                    status: isAlive ? "DEAD" : "ALIVE",
+                    curseDeadline: 0,
+                    sirenUntil: 0,
+                    eliminatedBy: isAlive ? "Capitol Gamemaker" : null,
+                    eliminatedByName: isAlive ? "Capitol Gamemaker" : null,
+                    eliminatedAt: isAlive ? serverTimestamp() : null
                 });
-
                 await addDoc(collection(db, "arenas", currentRoomId, "logs"), {
-                    type: isCurrentlyAlive ? "ELIMINATION" : "REVIVAL",
-                    message: isCurrentlyAlive
+                    type: isAlive ? "ELIMINATION" : "REVIVAL",
+                    message: isAlive
                         ? `Capitol Gamemaker eliminated ${target.name}`
                         : `Capitol Gamemaker revived ${target.name}`,
                     timestamp: timeStr,
@@ -1317,14 +1769,16 @@
                 saveSandboxStore(currentRoomId, (store) => {
                     const p = store.players.find(item => item.id === playerId);
                     if (p) {
-                        p.status = isCurrentlyAlive ? "DEAD" : "ALIVE";
-                        p.eliminatedBy = isCurrentlyAlive ? "Capitol Gamemaker" : null;
-                        p.eliminatedByName = isCurrentlyAlive ? "Capitol Gamemaker" : null;
-                        p.eliminatedAt = isCurrentlyAlive ? timeStr : null;
+                        p.status = isAlive ? "DEAD" : "ALIVE";
+                        p.curseDeadline = 0;
+                        p.sirenUntil = 0;
+                        p.eliminatedBy = isAlive ? "Capitol Gamemaker" : null;
+                        p.eliminatedByName = isAlive ? "Capitol Gamemaker" : null;
+                        p.eliminatedAt = isAlive ? timeStr : null;
                     }
                     store.logs.unshift({
-                        type: isCurrentlyAlive ? "ELIMINATION" : "REVIVAL",
-                        message: isCurrentlyAlive
+                        type: isAlive ? "ELIMINATION" : "REVIVAL",
+                        message: isAlive
                             ? `Capitol Gamemaker eliminated ${target.name}`
                             : `Capitol Gamemaker revived ${target.name}`,
                         timestamp: timeStr,
@@ -1333,10 +1787,7 @@
                 });
             }
 
-            showToast(
-                isCurrentlyAlive ? `Eliminated ${target.name}` : `Revived ${target.name}`,
-                isCurrentlyAlive ? "crimson" : "emerald"
-            );
+            showToast(isAlive ? `Eliminated ${target.name}` : `Revived ${target.name}`, isAlive ? "crimson" : "emerald");
         };
 
         window.deleteTributeBadge = async function(playerId) {
@@ -1355,12 +1806,376 @@
         };
 
         // =====================================================================
-        // 8. ANNOUNCEMENT & TARGETED GROUP MESSAGING
+        // 9. TAB 2: SUPPLY DROPS & CRATES FACTORY
+        // =====================================================================
+        window.onDropTypeChange = function() {
+            const code = document.getElementById("drop-type-select").value;
+            const item = DROP_CATALOG[code] || DROP_CATALOG.AEGIS_SHIELD;
+
+            const catEl = document.getElementById("drop-preview-cat");
+            catEl.textContent = item.categoryLabel;
+            catEl.className = item.category === "TRAP"
+                ? "font-mono text-[10px] font-bold text-crimson uppercase"
+                : (item.category === "WILDCARD"
+                    ? "font-mono text-[10px] font-bold text-whisper uppercase"
+                    : (item.category === "OFFENSE"
+                        ? "font-mono text-[10px] font-bold text-gold uppercase"
+                        : "font-mono text-[10px] font-bold text-emerald uppercase"));
+
+            document.getElementById("drop-preview-dur").textContent = item.durationLabel;
+            document.getElementById("drop-preview-desc").textContent = item.description;
+            document.getElementById("drop-mystery-checkbox").checked = Boolean(item.defaultMystery);
+        };
+
+        window.mintSingleSupplyDrop = async function() {
+            const code = document.getElementById("drop-type-select").value;
+            const item = DROP_CATALOG[code];
+            if (!item) return;
+
+            const maxClaims = parseInt(document.getElementById("drop-max-claims-select").value, 10);
+            const isMystery = document.getElementById("drop-mystery-checkbox").checked;
+
+            const dropId = getNextSequentialId("DRP", dropsList);
+            const secret = generateSixCharSecret();
+            const orderNum = dropsList.length + 1;
+
+            const dropObj = {
+                id: dropId,
+                secret: secret,
+                itemCode: item.code,
+                itemName: item.name,
+                category: item.category,
+                durationLabel: item.durationLabel,
+                durationMs: item.durationMs,
+                isMystery: isMystery,
+                maxClaims: isNaN(maxClaims) ? 1 : maxClaims,
+                claimsCount: 0,
+                claimedBy: [],
+                createdOrder: orderNum
+            };
+
+            if (isLiveFirebase && db) {
+                await setDoc(doc(db, "arenas", currentRoomId, "supplyDrops", dropId), {
+                    ...dropObj,
+                    createdAt: serverTimestamp()
+                });
+            } else {
+                saveSandboxStore(currentRoomId, (store) => {
+                    store.supplyDrops.push({ ...dropObj, createdAt: Date.now() });
+                });
+            }
+
+            showToast(
+                isMystery
+                    ? `Minted Mystery Crate ${dropId} (${item.name})`
+                    : `Minted Supply Drop ${dropId}: ${item.name}`,
+                "cyan"
+            );
+        };
+
+        window.mintBulkMysteryPack = async function() {
+            const packPool = [
+                "AEGIS_SHIELD",
+                "PHOENIX_MEDKIT",
+                "NEAREST_RADAR",
+                "ASSASSINATION_DOSSIER",
+                "LOUD_SIREN",
+                "COUNTDOWN_CURSE"
+            ];
+            for (let i = packPool.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [packPool[i], packPool[j]] = [packPool[j], packPool[i]];
+            }
+
+            const tempDrops = [...dropsList];
+
+            if (isLiveFirebase && db) {
+                const batch = writeBatch(db);
+                for (let i = 0; i < packPool.length; i++) {
+                    const item = DROP_CATALOG[packPool[i]];
+                    const dropId = getNextSequentialId("DRP", tempDrops);
+                    const secret = generateSixCharSecret();
+                    const orderNum = tempDrops.length + 1;
+                    const dropObj = {
+                        id: dropId,
+                        secret: secret,
+                        itemCode: item.code,
+                        itemName: item.name,
+                        category: item.category,
+                        durationLabel: item.durationLabel,
+                        durationMs: item.durationMs,
+                        isMystery: true,
+                        maxClaims: 1,
+                        claimsCount: 0,
+                        claimedBy: [],
+                        createdOrder: orderNum,
+                        createdAt: serverTimestamp()
+                    };
+                    tempDrops.push(dropObj);
+                    batch.set(doc(db, "arenas", currentRoomId, "supplyDrops", dropId), dropObj);
+                }
+                await batch.commit();
+            } else {
+                saveSandboxStore(currentRoomId, (store) => {
+                    for (let i = 0; i < packPool.length; i++) {
+                        const item = DROP_CATALOG[packPool[i]];
+                        const dropId = getNextSequentialId("DRP", store.supplyDrops);
+                        const secret = generateSixCharSecret();
+                        const orderNum = store.supplyDrops.length + 1;
+                        store.supplyDrops.push({
+                            id: dropId,
+                            secret: secret,
+                            itemCode: item.code,
+                            itemName: item.name,
+                            category: item.category,
+                            durationLabel: item.durationLabel,
+                            durationMs: item.durationMs,
+                            isMystery: true,
+                            maxClaims: 1,
+                            claimsCount: 0,
+                            claimedBy: [],
+                            createdOrder: orderNum,
+                            createdAt: Date.now() + i
+                        });
+                    }
+                });
+            }
+
+            showToast("Minted 6 Random Single-Use Mystery Crates!", "whisper");
+        };
+
+        window.deleteSupplyDrop = async function(dropId) {
+            if (isLiveFirebase && db) {
+                await deleteDoc(doc(db, "arenas", currentRoomId, "supplyDrops", dropId));
+            } else {
+                saveSandboxStore(currentRoomId, (store) => {
+                    store.supplyDrops = store.supplyDrops.filter(d => d.id !== dropId);
+                });
+            }
+            showToast(`Deleted Supply Drop ${dropId}`, "gold");
+        };
+
+        // =====================================================================
+        // 10. TAB 3: GPS RADAR & MANHUNT
+        // =====================================================================
+        function getTributeGps(p) {
+            if (!p) return null;
+            if (typeof p.lat === "number" && typeof p.lng === "number" && !isNaN(p.lat) && !isNaN(p.lng)) {
+                return { lat: p.lat, lng: p.lng, accuracy: p.gpsAccuracy || 0, updatedAt: p.gpsUpdatedAt || 0 };
+            }
+            if (p.location && typeof p.location.lat === "number" && typeof p.location.lng === "number") {
+                return p.location;
+            }
+            return null;
+        }
+
+        function isGhostCloaked(p) {
+            const until = Math.max(Number(p.ghostUntil || 0), Number(p.ghostCloakUntil || 0));
+            return until > Date.now();
+        }
+
+        function haversineMeters(lat1, lng1, lat2, lng2) {
+            const R = 6371000;
+            const toRad = (d) => (d * Math.PI) / 180;
+            const dLat = toRad(lat2 - lat1);
+            const dLng = toRad(lng2 - lng1);
+            const a =
+                Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+                Math.sin(dLng / 2) * Math.sin(dLng / 2);
+            return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        }
+
+        function computeBearingDegrees(lat1, lng1, lat2, lng2) {
+            const toRad = (d) => (d * Math.PI) / 180;
+            const toDeg = (r) => (r * 180) / Math.PI;
+            const y = Math.sin(toRad(lng2 - lng1)) * Math.cos(toRad(lat2));
+            const x =
+                Math.cos(toRad(lat1)) * Math.sin(toRad(lat2)) -
+                Math.sin(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.cos(toRad(lng2 - lng1));
+            return (toDeg(Math.atan2(y, x)) + 360) % 360;
+        }
+
+        function drawTacticalRadar() {
+            const canvas = document.getElementById("arena-radar-canvas");
+            if (!canvas) return;
+            const dpr = window.devicePixelRatio || 1;
+            const rect = canvas.getBoundingClientRect();
+            if (rect.width === 0 || rect.height === 0) return;
+
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            const ctx = canvas.getContext("2d");
+            ctx.scale(dpr, dpr);
+
+            const w = rect.width;
+            const h = rect.height;
+            const cx = w / 2;
+            const cy = h / 2;
+            const maxR = Math.min(cx, cy) - 24;
+
+            ctx.fillStyle = "#060609";
+            ctx.fillRect(0, 0, w, h);
+
+            const visibleGpsPlayers = tributes.filter(p => getTributeGps(p) && !isGhostCloaked(p));
+            document.getElementById("radar-gps-count").textContent = `${visibleGpsPlayers.length} SIGNAL${visibleGpsPlayers.length === 1 ? "" : "S"}`;
+
+            let centerLat = 0;
+            let centerLng = 0;
+            if (visibleGpsPlayers.length > 0) {
+                visibleGpsPlayers.forEach(p => {
+                    const g = getTributeGps(p);
+                    centerLat += g.lat;
+                    centerLng += g.lng;
+                });
+                centerLat /= visibleGpsPlayers.length;
+                centerLng /= visibleGpsPlayers.length;
+            }
+
+            let maxDist = 100;
+            visibleGpsPlayers.forEach(p => {
+                const g = getTributeGps(p);
+                const d = haversineMeters(centerLat, centerLng, g.lat, g.lng);
+                if (d > maxDist) maxDist = d;
+            });
+            const radarScaleMeters = Math.ceil((maxDist * 1.2) / 50) * 50;
+
+            [0.25, 0.5, 0.75, 1.0].forEach(frac => {
+                const r = maxR * frac;
+                ctx.beginPath();
+                ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                ctx.strokeStyle = frac === 1.0 ? "rgba(16, 185, 129, 0.45)" : "rgba(39, 39, 42, 0.95)";
+                ctx.lineWidth = frac === 1.0 ? 1.5 : 1;
+                ctx.stroke();
+
+                ctx.fillStyle = "rgba(161, 161, 170, 0.65)";
+                ctx.font = "600 9px 'JetBrains Mono', monospace";
+                ctx.fillText(`${Math.round(radarScaleMeters * frac)}m`, cx + 4, cy - r + 11);
+            });
+
+            ctx.beginPath();
+            ctx.moveTo(cx - maxR, cy);
+            ctx.lineTo(cx + maxR, cy);
+            ctx.moveTo(cx, cy - maxR);
+            ctx.lineTo(cx, cy + maxR);
+            ctx.strokeStyle = "rgba(39, 39, 42, 0.8)";
+            ctx.lineWidth = 1;
+            ctx.stroke();
+
+            ctx.fillStyle = "#eab308";
+            ctx.font = "700 11px 'Chakra Petch', sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText("N", cx, cy - maxR - 7);
+
+            if (visibleGpsPlayers.length === 0) {
+                ctx.fillStyle = "rgba(161, 161, 170, 0.7)";
+                ctx.font = "500 11px 'JetBrains Mono', monospace";
+                ctx.fillText("AWAITING UNCLOAKED GPS TELEMETRY...", cx, cy + 4);
+                return;
+            }
+
+            visibleGpsPlayers.forEach(p => {
+                const g = getTributeGps(p);
+                const dist = haversineMeters(centerLat, centerLng, g.lat, g.lng);
+                const bearingRad = (computeBearingDegrees(centerLat, centerLng, g.lat, g.lng) * Math.PI) / 180;
+                const pxR = Math.min(maxR, (dist / radarScaleMeters) * maxR);
+
+                const x = cx + Math.sin(bearingRad) * pxR;
+                const y = cy - Math.cos(bearingRad) * pxR;
+                const isAlive = p.status === "ALIVE";
+
+                if (isAlive) {
+                    ctx.beginPath();
+                    ctx.arc(x, y, 6, 0, Math.PI * 2);
+                    ctx.fillStyle = "#10b981";
+                    ctx.fill();
+                    ctx.strokeStyle = "#060609";
+                    ctx.lineWidth = 1.5;
+                    ctx.stroke();
+                } else {
+                    ctx.strokeStyle = "#dc2626";
+                    ctx.lineWidth = 2.5;
+                    ctx.beginPath();
+                    ctx.moveTo(x - 5, y - 5);
+                    ctx.lineTo(x + 5, y + 5);
+                    ctx.moveTo(x + 5, y - 5);
+                    ctx.lineTo(x - 5, y + 5);
+                    ctx.stroke();
+                }
+
+                ctx.fillStyle = isAlive ? "#f4f4f5" : "#f87171";
+                ctx.font = "700 10px 'JetBrains Mono', monospace";
+                ctx.textAlign = "left";
+                ctx.fillText(p.name, x + 9, y + 3);
+            });
+        }
+
+        window.triggerManhuntPingForTribute = async function(playerId) {
+            const target = tributes.find(t => t.id === playerId);
+            if (!target) return;
+
+            if (isGhostCloaked(target)) {
+                showToast(`${target.name} is [GHOST CLOAKED] — Manhunt Ping blocked!`, "whisper");
+                return;
+            }
+
+            const gps = getTributeGps(target);
+            if (!gps) {
+                showToast(`${target.name} has no active GPS coordinates yet.`, "crimson");
+                return;
+            }
+
+            const nowMs = Date.now();
+            const timeStr = new Date(nowMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+
+            const payload = {
+                title: `CAPITOL MANHUNT: ${target.name.toUpperCase()}`,
+                message: `MANHUNT ACTIVE: Live GPS beacon locked on ${target.name.toUpperCase()}. Track distance and compass bearing on your terminal immediately!`,
+                type: "MANHUNT",
+                targetId: target.id,
+                targetName: target.name,
+                targetLat: gps.lat,
+                targetLng: gps.lng,
+                targetType: "ALL",
+                recipients: [],
+                cleared: false,
+                timestamp: timeStr,
+                createdAtMs: nowMs
+            };
+
+            if (isLiveFirebase && db) {
+                await addDoc(collection(db, "arenas", currentRoomId, "announcements"), {
+                    ...payload,
+                    createdAt: serverTimestamp()
+                });
+                await addDoc(collection(db, "arenas", currentRoomId, "logs"), {
+                    type: "MANHUNT",
+                    message: `Capitol Command broadcasted Manhunt Ping on ${target.name}`,
+                    timestamp: timeStr,
+                    createdAtMs: nowMs,
+                    createdAt: serverTimestamp()
+                });
+            } else {
+                saveSandboxStore(currentRoomId, (store) => {
+                    store.announcements.unshift({ docId: `MH-${nowMs}`, ...payload });
+                    store.logs.unshift({
+                        type: "MANHUNT",
+                        message: `Capitol Command broadcasted Manhunt Ping on ${target.name}`,
+                        timestamp: timeStr,
+                        createdAtMs: nowMs
+                    });
+                });
+            }
+
+            showToast(`MANHUNT PING BROADCASTED ON ${target.name.toUpperCase()}!`, "crimson");
+        };
+
+        // =====================================================================
+        // 11. TAB 4: ANNOUNCEMENT & TARGETED WHISPERS
         // =====================================================================
         window.toggleSpecificRecipientBox = function() {
             const target = document.getElementById("comms-target-select").value;
-            const box = document.getElementById("specific-recipients-box");
-            box.classList.toggle("hidden", target !== "SPECIFIC");
+            document.getElementById("specific-recipients-box").classList.toggle("hidden", target !== "SPECIFIC");
         };
 
         window.selectAllRecipients = function(checked) {
@@ -1372,9 +2187,25 @@
         window.applyCommsPreset = function(type, title, body) {
             document.getElementById("comms-type-select").value = type;
             document.getElementById("comms-title-input").value = title;
-            const msgEl = document.getElementById("comms-message-input");
-            msgEl.value = body;
+            const el = document.getElementById("comms-message-input");
+            el.value = body;
             document.getElementById("comms-char-count").textContent = `${body.length} / 500`;
+        };
+
+        window.pasteCopiedIntelToWhisper = function() {
+            if (!lastCopiedIntelText) {
+                showToast("Click COPY INTEL on a tribute in the Roster tab first!", "gold");
+                return;
+            }
+            document.getElementById("comms-type-select").value = "SUPPLY";
+            document.getElementById("comms-target-select").value = "SPECIFIC";
+            toggleSpecificRecipientBox();
+            document.getElementById("comms-title-input").value = "SPONSOR ASSASSINATION INTEL";
+            const msgEl = document.getElementById("comms-message-input");
+            const txt = `SPONSOR ADVANTAGE: Use Manual Kill Override to eliminate this target:\n${lastCopiedIntelText}`;
+            msgEl.value = txt;
+            document.getElementById("comms-char-count").textContent = `${txt.length} / 500`;
+            showToast("Pasted Sponsor Intel into Whisper Composer.", "whisper");
         };
 
         window.sendCapitolAnnouncement = async function() {
@@ -1384,7 +2215,7 @@
             const message = document.getElementById("comms-message-input").value.trim();
 
             if (!message) {
-                showToast("Enter a broadcast message body.", "gold");
+                showToast("Enter a message body.", "gold");
                 return;
             }
 
@@ -1428,43 +2259,12 @@
                 });
             }
 
-            showToast("Announcement transmitted to Arena terminals.", "emerald");
-        };
-
-        window.resendAnnouncement = async function(docId) {
-            const existing = announcementsList.find(a => a.docId === docId);
-            if (!existing) return;
-
-            const nowMs = Date.now();
-            const timeStr = new Date(nowMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-            const cloned = {
-                title: existing.title,
-                message: existing.message,
-                type: existing.type || "STANDARD",
-                targetType: existing.targetType || "ALL",
-                recipients: existing.recipients || [],
-                cleared: false,
-                timestamp: timeStr,
-                createdAtMs: nowMs
-            };
-
-            if (isLiveFirebase && db) {
-                await addDoc(collection(db, "arenas", currentRoomId, "announcements"), {
-                    ...cloned,
-                    createdAt: serverTimestamp()
-                });
-            } else {
-                saveSandboxStore(currentRoomId, (store) => {
-                    store.announcements.unshift({ docId: `ANN-${nowMs}`, ...cloned });
-                });
-            }
-            showToast("Re-broadcasted transmission.", "gold");
+            showToast("Transmitted to Arena terminals.", "emerald");
         };
 
         window.clearActivePinnedBanner = async function() {
             if (announcementsList.length === 0) return;
             const latest = announcementsList[0];
-
             if (isLiveFirebase && db) {
                 await updateDoc(doc(db, "arenas", currentRoomId, "announcements", latest.docId), {
                     cleared: true
@@ -1476,84 +2276,141 @@
                     }
                 });
             }
-            showToast("Cleared active pinned banner on tribute terminals.", "gold");
+            showToast("Cleared pinned banner on tribute terminals.", "gold");
         };
 
         // =====================================================================
-        // 9. UI RENDERING ENGINE
+        // 12. PRINT MODE CONTROLLER
         // =====================================================================
-        window.switchCommandTab = function(tabName) {
+        window.printTributeBadges = function() {
+            document.body.classList.remove("print-mode-drops");
+            document.body.classList.add("print-mode-tributes");
+            window.print();
+        };
+
+        window.printSupplyDropCards = function() {
+            document.body.classList.remove("print-mode-tributes");
+            document.body.classList.add("print-mode-drops");
+            window.print();
+        };
+
+        // =====================================================================
+        // 13. UI RENDERING ENGINE
+        // =====================================================================
+        window.switchTab = function(tabName) {
             currentTab = tabName;
-            ["roster", "announcement", "logs"].forEach(t => {
+            ["roster", "drops", "radar", "comms", "logs"].forEach(t => {
                 const panel = document.getElementById(`tab-panel-${t}`);
                 const btn = document.getElementById(`tab-btn-${t}`);
-                if (panel) {
-                    panel.classList.toggle("hidden", t !== tabName);
-                    if (t === "announcement" && tabName === "announcement") {
-                        panel.classList.add("grid");
-                    } else if (t === "announcement") {
-                        panel.classList.remove("grid");
-                    }
-                }
+                if (panel) panel.classList.toggle("hidden", t !== tabName);
                 if (btn) {
                     btn.className = t === tabName
-                        ? "flex-1 sm:flex-initial px-5 py-3 rounded-xl font-mono text-xs font-bold bg-gold text-obsidian transition"
-                        : "flex-1 sm:flex-initial px-5 py-3 rounded-xl font-mono text-xs font-bold text-slate-400 hover:text-white transition";
+                        ? "flex-1 sm:flex-initial px-4 py-3 rounded-xl font-mono text-xs font-bold bg-gold text-obsidian transition"
+                        : "flex-1 sm:flex-initial px-4 py-3 rounded-xl font-mono text-xs font-bold text-zinc-400 hover:text-white transition";
                 }
             });
+
+            if (tabName === "radar") {
+                setTimeout(() => {
+                    drawTacticalRadar();
+                    renderRadarTelemetryTable();
+                }, 40);
+            }
         };
 
-        window.setRosterStatusFilter = function(statusFilter) {
-            rosterStatusFilter = statusFilter;
+        window.setRosterStatusFilter = function(val) {
+            rosterStatusFilter = val;
             ["ALL", "ALIVE", "DEAD"].forEach(s => {
                 const pill = document.getElementById(`filter-pill-${s}`);
                 if (pill) {
-                    pill.className = s === statusFilter
+                    pill.className = s === val
                         ? "px-2.5 py-1 rounded-lg bg-gold text-obsidian font-bold"
-                        : "px-2.5 py-1 rounded-lg text-slate-400";
+                        : "px-2.5 py-1 rounded-lg text-zinc-400";
                 }
             });
             renderRosterAndBadges();
         };
 
-        function renderAllCommandUI() {
-            const aliveCount = tributes.filter(t => t.status === "ALIVE").length;
-            const deadCount = tributes.filter(t => t.status === "DEAD").length;
-            const cap = arenaDoc.maxTributes || 30;
+        function getActiveEffectPills(p) {
+            const now = Date.now();
+            const pills = [];
+            if (p.shieldUntil && p.shieldUntil > now) {
+                const sec = Math.ceil((p.shieldUntil - now) / 1000);
+                pills.push(`<span class="px-1.5 py-0.5 rounded bg-cyan/20 text-cyan border border-cyan/40 font-mono text-[9px] font-bold">SHIELD ${sec}s</span>`);
+            }
+            const ghostEnd = Math.max(Number(p.ghostUntil || 0), Number(p.ghostCloakUntil || 0));
+            if (ghostEnd > now) {
+                const sec = Math.ceil((ghostEnd - now) / 1000);
+                pills.push(`<span class="px-1.5 py-0.5 rounded bg-whisper/20 text-whisper border border-whisper/40 font-mono text-[9px] font-bold">GHOST ${sec}s</span>`);
+            }
+            if (p.hasMedkit) {
+                pills.push(`<span class="px-1.5 py-0.5 rounded bg-emerald/20 text-emerald border border-emerald/40 font-mono text-[9px] font-bold">MED-KIT 1x</span>`);
+            }
+            if (p.radarUntil && p.radarUntil > now) {
+                const sec = Math.ceil((p.radarUntil - now) / 1000);
+                pills.push(`<span class="px-1.5 py-0.5 rounded bg-gold/20 text-gold border border-gold/40 font-mono text-[9px] font-bold">RADAR ${sec}s</span>`);
+            }
+            if (p.dossierTargetId) {
+                pills.push(`<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 font-mono text-[9px] font-bold">DOSSIER</span>`);
+            }
+            if (p.sirenUntil && p.sirenUntil > now) {
+                const sec = Math.ceil((p.sirenUntil - now) / 1000);
+                pills.push(`<span class="px-1.5 py-0.5 rounded bg-crimson/20 text-crimson border border-crimson/40 font-mono text-[9px] font-bold">SIREN ${sec}s</span>`);
+            }
+            if (p.weaponJamUntil && p.weaponJamUntil > now) {
+                const sec = Math.ceil((p.weaponJamUntil - now) / 1000);
+                pills.push(`<span class="px-1.5 py-0.5 rounded bg-crimson/20 text-crimson border border-crimson/40 font-mono text-[9px] font-bold">WEAPON JAM ${sec}s</span>`);
+            }
+            if (p.curseDeadline && p.curseDeadline > now) {
+                const sec = Math.ceil((p.curseDeadline - now) / 1000);
+                pills.push(`<span class="px-1.5 py-0.5 rounded bg-red-600/30 text-red-300 border border-crimson font-mono text-[9px] font-bold animate-pulse">CURSE ${sec}s</span>`);
+            }
+            return pills.join(" ");
+        }
 
-            // 4 Summary Cards
+        function renderAllUI() {
+            const alivePlayers = tributes.filter(t => t.status === "ALIVE");
+            const deadPlayers = tributes.filter(t => t.status === "DEAD");
+            const cap = arenaDoc.maxPlayers || 24;
+
             document.getElementById("kpi-total").textContent = tributes.length;
             document.getElementById("kpi-cap-badge").textContent = `CAP: ${cap}`;
-            document.getElementById("kpi-alive").textContent = aliveCount;
-            document.getElementById("kpi-dead").textContent = deadCount;
-            document.getElementById("kpi-status").textContent = arenaDoc.status;
+            document.getElementById("kpi-alive").textContent = alivePlayers.length;
+            document.getElementById("kpi-dead").textContent = deadPlayers.length;
             document.getElementById("cap-counter-pill").textContent = `${tributes.length} / ${cap}`;
+
+            const statusDisplayMap = {
+                REGISTRATION_OPEN: "REGISTRATION OPEN",
+                GAME_ACTIVE: "GAME ACTIVE - QR LOCKED",
+                ENDED: "ENDED"
+            };
+            document.getElementById("kpi-status").textContent = statusDisplayMap[arenaDoc.status] || arenaDoc.status;
 
             // Victor Banner
             const victorBanner = document.getElementById("victor-banner");
-            if (arenaDoc.status === "ENDED" && arenaDoc.victorName) {
-                document.getElementById("victor-banner-name").textContent = arenaDoc.victorName;
+            if (arenaDoc.status === "ENDED" && arenaDoc.winnerName) {
+                document.getElementById("victor-banner-name").textContent = arenaDoc.winnerName;
                 victorBanner.classList.remove("hidden");
             } else {
                 victorBanner.classList.add("hidden");
             }
 
-            // Lifecycle Phase Control Bar Highlights
+            // Lifecycle Phase Control Buttons
             const phaseStyles = {
                 REGISTRATION_OPEN: {
                     btn: document.getElementById("btn-phase-REGISTRATION_OPEN"),
                     active: "px-4 py-3 rounded-xl font-mono text-xs font-bold border-2 bg-gold text-obsidian border-amber-300 shadow-[0_0_25px_rgba(234,179,8,0.35)] transition flex items-center justify-center gap-2",
-                    idle: "px-4 py-3 rounded-xl font-mono text-xs font-bold border bg-obsidian text-slate-400 border-edge hover:text-white hover:border-gold/50 transition flex items-center justify-center gap-2"
+                    idle: "px-4 py-3 rounded-xl font-mono text-xs font-bold border bg-obsidian text-zinc-400 border-edge hover:text-white hover:border-gold/50 transition flex items-center justify-center gap-2"
                 },
                 GAME_ACTIVE: {
                     btn: document.getElementById("btn-phase-GAME_ACTIVE"),
                     active: "px-4 py-3 rounded-xl font-mono text-xs font-bold border-2 bg-emerald text-obsidian border-emerald-300 shadow-[0_0_25px_rgba(16,185,129,0.35)] transition flex items-center justify-center gap-2",
-                    idle: "px-4 py-3 rounded-xl font-mono text-xs font-bold border bg-obsidian text-slate-400 border-edge hover:text-white hover:border-emerald/50 transition flex items-center justify-center gap-2"
+                    idle: "px-4 py-3 rounded-xl font-mono text-xs font-bold border bg-obsidian text-zinc-400 border-edge hover:text-white hover:border-emerald/50 transition flex items-center justify-center gap-2"
                 },
                 ENDED: {
                     btn: document.getElementById("btn-phase-ENDED"),
-                    active: "px-4 py-3 rounded-xl font-mono text-xs font-bold border-2 bg-crimson text-white border-red-300 shadow-[0_0_25px_rgba(239,68,68,0.35)] transition flex items-center justify-center gap-2",
-                    idle: "px-4 py-3 rounded-xl font-mono text-xs font-bold border bg-obsidian text-slate-400 border-edge hover:text-white hover:border-crimson/50 transition flex items-center justify-center gap-2"
+                    active: "px-4 py-3 rounded-xl font-mono text-xs font-bold border-2 bg-crimson text-white border-red-300 shadow-[0_0_25px_rgba(220,38,38,0.35)] transition flex items-center justify-center gap-2",
+                    idle: "px-4 py-3 rounded-xl font-mono text-xs font-bold border bg-obsidian text-zinc-400 border-edge hover:text-white hover:border-crimson/50 transition flex items-center justify-center gap-2"
                 }
             };
 
@@ -1562,17 +2419,43 @@
                 cfg.btn.className = arenaDoc.status === key ? cfg.active : cfg.idle;
             });
 
-            // QR Factory Strict Lock Overlay
-            const lockOverlay = document.getElementById("qr-factory-lock-overlay");
+            // Real-Time Manual Kill Override Toggle UI
+            const isManualOn = Boolean(arenaDoc.allowManualKill);
+            const toggleBtn = document.getElementById("btn-toggle-manual-kill");
+            const track = document.getElementById("manual-kill-track");
+            const thumb = document.getElementById("manual-kill-thumb");
+            const label = document.getElementById("manual-kill-label");
+            const pill = document.getElementById("manual-kill-status-pill");
+            if (toggleBtn && track && thumb && label && pill) {
+                toggleBtn.setAttribute("aria-checked", String(isManualOn));
+                if (isManualOn) {
+                    track.className = "relative inline-flex h-6 w-11 items-center rounded-full bg-gold transition-colors";
+                    thumb.className = "inline-block h-4 w-4 transform rounded-full bg-obsidian transition-transform translate-x-6";
+                    label.textContent = "UNLOCKED";
+                    label.className = "font-mono text-xs font-bold text-gold";
+                    pill.textContent = "UNLOCKED — PLAYERS CAN ENTER BADGE ID + SECRET KEY";
+                    pill.className = "px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold bg-gold/20 text-gold border border-gold/50";
+                } else {
+                    track.className = "relative inline-flex h-6 w-11 items-center rounded-full bg-zinc-700 transition-colors";
+                    thumb.className = "inline-block h-4 w-4 transform rounded-full bg-white transition-transform translate-x-1";
+                    label.textContent = "LOCKED";
+                    label.className = "font-mono text-xs font-bold text-zinc-300";
+                    pill.textContent = "LOCKED — QR SCAN ONLY";
+                    pill.className = "px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold bg-zinc-800 text-zinc-400 border border-edge";
+                }
+            }
+
+            // Strict QR Lock Overlay
             const isRegOpen = arenaDoc.status === "REGISTRATION_OPEN";
             const isCapReached = tributes.length >= cap;
+            const lockOverlay = document.getElementById("qr-factory-lock-overlay");
 
             if (!isRegOpen || isCapReached) {
                 lockOverlay.classList.remove("hidden");
                 lockOverlay.classList.add("flex");
-                document.getElementById("qr-lock-headline").textContent = !isRegOpen ? "QR FACTORY LOCKED" : "TRIBUTE CAP REACHED";
+                document.getElementById("qr-lock-headline").textContent = !isRegOpen ? "MINTING LOCKED" : "TRIBUTE CAP REACHED";
                 document.getElementById("qr-lock-subtext").textContent = !isRegOpen
-                    ? `Arena phase is ${arenaDoc.status}. No new badges can be created while locked.`
+                    ? `Arena status is ${arenaDoc.status}. No new tribute QR badges can be created.`
                     : `Quota of ${cap} tributes is full.`;
                 document.getElementById("btn-unlock-reg-overlay").classList.toggle("hidden", isRegOpen);
             } else {
@@ -1580,73 +2463,80 @@
                 lockOverlay.classList.remove("flex");
             }
 
-            // Specific Recipients Checklist in Announcement Tab
+            // Recipients Checklist in Announcement Tab
             const checklist = document.getElementById("recipients-checklist");
-            if (tributes.length === 0) {
-                checklist.innerHTML = `<p class="text-xs text-slate-500 italic col-span-full">No tributes registered yet.</p>`;
-            } else {
-                const prevChecked = new Set(Array.from(document.querySelectorAll(".recipient-checkbox:checked")).map(c => c.value));
-                checklist.innerHTML = tributes.map(p => `
-                    <label class="flex items-center gap-2 px-3 py-2 rounded-xl bg-panel border border-edge cursor-pointer hover:border-whisper/50 text-xs">
-                        <input type="checkbox" value="${p.id}" ${prevChecked.has(p.id) ? "checked" : ""} class="recipient-checkbox accent-purple-500">
-                        <span class="font-semibold text-white truncate">${escapeHtml(p.name)}</span>
-                        <span class="font-mono text-[10px] text-slate-400 ml-auto">${p.id}</span>
-                    </label>
-                `).join("");
+            if (checklist) {
+                if (tributes.length === 0) {
+                    checklist.innerHTML = `<p class="text-xs text-zinc-500 italic col-span-full">No tributes registered yet.</p>`;
+                } else {
+                    const prevChecked = new Set(Array.from(document.querySelectorAll(".recipient-checkbox:checked")).map(c => c.value));
+                    checklist.innerHTML = tributes.map(p => `
+                        <label class="flex items-center gap-2 px-3 py-2 rounded-xl bg-panel border border-edge cursor-pointer hover:border-whisper/50 text-xs">
+                            <input type="checkbox" value="${p.id}" ${prevChecked.has(p.id) ? "checked" : ""} class="recipient-checkbox accent-purple-500">
+                            <span class="font-semibold text-white truncate">${escapeHtml(p.name)}</span>
+                            <span class="font-mono text-[10px] text-zinc-400 ml-auto">${p.id}</span>
+                        </label>
+                    `).join("");
+                }
             }
 
             renderRosterAndBadges();
+            if (currentTab === "radar") {
+                drawTacticalRadar();
+                renderRadarTelemetryTable();
+            }
         }
 
         window.renderRosterAndBadges = function() {
-            const searchTerm = (document.getElementById("roster-search-input").value || "").trim().toLowerCase();
+            const search = (document.getElementById("roster-search-input").value || "").trim().toLowerCase();
             const filtered = tributes.filter(p => {
-                const matchesStatus = rosterStatusFilter === "ALL" || p.status === rosterStatusFilter;
-                const matchesQuery = !searchTerm ||
-                    p.name.toLowerCase().includes(searchTerm) ||
-                    p.id.toLowerCase().includes(searchTerm) ||
-                    (p.district || "").toLowerCase().includes(searchTerm);
-                return matchesStatus && matchesQuery;
+                const matchStatus = rosterStatusFilter === "ALL" || p.status === rosterStatusFilter;
+                const matchSearch = !search ||
+                    p.name.toLowerCase().includes(search) ||
+                    p.id.toLowerCase().includes(search);
+                return matchStatus && matchSearch;
             });
 
             const tbody = document.getElementById("gm-roster-tbody");
             if (filtered.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="5" class="py-10 text-center text-slate-500 text-xs">No matching tributes found.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="5" class="py-10 text-center text-zinc-500 text-xs">No matching tributes found.</td></tr>`;
             } else {
                 tbody.innerHTML = filtered.map(p => {
                     const isAlive = p.status === "ALIVE";
                     const isBound = Boolean(p.boundDeviceId);
                     const canDelete = arenaDoc.status === "REGISTRATION_OPEN";
+                    const effectsHtml = isAlive ? getActiveEffectPills(p) : "";
 
                     return `
-                        <tr class="hover:bg-obsidian/50 transition">
-                            <td class="py-3 px-3 font-mono text-xs font-bold text-gold">${p.id}</td>
+                        <tr class="hover:bg-obsidian/60 transition">
                             <td class="py-3 px-3">
                                 <div class="font-bold text-white">${escapeHtml(p.name)}</div>
-                                <div class="font-mono text-[11px] text-slate-400">${escapeHtml(p.district || "District")} • Kills: <span class="text-gold font-bold">${p.kills || 0}</span></div>
+                                ${effectsHtml ? `<div class="flex flex-wrap gap-1 mt-1.5">${effectsHtml}</div>` : ""}
+                            </td>
+                            <td class="py-3 px-3 font-mono text-xs">
+                                <div class="text-gold font-bold">${p.id}</div>
+                                <div class="text-zinc-300 text-[11px]">KEY: <strong>${p.secret}</strong></div>
                             </td>
                             <td class="py-3 px-3">
-                                <span class="px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold ${isAlive ? "bg-emerald/15 text-emerald border border-emerald/40" : "bg-crimson/15 text-crimson border border-crimson/40"}">
+                                <span class="px-2 py-0.5 rounded-full font-mono text-[10px] font-bold ${isAlive ? "bg-emerald/15 text-emerald border border-emerald/40" : "bg-crimson/15 text-crimson border border-crimson/40"}">
                                     ${p.status}
                                 </span>
+                                <div class="font-mono text-[11px] text-zinc-400 mt-1">KILLS: <strong class="text-gold">${p.kills || 0}</strong></div>
                             </td>
                             <td class="py-3 px-3">
-                                <span class="px-2.5 py-0.5 rounded font-mono text-[10px] font-bold ${isBound ? "bg-cyan/15 text-cyan border border-cyan/40" : "bg-slate-800 text-slate-400"}">
+                                <span class="px-2 py-0.5 rounded font-mono text-[10px] font-bold ${isBound ? "bg-cyan/15 text-cyan border border-cyan/40" : "bg-zinc-800 text-zinc-500"}">
                                     ${isBound ? "DEVICE BOUND" : "UNBOUND"}
                                 </span>
                             </td>
                             <td class="py-3 px-3 text-right">
-                                <div class="inline-flex flex-wrap justify-end gap-1.5 font-mono text-[11px]">
-                                    <button type="button" onclick="openQrInspect('${p.id}')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold transition">
-                                        QR
-                                    </button>
-                                    <button type="button" ${isBound ? "" : "disabled"} onclick="unbindTributeDevice('${p.id}')" class="px-2.5 py-1 rounded-lg font-bold transition ${isBound ? "bg-cyan/15 hover:bg-cyan/30 text-cyan border border-cyan/40" : "bg-slate-900 text-slate-600 cursor-not-allowed"}">
-                                        UNBIND
-                                    </button>
-                                    <button type="button" onclick="toggleTributeLifeOverride('${p.id}')" class="px-2.5 py-1 rounded-lg font-bold transition ${isAlive ? "bg-crimson/15 hover:bg-crimson/30 text-crimson border border-crimson/40" : "bg-emerald/15 hover:bg-emerald/30 text-emerald border border-emerald/40"}">
+                                <div class="inline-flex flex-wrap justify-end gap-1.5 font-mono text-[10px]">
+                                    <button type="button" onclick="openQrInspectTribute('${p.id}')" class="px-2.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-bold transition">QR</button>
+                                    <button type="button" onclick="copySponsorIntel('${p.id}')" class="px-2.5 py-1.5 rounded-lg bg-whisper/20 hover:bg-whisper/35 text-whisper border border-whisper/50 font-bold transition">COPY INTEL</button>
+                                    <button type="button" ${isBound ? "" : "disabled"} onclick="unbindTributeDevice('${p.id}')" class="px-2.5 py-1.5 rounded-lg font-bold transition ${isBound ? "bg-cyan/15 hover:bg-cyan/30 text-cyan border border-cyan/40" : "bg-zinc-900 text-zinc-600 cursor-not-allowed"}">UNBIND</button>
+                                    <button type="button" onclick="toggleTributeLifeOverride('${p.id}')" class="px-2.5 py-1.5 rounded-lg font-bold transition ${isAlive ? "bg-crimson/15 hover:bg-crimson/30 text-crimson border border-crimson/40" : "bg-emerald/15 hover:bg-emerald/30 text-emerald border border-emerald/40"}">
                                         ${isAlive ? "ELIMINATE" : "REVIVE"}
                                     </button>
-                                    ${canDelete ? `<button type="button" onclick="deleteTributeBadge('${p.id}')" class="px-2 py-1 rounded-lg bg-red-950/60 hover:bg-red-900 text-red-300 font-bold transition">DEL</button>` : ""}
+                                    ${canDelete ? `<button type="button" onclick="deleteTributeBadge('${p.id}')" class="px-2 py-1.5 rounded-lg bg-red-950/60 hover:bg-red-900 text-red-300 font-bold transition">DEL</button>` : ""}
                                 </div>
                             </td>
                         </tr>
@@ -1654,33 +2544,32 @@
                 }).join("");
             }
 
-            // Render Printable Cut-Out Shirt Badges Sheet
-            const sheet = document.getElementById("print-sheet-container");
+            // Render Printable Tribute Shirt Badges (Arena Room ID, Tribute Name, QR, Badge ID, and KEY: XXXXXX)
+            const sheet = document.getElementById("tribute-print-sheet");
             if (tributes.length === 0) {
-                sheet.innerHTML = `<p class="col-span-full text-center text-slate-500 text-xs py-8">Minted QR badges will render here automatically.</p>`;
+                sheet.innerHTML = `<p class="col-span-full text-center text-zinc-500 text-xs py-8">Minted tribute QR badges will render here automatically.</p>`;
             } else {
                 sheet.innerHTML = tributes.map(p => `
-                    <div class="badge-print-card bg-obsidian border-2 border-edge rounded-2xl p-4 text-center flex flex-col items-center justify-between space-y-2.5">
+                    <div class="print-cutout-card bg-obsidian border-2 border-edge rounded-2xl p-4 text-center flex flex-col items-center justify-between space-y-2.5">
                         <div class="w-full border-b border-edge pb-2">
-                            <p class="font-mono text-[10px] font-bold tracking-widest text-gold uppercase">CAPITOL ARENA // ${currentRoomId}</p>
+                            <p class="font-mono text-[10px] font-bold tracking-widest text-gold uppercase">ARENA ROOM: ${currentRoomId}</p>
                             <h4 class="font-display text-base font-bold text-white uppercase truncate mt-0.5">${escapeHtml(p.name)}</h4>
-                            <p class="font-mono text-[11px] text-slate-400 truncate">${escapeHtml(p.district || "District")}</p>
                         </div>
                         <div class="bg-white p-2.5 rounded-xl">
-                            <div id="badge-qr-${p.id}" class="qr-box"></div>
+                            <div id="tribute-qr-${p.id}" class="qr-box"></div>
                         </div>
-                        <div class="w-full pt-2 border-t border-edge">
+                        <div class="w-full pt-2 border-t border-edge space-y-0.5">
                             <p class="font-mono text-sm font-bold text-white tracking-wider">${p.id}</p>
-                            <p class="font-mono text-[10px] text-slate-400">KEY: ${p.secret}</p>
+                            <p class="font-mono text-xs font-bold text-gold tracking-widest">KEY: ${p.secret}</p>
                         </div>
                     </div>
                 `).join("");
 
                 tributes.forEach(p => {
-                    const targetEl = document.getElementById(`badge-qr-${p.id}`);
-                    if (targetEl && typeof QRCode !== "undefined") {
-                        targetEl.innerHTML = "";
-                        new QRCode(targetEl, {
+                    const el = document.getElementById(`tribute-qr-${p.id}`);
+                    if (el && typeof QRCode !== "undefined") {
+                        el.innerHTML = "";
+                        new QRCode(el, {
                             text: `ARENA|${currentRoomId}|${p.id}|${p.secret}`,
                             width: 132,
                             height: 132,
@@ -1693,10 +2582,147 @@
             }
         };
 
+        function renderSupplyDropsUI() {
+            document.getElementById("drops-count-badge").textContent = `${dropsList.length} CRATE${dropsList.length === 1 ? "" : "S"}`;
+
+            const listEl = document.getElementById("gm-drops-list");
+            if (dropsList.length === 0) {
+                listEl.innerHTML = `<p class="text-xs text-zinc-500 italic text-center py-12">No Supply Drop QR codes minted yet.</p>`;
+            } else {
+                listEl.innerHTML = dropsList.map(d => {
+                    const maxC = Number(d.maxClaims || 0);
+                    const curC = Number(d.claimsCount ?? d.claimCount ?? 0);
+                    const isExpired = maxC > 0 && curC >= maxC;
+                    const claimLabel = maxC === 0 ? `${curC} / ∞` : `${curC} / ${maxC}`;
+                    const claimedNames = Array.isArray(d.claimedBy) && d.claimedBy.length > 0
+                        ? d.claimedBy.map(c => c.name || c).join(", ")
+                        : "Unclaimed";
+
+                    return `
+                        <div class="p-4 rounded-2xl bg-obsidian border ${isExpired ? "border-zinc-800 opacity-65" : (d.isMystery ? "border-whisper/50" : "border-cyan/40")} flex flex-wrap items-center justify-between gap-3">
+                            <div class="min-w-0 space-y-1">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="font-mono text-xs font-bold text-cyan">${d.id}</span>
+                                    <h4 class="font-display text-sm font-bold text-white uppercase">${escapeHtml(d.itemName)}</h4>
+                                    ${d.isMystery ? `<span class="px-2 py-0.5 rounded bg-whisper/20 border border-whisper/50 font-mono text-[9px] font-bold text-whisper uppercase">MYSTERY CRATE</span>` : ""}
+                                    <span class="px-2 py-0.5 rounded font-mono text-[9px] font-bold ${isExpired ? "bg-crimson/20 text-crimson" : "bg-emerald/15 text-emerald"}">
+                                        CLAIMS: ${claimLabel}
+                                    </span>
+                                </div>
+                                <p class="font-mono text-[11px] text-zinc-400 truncate">
+                                    ${escapeHtml(d.durationLabel || "")} • Claimed by: <span class="text-zinc-200">${escapeHtml(claimedNames)}</span>
+                                </p>
+                            </div>
+
+                            <div class="flex items-center gap-1.5 font-mono text-[10px]">
+                                <button type="button" onclick="openQrInspectDrop('${d.id}')" class="px-2.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-bold transition">QR</button>
+                                <button type="button" onclick="deleteSupplyDrop('${d.id}')" class="px-2.5 py-1.5 rounded-lg bg-red-950/60 hover:bg-red-900 text-red-300 font-bold transition">DELETE</button>
+                            </div>
+                        </div>
+                    `;
+                }).join("");
+            }
+
+            // Render Printable Supply Drop QR Cards
+            const printSheet = document.getElementById("drops-print-sheet");
+            if (dropsList.length === 0) {
+                printSheet.innerHTML = `<p class="col-span-full text-center text-zinc-500 text-xs py-8">Minted Supply Drop QR cards will render here automatically.</p>`;
+            } else {
+                printSheet.innerHTML = dropsList.map(d => {
+                    const maxC = Number(d.maxClaims || 0);
+                    const limitTag = maxC === 0 ? "UNLIMITED CLAIMS" : (maxC === 1 ? "SINGLE-USE CRATE" : `${maxC} CLAIMS MAX`);
+                    const headline = d.isMystery ? "MYSTERY CAPITOL CRATE" : d.itemName;
+                    const subline = d.isMystery ? "SCAN AT YOUR OWN RISK" : (d.durationLabel || "CAPITOL ADVANTAGE");
+
+                    return `
+                        <div class="print-cutout-card bg-obsidian border-2 ${d.isMystery ? "border-whisper/60" : "border-cyan/60"} rounded-2xl p-4 text-center flex flex-col items-center justify-between space-y-2.5">
+                            <div class="w-full border-b border-edge pb-2">
+                                <p class="font-mono text-[10px] font-bold tracking-widest ${d.isMystery ? "text-whisper" : "text-cyan"} uppercase">
+                                    SUPPLY DROP // ${currentRoomId}
+                                </p>
+                                <h4 class="font-display text-sm font-bold text-white uppercase mt-0.5">${escapeHtml(headline)}</h4>
+                                <p class="font-mono text-[10px] font-bold ${d.isMystery ? "text-crimson" : "text-zinc-400"} uppercase mt-0.5">${escapeHtml(subline)}</p>
+                            </div>
+                            <div class="bg-white p-2.5 rounded-xl">
+                                <div id="drop-qr-${d.id}" class="qr-box"></div>
+                            </div>
+                            <div class="w-full pt-2 border-t border-edge">
+                                <p class="font-mono text-xs font-bold text-white tracking-wider">${d.id}</p>
+                                <p class="font-mono text-[9px] text-zinc-400 uppercase mt-0.5">${limitTag}</p>
+                            </div>
+                        </div>
+                    `;
+                }).join("");
+
+                dropsList.forEach(d => {
+                    const el = document.getElementById(`drop-qr-${d.id}`);
+                    if (el && typeof QRCode !== "undefined") {
+                        el.innerHTML = "";
+                        new QRCode(el, {
+                            text: `DROP|${currentRoomId}|${d.id}|${d.secret}`,
+                            width: 132,
+                            height: 132,
+                            colorDark: "#000000",
+                            colorLight: "#ffffff",
+                            correctLevel: QRCode.CorrectLevel.H
+                        });
+                    }
+                });
+            }
+        }
+
+        function renderRadarTelemetryTable() {
+            const tbody = document.getElementById("radar-telemetry-tbody");
+            if (!tbody) return;
+            const aliveTributes = tributes.filter(p => p.status === "ALIVE");
+
+            if (aliveTributes.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" class="py-10 text-center text-zinc-500 text-xs">No alive tributes in arena.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = aliveTributes.map(p => {
+                const cloaked = isGhostCloaked(p);
+                const gps = getTributeGps(p);
+
+                let statusBadge = `<span class="px-2 py-0.5 rounded font-mono text-[10px] bg-zinc-800 text-zinc-500">NO GPS</span>`;
+                let coordText = `<span class="text-zinc-600">—</span>`;
+
+                if (cloaked) {
+                    statusBadge = `<span class="px-2 py-0.5 rounded font-mono text-[10px] font-bold bg-whisper/20 text-whisper border border-whisper/50">[GHOST CLOAKED]</span>`;
+                    coordText = `<span class="text-whisper font-mono text-[11px]">SIGNAL MASKED</span>`;
+                } else if (gps) {
+                    const acc = Math.round(gps.accuracy || 0);
+                    const age = gps.updatedAt ? `${Math.max(0, Math.round((Date.now() - gps.updatedAt) / 1000))}s ago` : "live";
+                    statusBadge = `<span class="px-2 py-0.5 rounded font-mono text-[10px] font-bold bg-emerald/15 text-emerald border border-emerald/40">LIVE (±${acc}m)</span>`;
+                    coordText = `<span class="font-mono text-[11px] text-zinc-300">${gps.lat.toFixed(5)}, ${gps.lng.toFixed(5)}</span> <span class="text-[10px] text-zinc-500">(${age})</span>`;
+                }
+
+                const canPing = Boolean(gps) && !cloaked;
+
+                return `
+                    <tr class="hover:bg-obsidian/60 transition">
+                        <td class="py-3 px-3">
+                            <div class="font-bold text-white">${escapeHtml(p.name)}</div>
+                            <div class="font-mono text-[10px] text-zinc-400">${p.id}</div>
+                        </td>
+                        <td class="py-3 px-3">${statusBadge}</td>
+                        <td class="py-3 px-3">${coordText}</td>
+                        <td class="py-3 px-3 text-right">
+                            <button type="button" ${canPing ? "" : "disabled"} onclick="triggerManhuntPingForTribute('${p.id}')" class="px-3 py-1.5 rounded-lg font-mono text-[10px] font-bold transition ${canPing ? "bg-crimson hover:bg-red-500 text-white" : "bg-zinc-900 text-zinc-600 cursor-not-allowed"}">
+                                PING MANHUNT
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join("");
+        }
+
         function renderAnnouncementsHistory() {
             const listEl = document.getElementById("gm-announcements-list");
+            if (!listEl) return;
             if (announcementsList.length === 0) {
-                listEl.innerHTML = `<p class="text-xs text-slate-500 italic text-center py-12">No broadcasts transmitted yet.</p>`;
+                listEl.innerHTML = `<p class="text-xs text-zinc-500 italic text-center py-12">No announcements transmitted yet.</p>`;
                 return;
             }
 
@@ -1716,15 +2742,10 @@
                             <span class="px-2 py-0.5 rounded font-mono text-[9px] font-bold bg-gold/15 text-gold uppercase">
                                 ${escapeHtml(a.type || "STANDARD")} • ${escapeHtml(targetLabel)}
                             </span>
-                            <span class="font-mono text-[10px] text-slate-500">${escapeHtml(a.timestamp || "")}</span>
+                            <span class="font-mono text-[10px] text-zinc-500">${escapeHtml(a.timestamp || "")}</span>
                         </div>
                         <h4 class="font-display text-xs font-bold text-white uppercase">${escapeHtml(a.title)}</h4>
-                        <p class="text-xs text-slate-300 leading-relaxed whitespace-pre-line">${escapeHtml(a.message)}</p>
-                        <div class="pt-1 flex justify-end">
-                            <button type="button" onclick="resendAnnouncement('${a.docId}')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 font-mono text-[10px] font-bold text-gold transition">
-                                RE-BROADCAST
-                            </button>
-                        </div>
+                        <p class="text-xs text-zinc-300 leading-relaxed whitespace-pre-line">${escapeHtml(a.message)}</p>
                     </div>
                 `;
             }).join("");
@@ -1734,39 +2755,59 @@
             document.getElementById("logs-total-badge").textContent = `${logsList.length} EVENTS`;
             const listEl = document.getElementById("gm-logs-list");
             if (logsList.length === 0) {
-                listEl.innerHTML = `<p class="text-xs text-slate-500 italic text-center py-12">No arena events recorded yet.</p>`;
+                listEl.innerHTML = `<p class="text-xs text-zinc-500 italic text-center py-12">No arena events recorded yet.</p>`;
                 return;
             }
 
             listEl.innerHTML = logsList.map(l => {
-                const isElim = l.type === "ELIMINATION";
+                const isElim = l.type === "ELIMINATION" || l.type === "MANHUNT";
                 const isVic = l.type === "VICTORY";
+                const isDrop = l.type === "SUPPLY_DROP";
                 return `
-                    <div class="p-3 rounded-xl bg-obsidian border ${isElim ? "border-crimson/35" : (isVic ? "border-gold/50" : "border-edge")} flex items-center justify-between gap-3">
+                    <div class="p-3 rounded-xl bg-obsidian border ${isElim ? "border-crimson/35" : (isVic ? "border-gold/50" : (isDrop ? "border-cyan/35" : "border-edge"))} flex items-center justify-between gap-3">
                         <div class="flex items-center gap-2.5 min-w-0">
-                            <span class="px-2 py-0.5 rounded font-mono text-[9px] font-bold uppercase shrink-0 ${isElim ? "bg-crimson/20 text-crimson" : (isVic ? "bg-gold/20 text-gold" : "bg-slate-800 text-slate-300")}">
+                            <span class="px-2 py-0.5 rounded font-mono text-[9px] font-bold uppercase shrink-0 ${isElim ? "bg-crimson/20 text-crimson" : (isVic ? "bg-gold/20 text-gold" : (isDrop ? "bg-cyan/20 text-cyan" : "bg-zinc-800 text-zinc-300"))}">
                                 ${escapeHtml(l.type || "EVENT")}
                             </span>
-                            <p class="text-xs sm:text-sm text-slate-200 truncate">${escapeHtml(l.message || "")}</p>
+                            <p class="text-xs sm:text-sm text-zinc-200 truncate">${escapeHtml(l.message || "")}</p>
                         </div>
-                        <span class="font-mono text-[10px] text-slate-500 shrink-0">${escapeHtml(l.timestamp || "")}</span>
+                        <span class="font-mono text-[10px] text-zinc-500 shrink-0">${escapeHtml(l.timestamp || "")}</span>
                     </div>
                 `;
             }).join("");
         }
 
         // =====================================================================
-        // 10. MODALS & TOAST HELPERS
+        // 14. MODALS & TOAST HELPERS
         // =====================================================================
-        window.openQrInspect = function(playerId) {
-            const p = tributes.find(item => item.id === playerId);
+        window.openQrInspectTribute = function(playerId) {
+            const p = tributes.find(t => t.id === playerId);
             if (!p) return;
             const payload = `ARENA|${currentRoomId}|${p.id}|${p.secret}`;
-            document.getElementById("inspect-tribute-name").textContent = p.name;
-            document.getElementById("inspect-tribute-district").textContent = p.district || "District";
-            document.getElementById("inspect-badge-id").textContent = p.id;
-            document.getElementById("inspect-secret-code").textContent = `SECRET KEY: ${p.secret}`;
-            document.getElementById("inspect-payload").textContent = payload;
+            showQrInspectModal("TRIBUTE SHIRT BADGE", p.name, `ARENA ROOM: ${currentRoomId}`, p.id, `KEY: ${p.secret}`, payload);
+        };
+
+        window.openQrInspectDrop = function(dropId) {
+            const d = dropsList.find(item => item.id === dropId);
+            if (!d) return;
+            const payload = `DROP|${currentRoomId}|${d.id}|${d.secret}`;
+            showQrInspectModal(
+                d.isMystery ? "MYSTERY CRATE QR" : "SUPPLY DROP QR",
+                d.itemName,
+                d.durationLabel || "SUPPLY",
+                d.id,
+                d.isMystery ? "MYSTERY CRATE COVER ENABLED" : "STANDARD SUPPLY CRATE",
+                payload
+            );
+        };
+
+        function showQrInspectModal(kicker, title, subtitle, codeLine, secretLine, payload) {
+            document.getElementById("inspect-kicker").textContent = kicker;
+            document.getElementById("inspect-title").textContent = title;
+            document.getElementById("inspect-subtitle").textContent = subtitle;
+            document.getElementById("inspect-code-line").textContent = codeLine;
+            document.getElementById("inspect-secret-line").textContent = secretLine;
+            document.getElementById("inspect-payload-line").textContent = payload;
 
             const canvasEl = document.getElementById("inspect-qr-canvas");
             canvasEl.innerHTML = "";
@@ -1784,7 +2825,7 @@
             const modal = document.getElementById("qr-inspect-modal");
             modal.classList.remove("hidden");
             modal.classList.add("flex");
-        };
+        }
 
         window.closeQrInspect = function() {
             const modal = document.getElementById("qr-inspect-modal");
@@ -1820,7 +2861,8 @@
                 gold: "bg-panel border-gold/60 text-gold",
                 emerald: "bg-panel border-emerald/60 text-emerald",
                 crimson: "bg-panel border-crimson/60 text-crimson",
-                cyan: "bg-panel border-cyan/60 text-cyan"
+                cyan: "bg-panel border-cyan/60 text-cyan",
+                whisper: "bg-panel border-whisper/60 text-whisper"
             };
             const el = document.createElement("div");
             el.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-2xl font-mono text-xs font-bold transition-opacity duration-300 ${tones[tone] || tones.gold}`;
