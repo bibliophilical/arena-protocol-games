@@ -42,6 +42,14 @@
     </script>
 
     <style>
+        :root {
+            --print-cols: 2;
+            --print-qr-size: 250px;
+            --print-card-min-h: 126mm;
+            --print-title-size: 1.5rem;
+            --print-meta-size: 0.85rem;
+            --print-key-size: 1.1rem;
+        }
         body {
             background-color: #09090b;
             color: #e4e4e7;
@@ -101,7 +109,7 @@
 
     .print-grid {
         display: grid !important;
-        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        grid-template-columns: repeat(var(--print-cols, 2), minmax(0, 1fr)) !important;
         gap: 14px !important;
         padding: 10px !important;
     }
@@ -113,13 +121,39 @@
         color: #000000 !important;
         border: 1.5px dashed #000000 !important;
         border-radius: 10px !important;
-        padding: 12px !important;
+        padding: 14px !important;
+        min-height: var(--print-card-min-h, auto) !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 8px !important;
         box-shadow: none !important;
         text-shadow: none !important;
         break-inside: avoid !important;
         page-break-inside: avoid !important;
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
+    }
+
+    .print-card .qr-box img,
+    .print-card .qr-box canvas {
+        width: var(--print-qr-size, 200px) !important;
+        height: var(--print-qr-size, 200px) !important;
+    }
+
+    .print-card h4 {
+        font-size: var(--print-title-size, 1.25rem) !important;
+        line-height: 1.2 !important;
+    }
+
+    .print-card .print-meta-text {
+        font-size: var(--print-meta-size, 0.8rem) !important;
+    }
+
+    .print-card .print-key-box {
+        font-size: var(--print-key-size, 1rem) !important;
+        padding: 6px 14px !important;
     }
 
     .print-card *,
@@ -406,14 +440,23 @@
 
             <!-- Printable Shirt Badges Sheet -->
             <div class="bg-panel border border-edge rounded-3xl p-6 space-y-4">
-                <div class="no-print flex items-center justify-between">
+                <div class="no-print flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                     <div>
                         <h3 class="font-display text-base font-bold text-white uppercase">PRINTABLE SHIRT BADGE CUT-OUTS</h3>
-                        <p class="text-xs text-zinc-400">Each card prints Tribute Name, District, Badge ID, QR payload, and visible 6-char Secret Key.</p>
+                        <p class="text-xs text-zinc-400">Choose your A4 badge print size below, then print Tribute Name, District, Badge ID, QR payload, and 6-char Secret Key.</p>
                     </div>
-                    <button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl bg-gold hover:bg-amber-400 text-obsidian font-mono text-xs font-bold uppercase transition">
-                        PRINT BADGES
-                    </button>
+                    <div class="flex flex-wrap items-center gap-2 shrink-0">
+                        <select id="select-print-size" onchange="updatePrintLayoutSize(this.value)" aria-label="A4 Print Layout Size" class="px-3 py-2 rounded-xl bg-obsidian border border-gold/50 font-mono text-xs font-bold text-gold focus:outline-none focus:border-gold">
+                            <option value="1_A4">1 QR per A4 (1×1 Poster)</option>
+                            <option value="2_A4" selected>2 QRs per A4 (1×2 Large)</option>
+                            <option value="4_A4">4 QRs per A4 (2×2 Medium)</option>
+                            <option value="6_A4">6 QRs per A4 (2×3 Standard)</option>
+                            <option value="9_A4">9 QRs per A4 (3×3 Compact)</option>
+                        </select>
+                        <button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl bg-gold hover:bg-amber-400 text-obsidian font-mono text-xs font-bold uppercase transition">
+                            PRINT BADGES
+                        </button>
+                    </div>
                 </div>
 
                 <div id="printable-badges-grid" class="print-grid grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
@@ -505,9 +548,23 @@
 
             <!-- Printable Supply Drop QR Cards -->
             <div class="bg-panel border border-edge rounded-3xl p-6 space-y-4">
-                <div class="no-print flex items-center justify-between">
-                    <h3 class="font-display text-base font-bold text-white uppercase">PRINTABLE SUPPLY DROP QR CARDS</h3>
-                    <span class="font-mono text-xs text-zinc-400">Payload: DROP|ROOM|ID|SECRET</span>
+                <div class="no-print flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <div>
+                        <h3 class="font-display text-base font-bold text-white uppercase">PRINTABLE SUPPLY DROP QR CARDS</h3>
+                        <span class="font-mono text-xs text-zinc-400">Payload: DROP|ROOM|ID|SECRET</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 shrink-0">
+                        <select id="select-print-size-drops" onchange="updatePrintLayoutSize(this.value)" aria-label="A4 Print Layout Size" class="px-3 py-2 rounded-xl bg-obsidian border border-cyan/50 font-mono text-xs font-bold text-cyan focus:outline-none focus:border-cyan">
+                            <option value="1_A4">1 QR per A4 (1×1 Poster)</option>
+                            <option value="2_A4" selected>2 QRs per A4 (1×2 Large)</option>
+                            <option value="4_A4">4 QRs per A4 (2×2 Medium)</option>
+                            <option value="6_A4">6 QRs per A4 (2×3 Standard)</option>
+                            <option value="9_A4">9 QRs per A4 (3×3 Compact)</option>
+                        </select>
+                        <button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl bg-cyan hover:bg-cyan-400 text-obsidian font-mono text-xs font-bold uppercase transition">
+                            PRINT CRATE QRs
+                        </button>
+                    </div>
                 </div>
 
                 <div id="printable-drops-grid" class="print-grid grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
@@ -733,6 +790,16 @@
 
         let pendingConfirmCallback = null;
 
+        const PRINT_LAYOUT_PRESETS = {
+            "1_A4": { cols: 1, qrSize: 340, cardMinH: "255mm", titleSize: "2rem", metaSize: "1rem", keySize: "1.35rem" },
+            "2_A4": { cols: 1, qrSize: 250, cardMinH: "126mm", titleSize: "1.5rem", metaSize: "0.85rem", keySize: "1.1rem" },
+            "4_A4": { cols: 2, qrSize: 200, cardMinH: "126mm", titleSize: "1.3rem", metaSize: "0.8rem", keySize: "1rem" },
+            "6_A4": { cols: 2, qrSize: 155, cardMinH: "82mm", titleSize: "1.1rem", metaSize: "0.75rem", keySize: "0.9rem" },
+            "9_A4": { cols: 3, qrSize: 124, cardMinH: "auto", titleSize: "1rem", metaSize: "0.75rem", keySize: "0.85rem" }
+        };
+        let currentPrintPresetKey = localStorage.getItem("gm_print_size") || "2_A4";
+        if (!PRINT_LAYOUT_PRESETS[currentPrintPresetKey]) currentPrintPresetKey = "2_A4";
+
         const sandboxChannel = typeof BroadcastChannel !== "undefined"
             ? new BroadcastChannel("arena_protocol_sync")
             : null;
@@ -756,6 +823,7 @@
         // =====================================================================
         function bootGamemaker() {
             document.getElementById("input-room-id").value = currentRoomId;
+            applyPrintLayoutVars(currentPrintPresetKey);
 
             if (firebaseConfig.apiKey && firebaseConfig.apiKey !== "YOUR_API_KEY") {
                 try {
@@ -1076,8 +1144,32 @@
         }
 
         // =====================================================================
-        // 5. TAB NAVIGATION
+        // 5. TAB NAVIGATION & A4 PRINT SIZE SELECTION
         // =====================================================================
+        function applyPrintLayoutVars(presetKey) {
+            const preset = PRINT_LAYOUT_PRESETS[presetKey] || PRINT_LAYOUT_PRESETS["2_A4"];
+            const root = document.documentElement;
+            root.style.setProperty("--print-cols", String(preset.cols));
+            root.style.setProperty("--print-qr-size", `${preset.qrSize}px`);
+            root.style.setProperty("--print-card-min-h", preset.cardMinH);
+            root.style.setProperty("--print-title-size", preset.titleSize);
+            root.style.setProperty("--print-meta-size", preset.metaSize);
+            root.style.setProperty("--print-key-size", preset.keySize);
+
+            const sel1 = document.getElementById("select-print-size");
+            const sel2 = document.getElementById("select-print-size-drops");
+            if (sel1) sel1.value = presetKey;
+            if (sel2) sel2.value = presetKey;
+        }
+
+        window.updatePrintLayoutSize = function(presetKey) {
+            if (!PRINT_LAYOUT_PRESETS[presetKey]) return;
+            currentPrintPresetKey = presetKey;
+            localStorage.setItem("gm_print_size", presetKey);
+            applyPrintLayoutVars(presetKey);
+            renderAll();
+        };
+
         window.switchWorkspaceTab = function(tabKey) {
             ["roster", "drops", "radar", "comms"].forEach(k => {
                 const btn = document.getElementById(`tab-btn-${k}`);
@@ -1614,6 +1706,7 @@
 
             const nowMs = Date.now();
             const timeStr = new Date(nowMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+            const logText = `COMMS (${audience}) — ${title.toUpperCase()}: ${message}`;
 
             const docPayload = {
                 title: title.toUpperCase(),
@@ -1633,7 +1726,7 @@
                 });
                 await addDoc(collection(db, "arenas", currentRoomId, "logs"), {
                     type: "SYSTEM",
-                    message: `COMMS (${audience}): ${title.toUpperCase()}`,
+                    message: logText,
                     timestamp: timeStr,
                     createdAtMs: nowMs,
                     createdAt: serverTimestamp()
@@ -1643,7 +1736,7 @@
                     store.announcements.unshift({ docId: `ANN-${nowMs}`, ...docPayload });
                     store.logs.unshift({
                         type: "SYSTEM",
-                        message: `COMMS (${audience}): ${title.toUpperCase()}`,
+                        message: logText,
                         timestamp: timeStr,
                         createdAtMs: nowMs
                     });
@@ -1667,12 +1760,12 @@
                 const isKill = l.type === "ELIMINATION";
                 const isDrop = l.type === "SUPPLY_DROP";
                 return `
-                    <div class="p-3 rounded-2xl bg-obsidian border ${isKill ? "border-crimson/50" : (isDrop ? "border-cyan/40" : "border-edge")} flex items-center justify-between gap-3">
-                        <div class="flex items-center gap-2.5 min-w-0">
-                            <span class="px-2 py-0.5 rounded font-mono text-[9px] font-bold uppercase shrink-0 ${isKill ? "bg-crimson/20 text-crimson" : (isDrop ? "bg-cyan/20 text-cyan" : "bg-zinc-800 text-zinc-300")}">
+                    <div class="p-3 rounded-2xl bg-obsidian border ${isKill ? "border-crimson/50" : (isDrop ? "border-cyan/40" : "border-edge")} flex items-start justify-between gap-3">
+                        <div class="flex items-start gap-2.5 min-w-0 flex-1">
+                            <span class="px-2 py-0.5 mt-0.5 rounded font-mono text-[9px] font-bold uppercase shrink-0 ${isKill ? "bg-crimson/20 text-crimson" : (isDrop ? "bg-cyan/20 text-cyan" : "bg-zinc-800 text-zinc-300")}">
                                 ${escapeHtml(l.type || "SYSTEM")}
                             </span>
-                            <p class="text-xs font-semibold ${isKill ? "text-red-200" : "text-zinc-200"} truncate">${escapeHtml(l.message || "")}</p>
+                            <p class="text-xs font-semibold ${isKill ? "text-red-200" : "text-zinc-200"} break-words whitespace-pre-wrap leading-relaxed">${escapeHtml(l.message || "")}</p>
                         </div>
                         <span class="font-mono text-[10px] text-zinc-500 shrink-0">${escapeHtml(l.timestamp || "")}</span>
                     </div>
@@ -1687,6 +1780,8 @@
             const now = Date.now();
             const alive = playersList.filter(p => p.status === "ALIVE");
             const dead = playersList.filter(p => p.status === "DEAD");
+            const activePrintPreset = PRINT_LAYOUT_PRESETS[currentPrintPresetKey] || PRINT_LAYOUT_PRESETS["2_A4"];
+            const qrPixelSize = activePrintPreset.qrSize;
 
             // Summary Cards
             document.getElementById("summary-total").textContent = playersList.length;
@@ -1802,12 +1897,12 @@
                     const districtText = p.district || "District 12";
                     return `
                         <div class="print-card bg-obsidian border border-edge rounded-2xl p-4 text-center space-y-2">
-                            <div class="font-mono text-[9px] font-bold uppercase tracking-widest text-gold">${escapeHtml(currentRoomId)} // ${escapeHtml(districtText)}</div>
+                            <div class="print-meta-text font-mono text-[9px] font-bold uppercase tracking-widest text-gold">${escapeHtml(currentRoomId)} // ${escapeHtml(districtText)}</div>
                             <h4 class="font-display text-base font-bold text-white uppercase truncate">${escapeHtml(p.name)}</h4>
                             <div id="qr-player-${p.id}" class="qr-box bg-white p-2 rounded-xl inline-block"></div>
-                            <div class="font-mono text-xs font-bold text-zinc-300">${escapeHtml(p.id)}</div>
+                            <div class="print-meta-text font-mono text-xs font-bold text-zinc-300">${escapeHtml(p.id)}</div>
                             <!-- Crisp high-contrast print style (black text on white/light gray box with dark border) -->
-                            <div class="mt-1.5 px-2.5 py-1 rounded border-2 border-black bg-zinc-100 text-black font-mono text-xs font-extrabold tracking-widest">
+                            <div class="print-key-box mt-1.5 px-2.5 py-1 rounded border-2 border-black bg-zinc-100 text-black font-mono text-xs font-extrabold tracking-widest">
                               KEY: ${p.secret}
                             </div>
                         </div>
@@ -1820,8 +1915,8 @@
                         el.innerHTML = "";
                         new QRCode(el, {
                             text: `ARENA|${currentRoomId}|${p.id}|${p.secret}`,
-                            width: 124,
-                            height: 124,
+                            width: qrPixelSize,
+                            height: qrPixelSize,
                             correctLevel: QRCode.CorrectLevel.M
                         });
                     }
@@ -1859,13 +1954,13 @@
 
                 dropsGrid.innerHTML = dropsList.map(d => `
                     <div class="print-card bg-obsidian border border-cyan/50 rounded-2xl p-4 text-center space-y-2">
-                        <div class="font-mono text-[9px] font-bold uppercase tracking-widest text-cyan">${escapeHtml(currentRoomId)} // SUPPLY DROP</div>
+                        <div class="print-meta-text font-mono text-[9px] font-bold uppercase tracking-widest text-cyan">${escapeHtml(currentRoomId)} // SUPPLY DROP</div>
                         <h4 class="font-display text-sm font-bold text-white uppercase">
                             ${d.isMystery ? "MYSTERY CAPITOL CRATE" : escapeHtml(d.itemName || d.itemCode)}
                         </h4>
                         <div id="qr-drop-${d.id}" class="qr-box bg-white p-2 rounded-xl inline-block"></div>
-                        <div class="font-mono text-xs font-bold text-zinc-300">${escapeHtml(d.id)}</div>
-                        <p class="font-mono text-[9px] text-zinc-400">SCAN AT YOUR OWN RISK</p>
+                        <div class="print-meta-text font-mono text-xs font-bold text-zinc-300">${escapeHtml(d.id)}</div>
+                        <p class="print-meta-text font-mono text-[9px] text-zinc-400">SCAN AT YOUR OWN RISK</p>
                     </div>
                 `).join("");
 
@@ -1875,8 +1970,8 @@
                         el.innerHTML = "";
                         new QRCode(el, {
                             text: `DROP|${currentRoomId}|${d.id}|${d.secret}`,
-                            width: 124,
-                            height: 124,
+                            width: qrPixelSize,
+                            height: qrPixelSize,
                             correctLevel: QRCode.CorrectLevel.M
                         });
                     }
