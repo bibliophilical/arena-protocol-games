@@ -769,6 +769,14 @@
     }
 
     // ==================== SUPPLY DROP CATALOG METADATA ====================
+    const RIVAL_RADAR_META = {
+      name: "Nearest-Rival Radar",
+      icon: "📡",
+      category: "INTEL",
+      durationMs: 2 * 60 * 1000,
+      desc: "Locks onto the closest alive tribute using live GPS and displays their distance and compass bearing for 2 minutes."
+    };
+
     const SUPPLY_CATALOG = {
       AEGIS_SHIELD: {
         name: "Aegis Immunity Shield",
@@ -791,13 +799,8 @@
         durationMs: null,
         desc: "Passive auto-revive held in inventory! If a rival scans your badge, the Med-Kit absorbs the hit and grants a 20s sprint shield."
       },
-      RIVAL_RADAR: {
-        name: "Nearest-Rival Radar",
-        icon: "📡",
-        category: "INTEL",
-        durationMs: 2 * 60 * 1000,
-        desc: "Locks onto the closest alive tribute using live GPS and displays their distance and compass bearing for 2 minutes."
-      },
+      NEAREST_RADAR: RIVAL_RADAR_META,
+      RIVAL_RADAR: RIVAL_RADAR_META,
       ASSASSINATION_DOSSIER: {
         name: "Sponsor Assassination Dossier",
         icon: "🕵️",
@@ -1437,6 +1440,8 @@
           if (state.players[myPlayerId] && state.players[myPlayerId].status === "ALIVE") {
             state.players[myPlayerId].status = "DEAD";
             state.players[myPlayerId].curseUntilMs = null;
+            state.players[myPlayerId].curseUntil = null;
+            state.players[myPlayerId].curseDeadline = 0;
             saveSandboxState(state);
           }
           return;
@@ -1447,6 +1452,8 @@
           status: "DEAD",
           eliminatedBy: "COUNTDOWN_CURSE",
           curseUntilMs: null,
+          curseUntil: null,
+          curseDeadline: 0,
           eliminatedAt: serverTimestamp()
         });
 
@@ -1760,7 +1767,7 @@
       setTimeout(() => { scanCooldown = false; }, 2200);
 
       const parts = String(decodedText || "").trim().split("|");
-      if (parts.length !== 4) {
+      if (parts.length !== 4 || !parts[0] || !parts[1] || !parts[2] || !parts[3]) {
         showScanFeedback("INVALID QR: Unrecognized Capitol code format.", "error");
         return;
       }
@@ -1771,9 +1778,9 @@
         return;
       }
 
-      if (prefix === "ARENA") {
+      if (prefix.toUpperCase() === "ARENA") {
         await executeElimination(entityId.toUpperCase(), secret.toUpperCase(), "QR_SCAN");
-      } else if (prefix === "DROP") {
+      } else if (prefix.toUpperCase() === "DROP") {
         await claimSupplyDrop(entityId.toUpperCase(), secret.toUpperCase());
       } else {
         showScanFeedback("INVALID QR: Not an official Tribute badge or Supply Drop.", "error");
@@ -1800,6 +1807,7 @@
         const playerRef = doc(db, "arenas", roomId, "players", myPlayerId);
 
         let claimedItemType = "";
+        let claimedItemFallbackName = "";
         let isMysteryCrate = false;
         let dossierAssignedTarget = null;
         let selfBountyCoords = null;
@@ -1836,7 +1844,9 @@
             throw new Error("EMPTY CRATE: This Supply Drop has already been claimed!");
           }
 
-          claimedItemType = dropData.itemType;
+          // Gamemaker writes `itemCode` (and `itemName`); support `itemType` fallback as well
+          claimedItemType = String(dropData.itemCode || dropData.itemType || "").trim().toUpperCase();
+          claimedItemFallbackName = String(dropData.itemName || claimedItemType || "SUPPLY DROP").trim();
           isMysteryCrate = Boolean(dropData.isMystery);
 
           const now = Date.now();
@@ -1844,15 +1854,24 @@
           const arenaUpdates = {};
 
           if (claimedItemType === "AEGIS_SHIELD") {
-            playerUpdates.shieldUntilMs = now + 3 * 60 * 1000;
+            const exp = now + 3 * 60 * 1000;
+            playerUpdates.shieldUntilMs = exp;
+            playerUpdates.shieldUntil = exp;
           } else if (claimedItemType === "GHOST_CLOAK") {
-            playerUpdates.ghostUntilMs = now + 4 * 60 * 1000;
+            const exp = now + 4 * 60 * 1000;
+            playerUpdates.ghostUntilMs = exp;
+            playerUpdates.ghostCloakUntil = exp;
+            playerUpdates.ghostUntil = exp;
             playerUpdates.lat = null;
             playerUpdates.lng = null;
           } else if (claimedItemType === "PHOENIX_MEDKIT") {
             playerUpdates.hasPhoenixMedkit = true;
-          } else if (claimedItemType === "RIVAL_RADAR") {
-            playerUpdates.rivalRadarUntilMs = now + 2 * 60 * 1000;
+            playerUpdates.hasMedkit = true;
+          } else if (claimedItemType === "NEAREST_RADAR" || claimedItemType === "RIVAL_RADAR") {
+            const exp = now + 2 * 60 * 1000;
+            playerUpdates.rivalRadarUntilMs = exp;
+            playerUpdates.nearestRadarUntil = exp;
+            playerUpdates.radarUntil = exp;
           } else if (claimedItemType === "ASSASSINATION_DOSSIER") {
             const aliveCandidates = Array.from(allPlayersMap.values()).filter(
               (p) => p.status === "ALIVE" && p.id !== myPlayerId
@@ -1867,22 +1886,33 @@
             arenaUpdates.empJamUntilMs = now + 45 * 1000;
             arenaUpdates.empSourceId = myPlayerId;
           } else if (claimedItemType === "LOUD_SIREN") {
-            playerUpdates.sirenUntilMs = now + 30 * 1000;
+            const exp = now + 30 * 1000;
+            playerUpdates.sirenUntilMs = exp;
+            playerUpdates.sirenUntil = exp;
           } else if (claimedItemType === "SELF_BOUNTY") {
+            const exp = now + 3 * 60 * 1000;
+            playerUpdates.selfBountyUntil = exp;
             selfBountyCoords = {
               lat: typeof myLat === "number" ? myLat : null,
               lng: typeof myLng === "number" ? myLng : null
             };
           } else if (claimedItemType === "WEAPON_JAM") {
-            playerUpdates.weaponJamUntilMs = now + 2 * 60 * 1000;
+            const exp = now + 2 * 60 * 1000;
+            playerUpdates.weaponJamUntilMs = exp;
+            playerUpdates.weaponJamUntil = exp;
           } else if (claimedItemType === "COUNTDOWN_CURSE") {
-            playerUpdates.curseUntilMs = now + 4 * 60 * 1000;
+            const exp = now + 4 * 60 * 1000;
+            playerUpdates.curseUntilMs = exp;
+            playerUpdates.curseUntil = exp;
+            playerUpdates.curseDeadline = exp;
           } else if (claimedItemType === "BLOODBATH_PULSE") {
             arenaUpdates.bloodbathUntilMs = now + 60 * 1000;
           }
 
+          const updatedClaimedBy = [...claimedBy, myPlayerId];
           tx.update(dropRef, {
-            claimedBy: [...claimedBy, myPlayerId],
+            claimedBy: updatedClaimedBy,
+            claimCount: updatedClaimedBy.length,
             lastClaimedAt: serverTimestamp()
           });
 
@@ -1895,11 +1925,12 @@
         });
 
         const meta = SUPPLY_CATALOG[claimedItemType] || {
-          name: claimedItemType,
+          name: claimedItemFallbackName || "Supply Drop",
           icon: "📦",
           category: "BUFF",
           desc: "Capitol Supply Drop activated!"
         };
+        const safeItemName = String(meta.name || claimedItemFallbackName || "SUPPLY DROP");
 
         playAnnouncementNotificationSound(meta.category === "TRAP" ? "TRAP" : "SUPPLY", "SPECIFIC");
 
@@ -1920,13 +1951,15 @@
         }
 
         await addDoc(collection(db, "arenas", roomId, "logs"), {
-          message: `${myPlayerData.name} opened a ${isMysteryCrate ? "Mystery Crate" : "Supply Drop"} (${meta.name})`,
-          type: "SUPPLY",
-          timestamp: serverTimestamp()
+          message: `${myPlayerData.name} opened a ${isMysteryCrate ? "Mystery Crate" : "Supply Drop"} (${safeItemName})`,
+          type: "SUPPLY_DROP",
+          timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }),
+          createdAtMs: Date.now(),
+          createdAt: serverTimestamp()
         });
 
         showSupplyRevealModal(meta, isMysteryCrate, dossierAssignedTarget);
-        showScanFeedback(`CLAIMED: ${meta.name.toUpperCase()}`, "success");
+        showScanFeedback(`CLAIMED: ${safeItemName.toUpperCase()}`, "success");
       } catch (err) {
         showScanFeedback(err.message || "Unable to claim Supply Drop.", "error");
       }
@@ -1953,13 +1986,13 @@
           ? "🎁 MYSTERY CRATE REWARD!"
           : "📦 SUPPLY DROP ACQUIRED";
 
-      icon.textContent = meta.icon;
-      title.textContent = meta.name;
+      icon.textContent = meta.icon || "📦";
+      title.textContent = meta.name || "Supply Drop";
 
       if (dossierTarget) {
         desc.textContent = `Contract Target Assigned: ${dossierTarget.name} (${dossierTarget.id}). Get close and read the Secret Key off their badge to eliminate them remotely!`;
       } else {
-        desc.textContent = meta.desc;
+        desc.textContent = meta.desc || "Capitol Supply Drop activated!";
       }
 
       btn.className = `w-full mt-6 py-3.5 rounded-xl font-display font-bold text-base uppercase tracking-wider transition ${
@@ -2105,9 +2138,12 @@
 
           if (targetObj.hasPhoenixMedkit) {
             deflectedReason = `PHOENIX MED-KIT TRIGGERED! ${targetObj.name} survived the hit and gained a 20s sprint shield!`;
+            const sprintShieldExp = txNow + 20 * 1000;
             tx.update(targetRef, {
               hasPhoenixMedkit: false,
-              shieldUntilMs: txNow + 20 * 1000,
+              hasMedkit: false,
+              shieldUntilMs: sprintShieldExp,
+              shieldUntil: sprintShieldExp,
               lastDeflectedAtMs: txNow
             });
             return;
@@ -2124,7 +2160,9 @@
 
           const hunterUpdates = {
             kills: (hunterObj.kills || 0) + 1,
-            curseUntilMs: null
+            curseUntilMs: null,
+            curseUntil: null,
+            curseDeadline: 0
           };
           if (source === "DOSSIER") {
             hunterUpdates.dossierTargetId = null;
@@ -2165,15 +2203,19 @@
 
         await addDoc(collection(db, "arenas", roomId, "logs"), {
           message: `${hunterName} eliminated ${eliminatedTargetName}`,
-          type: "KILL",
-          timestamp: serverTimestamp()
+          type: "ELIMINATION",
+          timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }),
+          createdAtMs: Date.now(),
+          createdAt: serverTimestamp()
         });
 
         if (isAutoVictory) {
           await addDoc(collection(db, "arenas", roomId, "logs"), {
             message: `VICTORY: ${hunterName} is the last tribute standing!`,
             type: "SYSTEM",
-            timestamp: serverTimestamp()
+            timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }),
+            createdAtMs: Date.now(),
+            createdAt: serverTimestamp()
           });
         }
 
@@ -2184,7 +2226,7 @@
           document.getElementById("dossierSecretInput").value = "";
         }
 
-        feedbackFn(`ELIMINATED ${eliminatedTargetName.toUpperCase()}!`, "success");
+        feedbackFn(`ELIMINATED ${String(eliminatedTargetName || "TRIBUTE").toUpperCase()}!`, "success");
       } catch (err) {
         feedbackFn(err.message || "Elimination failed.", "error");
       }
@@ -2562,9 +2604,15 @@
       try {
         const wasEliminatedHere = localStorage.getItem("arena_eliminated_" + rawRoom) === "true";
         const lockedBadgeForDevice = getLockedBadgeForDeviceInRoom(rawRoom);
+        let initialPlayerSnapshotData = null;
 
         if (isSandbox) {
           const state = loadSandboxState();
+          const player = state.players[rawBadge];
+          if (!player) throw new Error(`Badge ID "${rawBadge}" not found in sandbox.`);
+
+          const isSameBoundDevice = player.boundDeviceId === DEVICE_UUID || lockedBadgeForDevice === rawBadge;
+
           if (state.arena.status === "REGISTRATION_OPEN") {
             clearSessionLocksForRoom(rawRoom);
           } else {
@@ -2573,20 +2621,23 @@
                 `SESSION DEVICE LOCK: This phone is already locked to Badge ID ${lockedBadgeForDevice} for ${rawRoom} and cannot switch to ${rawBadge} during this game session.`
               );
             }
-            if (wasEliminatedHere) {
-              throw new Error("ANTI-REENTRY LOCK: You were already eliminated in this Arena.");
+            if (wasEliminatedHere && !isSameBoundDevice) {
+              throw new Error("ANTI-REENTRY LOCK: This device was already eliminated in this Arena and cannot claim another badge.");
             }
+          }
+
+          if (player.boundDeviceId && player.boundDeviceId !== DEVICE_UUID) {
+            throw new Error("DEVICE LOCKED: This Badge ID is already claimed on another phone.");
+          }
+          if (player.status === "DEAD" && !isSameBoundDevice) {
+            throw new Error(`ELIMINATED TRIBUTE: ${player.name} has already fallen and this badge is not bound to this device.`);
           }
 
           roomId = rawRoom;
           myPlayerId = rawBadge;
-          const player = state.players[myPlayerId];
-          if (!player) throw new Error(`Badge ID "${myPlayerId}" not found in sandbox.`);
-          if (player.boundDeviceId && player.boundDeviceId !== DEVICE_UUID) {
-            throw new Error("DEVICE LOCKED: This Badge ID is already claimed on another phone.");
-          }
           player.boundDeviceId = DEVICE_UUID;
           saveSandboxState(state);
+          initialPlayerSnapshotData = { id: rawBadge, ...player };
         } else {
           const arenaRef = doc(db, "arenas", rawRoom);
           const playerRef = doc(db, "arenas", rawRoom, "players", rawBadge);
@@ -2601,7 +2652,13 @@
               throw new Error(`Arena "${rawRoom}" does not exist. Verify the Room ID with the Gamemaker.`);
             }
 
+            if (!playerSnap.exists()) {
+              throw new Error(`Badge ID "${rawBadge}" is not registered in ${rawRoom}.`);
+            }
+
             const aData = arenaSnap.data();
+            const pData = playerSnap.data();
+            const isSameBoundDevice = pData.boundDeviceId === DEVICE_UUID || lockedBadgeForDevice === rawBadge;
 
             if (aData.status === "REGISTRATION_OPEN") {
               clearSessionLocksForRoom(rawRoom);
@@ -2611,37 +2668,40 @@
                   `SESSION DEVICE LOCK: This device is locked to Badge ID ${lockedBadgeForDevice} for ${rawRoom}. You cannot switch to ${rawBadge} during this game session.`
                 );
               }
-              if (wasEliminatedHere) {
+              if (wasEliminatedHere && !isSameBoundDevice) {
                 throw new Error("ANTI-REENTRY LOCK: This device was already eliminated in this Arena and cannot claim another badge.");
               }
-            }
-
-            if (!playerSnap.exists()) {
-              throw new Error(`Badge ID "${rawBadge}" is not registered in ${rawRoom}.`);
-            }
-
-            const pData = playerSnap.data();
-
-            if (pData.status === "DEAD") {
-              localStorage.setItem("arena_eliminated_" + rawRoom, "true");
-              setLockedBadgeForDeviceInRoom(rawRoom, rawBadge);
-              throw new Error(`ELIMINATED TRIBUTE: ${pData.name} has already fallen and cannot enter the Arena.`);
             }
 
             if (pData.boundDeviceId && pData.boundDeviceId !== DEVICE_UUID) {
               throw new Error("DEVICE CONFLICT: This Badge ID is already locked to another phone. Ask the Gamemaker to UNBIND it if you switched devices.");
             }
 
+            // Allow an eliminated tribute to re-enter ONLY with the same Badge ID locked to this device
+            if (pData.status === "DEAD" && !isSameBoundDevice) {
+              throw new Error(`ELIMINATED TRIBUTE: ${pData.name} has already fallen and cannot be claimed by a new device.`);
+            }
+
             tx.update(playerRef, {
               boundDeviceId: DEVICE_UUID,
               boundAt: serverTimestamp()
             });
+
+            initialPlayerSnapshotData = { id: rawBadge, ...pData, boundDeviceId: DEVICE_UUID };
           });
 
           roomId = rawRoom;
           myPlayerId = rawBadge;
-          localStorage.removeItem("arena_eliminated_" + rawRoom);
+
+          if (initialPlayerSnapshotData && initialPlayerSnapshotData.status === "DEAD") {
+            localStorage.setItem("arena_eliminated_" + rawRoom, "true");
+          } else {
+            localStorage.removeItem("arena_eliminated_" + rawRoom);
+          }
         }
+
+        // Pre-seed myPlayerData so announcement listeners immediately know if status is DEAD
+        myPlayerData = initialPlayerSnapshotData;
 
         // Persist device-bound session lock so this phone cannot switch to another badge in this game session
         setLockedBadgeForDeviceInRoom(rawRoom, rawBadge);
