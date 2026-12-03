@@ -104,6 +104,38 @@
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
+            /* Force white page and strip all dark-mode backgrounds */
+  html, body, #printArea, #printArea * {
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    color: #000000 !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Hide dashboard UI, show only the cut-out cards */
+  body > *:not(#printArea) {
+    display: none !important;
+  }
+
+  #printArea {
+    display: grid !important;
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 10px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  /* Clean ink-saving dashed cut-out card border */
+  #printArea > div {
+    border: 1.5px dashed #333333 !important;
+    border-radius: 6px !important;
+    padding: 10px !important;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
         }
     </style>
 </head>
