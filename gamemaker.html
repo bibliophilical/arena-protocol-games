@@ -371,7 +371,7 @@
                     </p>
                 </div>
 
-                <!-- Right Column: Manual Kill Override Switch & Sponsor Intel Helper -->
+                <!-- Right Column: Capitol Override Controls & Sponsor Intel Helper -->
                 <div class="lg:col-span-7 bg-panel border border-edge rounded-3xl p-6 flex flex-col justify-between gap-4">
                     <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
                         <div class="space-y-1">
@@ -385,6 +385,29 @@
                         <button type="button" id="btn-toggle-manual-kill" onclick="toggleManualKillOverride()" class="px-4 py-3 rounded-2xl bg-obsidian border-2 border-edge font-mono text-xs font-bold text-zinc-400 uppercase transition shrink-0">
                             OVERRIDE: OFF
                         </button>
+                    </div>
+
+                    <!-- Additional Capitol Override Controls: Capitol Ceasefire & Arena Sonar -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="p-3.5 rounded-2xl bg-obsidian border border-edge flex items-center justify-between gap-3">
+                            <div class="min-w-0">
+                                <h4 class="font-display text-xs font-bold text-white uppercase truncate">CAPITOL CEASEFIRE</h4>
+                                <p class="text-[11px] text-zinc-400 leading-snug">Freezes all Arena kills for 60s.</p>
+                            </div>
+                            <button type="button" id="btn-toggle-ceasefire" onclick="toggleCapitolCeasefire()" class="px-3 py-2.5 rounded-xl bg-panel border-2 border-edge font-mono text-[11px] font-bold text-zinc-400 uppercase transition shrink-0">
+                                CEASEFIRE: OFF
+                            </button>
+                        </div>
+
+                        <div class="p-3.5 rounded-2xl bg-obsidian border border-edge flex items-center justify-between gap-3">
+                            <div class="min-w-0">
+                                <h4 class="font-display text-xs font-bold text-white uppercase truncate">ARENA SONAR PING</h4>
+                                <p class="text-[11px] text-zinc-400 leading-snug">15s chime &amp; buzz on all phones.</p>
+                            </div>
+                            <button type="button" id="btn-toggle-sonar" onclick="toggleArenaSonar()" class="px-3 py-2.5 rounded-xl bg-panel border-2 border-edge font-mono text-[11px] font-bold text-zinc-400 uppercase transition shrink-0">
+                                SONAR: OFF
+                            </button>
+                        </div>
                     </div>
 
                     <div class="p-4 rounded-2xl bg-obsidian border border-edge space-y-2.5">
@@ -479,7 +502,7 @@
 
                     <div class="space-y-3.5">
                         <div>
-                            <label for="select-drop-item" class="block font-mono text-[11px] text-zinc-300 uppercase mb-1.5">Crate Payload (11 Tactical Items &amp; Traps)</label>
+                            <label for="select-drop-item" class="block font-mono text-[11px] text-zinc-300 uppercase mb-1.5">Crate Payload (13 Tactical Items &amp; Traps)</label>
                             <select id="select-drop-item" class="w-full px-3.5 py-3 rounded-2xl bg-obsidian border border-edge text-xs font-semibold text-white focus:outline-none focus:border-cyan">
                                 <optgroup label="SPONSOR BUFFS &amp; INTEL">
                                     <option value="AEGIS_SHIELD">🛡️ Aegis Immunity Shield (3 mins)</option>
@@ -495,6 +518,8 @@
                                     <option value="WEAPON_JAM">🔒 TRAP: Personal Weapon Jam (2 mins)</option>
                                     <option value="COUNTDOWN_CURSE">💀 TRAP: 4-Min Countdown Curse</option>
                                     <option value="BLOODBATH_PULSE">🩸 WILDCARD: Arena Bloodbath Pulse (60s)</option>
+                                    <option value="CAPITOL_CEASEFIRE">🕊️ WILDCARD: Capitol Ceasefire (60s)</option>
+                                    <option value="ARENA_SONAR">📡 WILDCARD: Arena Sonar Ping (15s)</option>
                                 </optgroup>
                             </select>
                         </div>
@@ -781,6 +806,8 @@
             status: "REGISTRATION_OPEN",
             maxPlayers: 24,
             allowManualKill: false,
+            ceasefireUntilMs: 0,
+            sonarUntilMs: 0,
             winnerId: null,
             winnerName: null
         };
@@ -815,7 +842,9 @@
             SELF_BOUNTY: { name: "TRAP: Instant Self-Bounty (3m)", category: "TRAP" },
             WEAPON_JAM: { name: "TRAP: Weapon Jam (2m)", category: "TRAP" },
             COUNTDOWN_CURSE: { name: "TRAP: Countdown Curse (4m)", category: "TRAP" },
-            BLOODBATH_PULSE: { name: "WILDCARD: Bloodbath Pulse (60s)", category: "TRAP" }
+            BLOODBATH_PULSE: { name: "WILDCARD: Bloodbath Pulse (60s)", category: "TRAP" },
+            CAPITOL_CEASEFIRE: { name: "WILDCARD: Capitol Ceasefire (60s)", category: "WILDCARD" },
+            ARENA_SONAR: { name: "WILDCARD: Arena Sonar Ping (15s)", category: "WILDCARD" }
         };
 
         // =====================================================================
@@ -840,6 +869,7 @@
             }
 
             connectOrInitRoom();
+            setInterval(updateOverrideButtonsUI, 1000);
         }
 
         function setSyncBadge(label, tone) {
@@ -888,6 +918,8 @@
                         status: "REGISTRATION_OPEN",
                         maxPlayers: capInput,
                         allowManualKill: false,
+                        ceasefireUntilMs: 0,
+                        sonarUntilMs: 0,
                         winnerId: null,
                         winnerName: null,
                         createdAt: serverTimestamp(),
@@ -905,6 +937,8 @@
                             status: "REGISTRATION_OPEN",
                             maxPlayers: capInput,
                             allowManualKill: false,
+                            ceasefireUntilMs: 0,
+                            sonarUntilMs: 0,
                             winnerId: null,
                             winnerName: null,
                             ...docSnap.data()
@@ -946,6 +980,8 @@
                             status: "REGISTRATION_OPEN",
                             maxPlayers: capInput,
                             allowManualKill: false,
+                            ceasefireUntilMs: 0,
+                            sonarUntilMs: 0,
                             winnerId: null,
                             winnerName: null
                         },
@@ -1044,6 +1080,8 @@
             }
             if (newStatus === "ENDED") {
                 updates.allowManualKill = false;
+                updates.ceasefireUntilMs = 0;
+                updates.sonarUntilMs = 0;
             }
 
             if (isLiveFirebase && db) {
@@ -1118,6 +1156,8 @@
                     status: "REGISTRATION_OPEN",
                     maxPlayers: cap,
                     allowManualKill: false,
+                    ceasefireUntilMs: 0,
+                    sonarUntilMs: 0,
                     winnerId: null,
                     winnerName: null,
                     updatedAt: serverTimestamp()
@@ -1129,6 +1169,8 @@
                         status: "REGISTRATION_OPEN",
                         maxPlayers: cap,
                         allowManualKill: false,
+                        ceasefireUntilMs: 0,
+                        sonarUntilMs: 0,
                         winnerId: null,
                         winnerName: null
                     },
@@ -1289,6 +1331,180 @@
             showToast(`Manual Kill Override ${nextVal ? "ENABLED" : "LOCKED"}`, nextVal ? "gold" : "emerald");
         };
 
+        window.toggleCapitolCeasefire = async function() {
+            const nowMs = Date.now();
+            const timeStr = new Date(nowMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+            const isActive = Number(arenaDoc.ceasefireUntilMs || 0) > nowMs;
+            const nextUntil = isActive ? 0 : nowMs + 60 * 1000;
+
+            if (isLiveFirebase && db) {
+                await updateDoc(doc(db, "arenas", currentRoomId), {
+                    ceasefireUntilMs: nextUntil,
+                    updatedAt: serverTimestamp()
+                });
+                await addDoc(collection(db, "arenas", currentRoomId, "logs"), {
+                    type: "SYSTEM",
+                    message: isActive
+                        ? "GAMEMAKER: Ended Capitol Ceasefire early — weapons live"
+                        : "GAMEMAKER: Activated Capitol Ceasefire (60s Arena-Wide Truce)",
+                    timestamp: timeStr,
+                    createdAtMs: nowMs,
+                    createdAt: serverTimestamp()
+                });
+                await addDoc(collection(db, "arenas", currentRoomId, "announcements"), {
+                    title: isActive ? "⚔️ CAPITOL CEASEFIRE ENDED" : "🕊️ CAPITOL CEASEFIRE DECLARED",
+                    message: isActive
+                        ? "The truce has been lifted by Capitol Command. All elimination scanners are back online!"
+                        : "ALL WEAPONS FROZEN FOR 60 SECONDS! QR eliminations and manual code kills are suspended across the entire Arena.",
+                    type: isActive ? "HAZARD" : "STANDARD",
+                    targetType: "ALL",
+                    recipients: [],
+                    cleared: false,
+                    timestamp: timeStr,
+                    createdAtMs: nowMs,
+                    createdAt: serverTimestamp()
+                });
+            } else {
+                saveSandboxRoom((store) => {
+                    store.arenaDoc.ceasefireUntilMs = nextUntil;
+                    store.logs.unshift({
+                        type: "SYSTEM",
+                        message: isActive
+                            ? "GAMEMAKER: Ended Capitol Ceasefire early — weapons live"
+                            : "GAMEMAKER: Activated Capitol Ceasefire (60s Arena-Wide Truce)",
+                        timestamp: timeStr,
+                        createdAtMs: nowMs
+                    });
+                    store.announcements.unshift({
+                        docId: `CF-${nowMs}`,
+                        title: isActive ? "⚔️ CAPITOL CEASEFIRE ENDED" : "🕊️ CAPITOL CEASEFIRE DECLARED",
+                        message: isActive
+                            ? "The truce has been lifted by Capitol Command. All elimination scanners are back online!"
+                            : "ALL WEAPONS FROZEN FOR 60 SECONDS! QR eliminations and manual code kills are suspended across the entire Arena.",
+                        type: isActive ? "HAZARD" : "STANDARD",
+                        targetType: "ALL",
+                        recipients: [],
+                        cleared: false,
+                        timestamp: timeStr,
+                        createdAtMs: nowMs
+                    });
+                });
+            }
+
+            showToast(
+                isActive ? "Capitol Ceasefire ENDED — weapons live!" : "Capitol Ceasefire ACTIVE for 60 seconds!",
+                isActive ? "crimson" : "cyan"
+            );
+        };
+
+        window.toggleArenaSonar = async function() {
+            const nowMs = Date.now();
+            const timeStr = new Date(nowMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+            const isActive = Number(arenaDoc.sonarUntilMs || 0) > nowMs;
+            const nextUntil = isActive ? 0 : nowMs + 15 * 1000;
+
+            if (isLiveFirebase && db) {
+                await updateDoc(doc(db, "arenas", currentRoomId), {
+                    sonarUntilMs: nextUntil,
+                    updatedAt: serverTimestamp()
+                });
+                await addDoc(collection(db, "arenas", currentRoomId, "logs"), {
+                    type: "SYSTEM",
+                    message: isActive
+                        ? "GAMEMAKER: Stopped Arena Sonar Ping early"
+                        : "GAMEMAKER: Triggered Arena Sonar Ping (15s All-Tribute Pulse)",
+                    timestamp: timeStr,
+                    createdAtMs: nowMs,
+                    createdAt: serverTimestamp()
+                });
+                if (!isActive) {
+                    await addDoc(collection(db, "arenas", currentRoomId, "announcements"), {
+                        title: "📡 ARENA SONAR PULSE",
+                        message: "CAPITOL SONAR ACTIVE! Every alive tribute's device is emitting a 15-second audio chime and vibration beacon.",
+                        type: "HAZARD",
+                        targetType: "ALL",
+                        recipients: [],
+                        cleared: false,
+                        timestamp: timeStr,
+                        createdAtMs: nowMs,
+                        createdAt: serverTimestamp()
+                    });
+                }
+            } else {
+                saveSandboxRoom((store) => {
+                    store.arenaDoc.sonarUntilMs = nextUntil;
+                    store.logs.unshift({
+                        type: "SYSTEM",
+                        message: isActive
+                            ? "GAMEMAKER: Stopped Arena Sonar Ping early"
+                            : "GAMEMAKER: Triggered Arena Sonar Ping (15s All-Tribute Pulse)",
+                        timestamp: timeStr,
+                        createdAtMs: nowMs
+                    });
+                    if (!isActive) {
+                        store.announcements.unshift({
+                            docId: `SNR-${nowMs}`,
+                            title: "📡 ARENA SONAR PULSE",
+                            message: "CAPITOL SONAR ACTIVE! Every alive tribute's device is emitting a 15-second audio chime and vibration beacon.",
+                            type: "HAZARD",
+                            targetType: "ALL",
+                            recipients: [],
+                            cleared: false,
+                            timestamp: timeStr,
+                            createdAtMs: nowMs
+                        });
+                    }
+                });
+            }
+
+            showToast(
+                isActive ? "Arena Sonar Ping stopped." : "Arena Sonar Ping ACTIVE for 15 seconds!",
+                isActive ? "emerald" : "gold"
+            );
+        };
+
+        function updateOverrideButtonsUI() {
+            const now = Date.now();
+
+            // Manual Kill Override Button
+            const mkBtn = document.getElementById("btn-toggle-manual-kill");
+            if (mkBtn) {
+                if (arenaDoc.allowManualKill) {
+                    mkBtn.textContent = "OVERRIDE: ON (UNLOCKED)";
+                    mkBtn.className = "px-4 py-3 rounded-2xl bg-gold/20 border-2 border-gold font-mono text-xs font-bold text-gold uppercase transition shrink-0";
+                } else {
+                    mkBtn.textContent = "OVERRIDE: OFF";
+                    mkBtn.className = "px-4 py-3 rounded-2xl bg-obsidian border-2 border-edge font-mono text-xs font-bold text-zinc-400 uppercase transition shrink-0";
+                }
+            }
+
+            // Capitol Ceasefire Button
+            const cfBtn = document.getElementById("btn-toggle-ceasefire");
+            if (cfBtn) {
+                const cfRem = Math.ceil((Number(arenaDoc.ceasefireUntilMs || 0) - now) / 1000);
+                if (cfRem > 0) {
+                    cfBtn.textContent = `🕊️ ON (${cfRem}s)`;
+                    cfBtn.className = "px-3 py-2.5 rounded-xl bg-cyan/20 border-2 border-cyan font-mono text-[11px] font-bold text-cyan uppercase transition shrink-0";
+                } else {
+                    cfBtn.textContent = "CEASEFIRE: OFF";
+                    cfBtn.className = "px-3 py-2.5 rounded-xl bg-panel border-2 border-edge font-mono text-[11px] font-bold text-zinc-400 uppercase transition shrink-0";
+                }
+            }
+
+            // Arena Sonar Ping Button
+            const snrBtn = document.getElementById("btn-toggle-sonar");
+            if (snrBtn) {
+                const snrRem = Math.ceil((Number(arenaDoc.sonarUntilMs || 0) - now) / 1000);
+                if (snrRem > 0) {
+                    snrBtn.textContent = `📡 ON (${snrRem}s)`;
+                    snrBtn.className = "px-3 py-2.5 rounded-xl bg-gold/20 border-2 border-gold font-mono text-[11px] font-bold text-gold uppercase transition shrink-0";
+                } else {
+                    snrBtn.textContent = "SONAR: OFF";
+                    snrBtn.className = "px-3 py-2.5 rounded-xl bg-panel border-2 border-edge font-mono text-[11px] font-bold text-zinc-400 uppercase transition shrink-0";
+                }
+            }
+        }
+
         window.copySelectedSponsorIntel = function() {
             const targetId = document.getElementById("select-intel-tribute").value;
             if (!targetId) {
@@ -1388,6 +1604,8 @@
                     await updateDoc(doc(db, "arenas", currentRoomId), {
                         status: "ENDED",
                         allowManualKill: false,
+                        ceasefireUntilMs: 0,
+                        sonarUntilMs: 0,
                         winnerId: victor.id,
                         winnerName: victor.name,
                         updatedAt: serverTimestamp()
@@ -1407,6 +1625,8 @@
                     saveSandboxRoom((store) => {
                         store.arenaDoc.status = "ENDED";
                         store.arenaDoc.allowManualKill = false;
+                        store.arenaDoc.ceasefireUntilMs = 0;
+                        store.arenaDoc.sonarUntilMs = 0;
                         store.arenaDoc.winnerId = victor.id;
                         store.arenaDoc.winnerName = victor.name;
                         store.announcements.unshift({
@@ -1822,15 +2042,8 @@
                 mintBtn.classList.add("opacity-50", "cursor-not-allowed");
             }
 
-            // Manual Kill Override Button
-            const mkBtn = document.getElementById("btn-toggle-manual-kill");
-            if (arenaDoc.allowManualKill) {
-                mkBtn.textContent = "OVERRIDE: ON (UNLOCKED)";
-                mkBtn.className = "px-4 py-3 rounded-2xl bg-gold/20 border-2 border-gold font-mono text-xs font-bold text-gold uppercase transition shrink-0";
-            } else {
-                mkBtn.textContent = "OVERRIDE: OFF";
-                mkBtn.className = "px-4 py-3 rounded-2xl bg-obsidian border-2 border-edge font-mono text-xs font-bold text-zinc-400 uppercase transition shrink-0";
-            }
+            // Override Buttons (Manual Kill, Ceasefire, Sonar)
+            updateOverrideButtonsUI();
 
             // Roster Table
             const tbody = document.getElementById("roster-table-body");
