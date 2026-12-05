@@ -43,9 +43,9 @@
 
     <style>
         :root {
-            --print-cols: 2;
-            --print-qr-size: 250px;
-            --print-card-min-h: 126mm;
+            --print-cols: 1;
+            --print-qr-size: 220px;
+            --print-card-min-h: 136mm;
             --print-title-size: 1.5rem;
             --print-meta-size: 0.85rem;
             --print-key-size: 1.1rem;
@@ -74,97 +74,117 @@
             animation: radarSweep 6s linear infinite;
         }
 
-        /* ==================== PRINT STYLESHEET FOR SHIRT BADGES & SUPPLY CRATES ==================== */
+        /* ==================== PRINT STYLESHEET FOR SHIRT BADGES, SUPPLY CRATES & CHECKPOINTS ==================== */
+        @page {
+            size: A4 portrait;
+            margin: 5mm;
+        }
+
         @media print {
-    html, body {
-        background: #ffffff !important;
-        background-color: #ffffff !important;
-        color: #000000 !important;
-        margin: 0 !important;
-        padding: 0 !important;
-    }
+            html, body {
+                background: #ffffff !important;
+                background-color: #ffffff !important;
+                color: #000000 !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                width: 100% !important;
+            }
 
-    /* Hide all normal dashboard UI, modals, and non-printable sections */
-    .no-print {
-        display: none !important;
-    }
+            /* Hide all normal dashboard UI, modals, and inactive tabs */
+            .no-print,
+            section.hidden {
+                display: none !important;
+            }
 
-    /* Make sure parent wrappers of .print-only-block stay visible */
-    body:has(.print-only-block) * {
-        visibility: hidden;
-    }
+            /* Strip outer container padding, margins, and solid borders so ONLY dashed card cut-lines print */
+            main,
+            section:not(.hidden),
+            .print-sheet-wrapper {
+                display: block !important;
+                width: 100% !important;
+                max-width: none !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                border: none !important;
+                border-radius: 0 !important;
+                background: #ffffff !important;
+                background-color: #ffffff !important;
+                box-shadow: none !important;
+            }
 
-    .print-only-block,
-    .print-only-block * {
-        visibility: visible !important;
-    }
+            .print-grid {
+                display: grid !important;
+                grid-template-columns: repeat(var(--print-cols, 1), minmax(0, 1fr)) !important;
+                gap: 4mm !important;
+                padding: 1mm !important;
+                margin: 0 !important;
+                width: 100% !important;
+                border: none !important;
+                background: #ffffff !important;
+            }
 
-    .print-only-block {
-        display: block !important;
-        position: static !important;
-        width: 100% !important;
-        background: #ffffff !important;
-        color: #000000 !important;
-    }
+            .print-card,
+            .print-badge-card {
+                background: #ffffff !important;
+                background-color: #ffffff !important;
+                color: #000000 !important;
+                border: 1.5px dashed #000000 !important;
+                border-radius: 8px !important;
+                padding: 6mm 4mm !important;
+                margin: 0 !important;
+                min-height: var(--print-card-min-h, auto) !important;
+                box-sizing: border-box !important;
+                display: flex !important;
+                flex-direction: column !important;
+                align-items: center !important;
+                justify-content: center !important;
+                gap: 6px !important;
+                box-shadow: none !important;
+                text-shadow: none !important;
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
 
-    .print-grid {
-        display: grid !important;
-        grid-template-columns: repeat(var(--print-cols, 2), minmax(0, 1fr)) !important;
-        gap: 14px !important;
-        padding: 10px !important;
-    }
+            .print-card .qr-box {
+                padding: 0 !important;
+                margin: 2px 0 !important;
+            }
 
-    .print-card,
-    .print-badge-card {
-        background: #ffffff !important;
-        background-color: #ffffff !important;
-        color: #000000 !important;
-        border: 1.5px dashed #000000 !important;
-        border-radius: 10px !important;
-        padding: 14px !important;
-        min-height: var(--print-card-min-h, auto) !important;
-        display: flex !important;
-        flex-direction: column !important;
-        align-items: center !important;
-        justify-content: center !important;
-        gap: 8px !important;
-        box-shadow: none !important;
-        text-shadow: none !important;
-        break-inside: avoid !important;
-        page-break-inside: avoid !important;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-    }
+            .print-card .qr-box img,
+            .print-card .qr-box canvas {
+                width: var(--print-qr-size, 200px) !important;
+                height: var(--print-qr-size, 200px) !important;
+            }
 
-    .print-card .qr-box img,
-    .print-card .qr-box canvas {
-        width: var(--print-qr-size, 200px) !important;
-        height: var(--print-qr-size, 200px) !important;
-    }
+            .print-card h4 {
+                font-size: var(--print-title-size, 1.25rem) !important;
+                line-height: 1.15 !important;
+                margin: 0 !important;
+            }
 
-    .print-card h4 {
-        font-size: var(--print-title-size, 1.25rem) !important;
-        line-height: 1.2 !important;
-    }
+            .print-card .print-meta-text {
+                font-size: var(--print-meta-size, 0.8rem) !important;
+                line-height: 1.2 !important;
+                margin: 0 !important;
+            }
 
-    .print-card .print-meta-text {
-        font-size: var(--print-meta-size, 0.8rem) !important;
-    }
+            .print-card .print-key-box {
+                font-size: var(--print-key-size, 1rem) !important;
+                padding: 4px 12px !important;
+                margin-top: 2px !important;
+            }
 
-    .print-card .print-key-box {
-        font-size: var(--print-key-size, 1rem) !important;
-        padding: 6px 14px !important;
-    }
-
-    .print-card *,
-    .print-badge-card * {
-        color: #000000 !important;
-        background-color: transparent !important;
-        border-color: #000000 !important;
-        box-shadow: none !important;
-        text-shadow: none !important;
-    }
-}
+            .print-card *,
+            .print-badge-card * {
+                color: #000000 !important;
+                background-color: transparent !important;
+                border-color: #000000 !important;
+                box-shadow: none !important;
+                text-shadow: none !important;
+            }
+        }
     </style>
 </head>
 <body class="bg-tactical-grid min-h-screen flex flex-col font-sans antialiased selection:bg-gold/30 selection:text-gold">
@@ -310,20 +330,23 @@
         </section>
 
         <!-- ================================================================= -->
-        <!-- 3. WORKSPACE NAVIGATION TABS (4 TABS)                             -->
+        <!-- 3. WORKSPACE NAVIGATION TABS (5 TABS)                             -->
         <!-- ================================================================= -->
-        <nav class="no-print bg-panel border border-edge rounded-2xl p-1.5 grid grid-cols-2 lg:grid-cols-4 gap-1.5">
-            <button type="button" id="tab-btn-roster" onclick="switchWorkspaceTab('roster')" class="px-4 py-3 rounded-xl bg-gold text-obsidian font-display text-xs font-bold tracking-wider uppercase transition">
+        <nav class="no-print bg-panel border border-edge rounded-2xl p-1.5 grid grid-cols-2 lg:grid-cols-5 gap-1.5">
+            <button type="button" id="tab-btn-roster" onclick="switchWorkspaceTab('roster')" class="px-3 py-3 rounded-xl bg-gold text-obsidian font-display text-xs font-bold tracking-wider uppercase transition">
                 1. ROSTER &amp; QR FACTORY
             </button>
-            <button type="button" id="tab-btn-drops" onclick="switchWorkspaceTab('drops')" class="px-4 py-3 rounded-xl text-zinc-400 hover:text-white hover:bg-obsidian/60 font-display text-xs font-bold tracking-wider uppercase transition">
+            <button type="button" id="tab-btn-drops" onclick="switchWorkspaceTab('drops')" class="px-3 py-3 rounded-xl text-zinc-400 hover:text-white hover:bg-obsidian/60 font-display text-xs font-bold tracking-wider uppercase transition">
                 2. SUPPLY DROPS &amp; CRATES
             </button>
-            <button type="button" id="tab-btn-radar" onclick="switchWorkspaceTab('radar')" class="px-4 py-3 rounded-xl text-zinc-400 hover:text-white hover:bg-obsidian/60 font-display text-xs font-bold tracking-wider uppercase transition">
+            <button type="button" id="tab-btn-radar" onclick="switchWorkspaceTab('radar')" class="px-3 py-3 rounded-xl text-zinc-400 hover:text-white hover:bg-obsidian/60 font-display text-xs font-bold tracking-wider uppercase transition">
                 3. LIVE GPS RADAR &amp; MANHUNT
             </button>
-            <button type="button" id="tab-btn-comms" onclick="switchWorkspaceTab('comms')" class="px-4 py-3 rounded-xl text-zinc-400 hover:text-white hover:bg-obsidian/60 font-display text-xs font-bold tracking-wider uppercase transition">
+            <button type="button" id="tab-btn-comms" onclick="switchWorkspaceTab('comms')" class="px-3 py-3 rounded-xl text-zinc-400 hover:text-white hover:bg-obsidian/60 font-display text-xs font-bold tracking-wider uppercase transition">
                 4. ANNOUNCEMENTS &amp; LOGS
+            </button>
+            <button type="button" id="tab-btn-checkpoints" onclick="switchWorkspaceTab('checkpoints')" class="col-span-2 lg:col-span-1 px-3 py-3 rounded-xl text-zinc-400 hover:text-white hover:bg-obsidian/60 font-display text-xs font-bold tracking-wider uppercase transition">
+                5. CHECKPOINTS &amp; BEACONS
             </button>
         </nav>
 
@@ -408,24 +431,36 @@
                         </div>
                     </div>
 
-                    <!-- Additional Capitol Override Mini Boxes: Capitol Ceasefire & Arena Sonar -->
+                    <!-- Additional Capitol Override Mini Boxes: Capitol Ceasefire & Arena Sonar with Custom Timers -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div class="p-3.5 rounded-2xl bg-obsidian border border-edge flex items-center justify-between gap-3">
-                            <div class="min-w-0">
-                                <h4 class="font-display text-xs font-bold text-white uppercase truncate">CAPITOL CEASEFIRE</h4>
-                                <p class="text-[11px] text-zinc-400 leading-snug">Freezes all Arena kills for 60s.</p>
+                        <div class="p-3.5 rounded-2xl bg-obsidian border border-edge space-y-2.5">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="min-w-0">
+                                    <h4 class="font-display text-xs font-bold text-white uppercase truncate">CAPITOL CEASEFIRE</h4>
+                                    <p class="text-[11px] text-zinc-400 leading-snug">Freezes all Arena kills.</p>
+                                </div>
+                                <div class="flex items-center gap-1 shrink-0">
+                                    <input type="number" id="input-ceasefire-sec" value="60" min="5" max="3600" aria-label="Ceasefire Seconds" class="w-16 px-2 py-1.5 rounded-lg bg-panel border border-edge font-mono text-xs font-bold text-cyan text-center focus:outline-none focus:border-cyan">
+                                    <span class="font-mono text-[10px] text-zinc-400">s</span>
+                                </div>
                             </div>
-                            <button type="button" id="btn-toggle-ceasefire" onclick="toggleCapitolCeasefire()" class="px-3 py-2.5 rounded-xl bg-panel border-2 border-edge font-mono text-[11px] font-bold text-zinc-400 uppercase transition shrink-0">
+                            <button type="button" id="btn-toggle-ceasefire" onclick="toggleCapitolCeasefire()" class="w-full px-3 py-2 rounded-xl bg-panel border-2 border-edge font-mono text-[11px] font-bold text-zinc-400 uppercase transition">
                                 CEASEFIRE: OFF
                             </button>
                         </div>
 
-                        <div class="p-3.5 rounded-2xl bg-obsidian border border-edge flex items-center justify-between gap-3">
-                            <div class="min-w-0">
-                                <h4 class="font-display text-xs font-bold text-white uppercase truncate">ARENA SONAR PING</h4>
-                                <p class="text-[11px] text-zinc-400 leading-snug">15s chime &amp; buzz on all phones.</p>
+                        <div class="p-3.5 rounded-2xl bg-obsidian border border-edge space-y-2.5">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="min-w-0">
+                                    <h4 class="font-display text-xs font-bold text-white uppercase truncate">ARENA SONAR PING</h4>
+                                    <p class="text-[11px] text-zinc-400 leading-snug">Chime &amp; buzz on all phones.</p>
+                                </div>
+                                <div class="flex items-center gap-1 shrink-0">
+                                    <input type="number" id="input-sonar-sec" value="15" min="3" max="600" aria-label="Sonar Seconds" class="w-16 px-2 py-1.5 rounded-lg bg-panel border border-edge font-mono text-xs font-bold text-gold text-center focus:outline-none focus:border-gold">
+                                    <span class="font-mono text-[10px] text-zinc-400">s</span>
+                                </div>
                             </div>
-                            <button type="button" id="btn-toggle-sonar" onclick="toggleArenaSonar()" class="px-3 py-2.5 rounded-xl bg-panel border-2 border-edge font-mono text-[11px] font-bold text-zinc-400 uppercase transition shrink-0">
+                            <button type="button" id="btn-toggle-sonar" onclick="toggleArenaSonar()" class="w-full px-3 py-2 rounded-xl bg-panel border-2 border-edge font-mono text-[11px] font-bold text-zinc-400 uppercase transition">
                                 SONAR: OFF
                             </button>
                         </div>
@@ -438,7 +473,7 @@
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                     <div>
                         <h3 class="font-display text-lg font-bold text-white uppercase">LIVE ARENA ROSTER &amp; DEVICE LOCKS</h3>
-                        <p class="text-xs text-zinc-400">Monitor device bindings, active Supply Drop buffs/traps, and manual eliminations.</p>
+                        <p class="text-xs text-zinc-400">Monitor device bindings, active Supply Drop buffs/traps, exact Checkpoint scans, and manual eliminations.</p>
                     </div>
                     <button type="button" onclick="window.print()" class="px-4 py-2.5 rounded-xl bg-emerald hover:bg-emerald-400 text-obsidian font-display text-xs font-bold tracking-wider uppercase transition shrink-0">
                         🖨️ PRINT TRIBUTE BADGES
@@ -453,6 +488,7 @@
                                 <th class="py-3 px-3">Badge ID</th>
                                 <th class="py-3 px-3">Secret Key</th>
                                 <th class="py-3 px-3">Status &amp; Effects</th>
+                                <th class="py-3 px-3">Checkpoints</th>
                                 <th class="py-3 px-3">Kills</th>
                                 <th class="py-3 px-3">Device Lock</th>
                                 <th class="py-3 px-3 text-right">Actions</th>
@@ -460,7 +496,7 @@
                         </thead>
                         <tbody id="roster-table-body" class="divide-y divide-edge/60 text-xs">
                             <tr>
-                                <td colspan="7" class="py-8 text-center text-zinc-500 italic">No tributes registered yet.</td>
+                                <td colspan="8" class="py-8 text-center text-zinc-500 italic">No tributes registered yet.</td>
                             </tr>
                         </tbody>
                     </table>
@@ -468,7 +504,7 @@
             </div>
 
             <!-- Printable Shirt Badges Sheet -->
-            <div class="bg-panel border border-edge rounded-3xl p-6 space-y-4">
+            <div class="print-sheet-wrapper bg-panel border border-edge rounded-3xl p-6 space-y-4">
                 <div class="no-print flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                     <div>
                         <h3 class="font-display text-base font-bold text-white uppercase">PRINTABLE SHIRT BADGE CUT-OUTS</h3>
@@ -578,7 +614,7 @@
             </div>
 
             <!-- Printable Supply Drop QR Cards -->
-            <div class="bg-panel border border-edge rounded-3xl p-6 space-y-4">
+            <div class="print-sheet-wrapper bg-panel border border-edge rounded-3xl p-6 space-y-4">
                 <div class="no-print flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                     <div>
                         <h3 class="font-display text-base font-bold text-white uppercase">PRINTABLE SUPPLY DROP QR CARDS</h3>
@@ -605,9 +641,23 @@
         </section>
 
         <!-- ================================================================= -->
-        <!-- TAB 3: LIVE GPS RADAR & MANHUNT PING + CANCEL MANHUNT             -->
+        <!-- TAB 3: LIVE GPS RADAR & MANHUNT PING + GPS TELEMETRY TOGGLE       -->
         <!-- ================================================================= -->
         <section id="tab-panel-radar" class="no-print hidden space-y-6">
+            <!-- Master GPS Telemetry Quota Saver Switch -->
+            <div class="bg-panel border border-emerald/40 rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div>
+                    <span class="font-mono text-[10px] font-bold text-emerald uppercase tracking-widest">FIREBASE QUOTA &amp; SATELLITE CONTROL</span>
+                    <h3 class="font-display text-base font-bold text-white uppercase mt-0.5">LIVE GPS TELEMETRY STREAMING</h3>
+                    <p class="text-xs text-zinc-400 mt-0.5">
+                        When OFF, tribute phones pause background GPS geolocation writes to save Firestore quota. Automatically switches ON if you trigger a Manhunt Ping.
+                    </p>
+                </div>
+                <button type="button" id="btn-toggle-gps-telemetry" onclick="toggleGpsTelemetry()" class="px-5 py-3 rounded-2xl bg-obsidian border-2 border-edge font-mono text-xs font-bold text-zinc-400 uppercase transition shrink-0">
+                    GPS TELEMETRY: OFF
+                </button>
+            </div>
+
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
 
                 <!-- Left: Tactical Relative Radar Canvas -->
@@ -618,7 +668,7 @@
                             <h3 class="font-display text-lg font-bold text-white uppercase">LIVE ARENA GPS RADAR</h3>
                         </div>
                         <span id="radar-gps-count" class="px-3 py-1 rounded-full bg-obsidian border border-emerald/40 font-mono text-xs font-bold text-emerald">
-                            0 SIGNALS LOCKED
+                            GPS STANDBY (OFF)
                         </span>
                     </div>
 
@@ -762,6 +812,219 @@
             </div>
         </section>
 
+        <!-- ================================================================= -->
+        <!-- TAB 5: CHECKPOINTS & BEACONS                                      -->
+        <!-- ================================================================= -->
+        <section id="tab-panel-checkpoints" class="hidden space-y-6">
+
+            <!-- Master Checkpoint Protocol Bar -->
+            <div class="no-print bg-panel border-2 border-emerald/40 rounded-3xl p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                <div>
+                    <span class="font-mono text-[10px] font-bold text-emerald uppercase tracking-widest">WAYPOINT &amp; ANTI-CAMPING PROTOCOL</span>
+                    <h3 class="font-display text-lg font-bold text-white uppercase mt-0.5">CHECKPOINT SCAN AUTHORITY</h3>
+                    <p id="checkpoint-master-hint" class="text-xs text-zinc-400 mt-0.5">
+                        Checkpoint Scan is currently OFF. Early accidental scans by tributes are rejected and never logged until you activate it.
+                    </p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                    <button type="button" id="btn-toggle-checkpoints" onclick="toggleCheckpointsEnabled()" class="px-5 py-3 rounded-2xl bg-obsidian border-2 border-edge font-mono text-xs font-bold text-zinc-400 uppercase transition">
+                        CHECKPOINT SCAN: OFF
+                    </button>
+                    <button type="button" onclick="promptResetCheckpointProgress()" class="px-4 py-3 rounded-2xl bg-red-950/70 hover:bg-crimson border border-crimson/50 font-mono text-xs font-bold text-red-200 hover:text-white uppercase transition">
+                        RESET PROGRESS
+                    </button>
+                </div>
+            </div>
+
+            <!-- Routing Mode Controller + Station QR Factory -->
+            <div class="no-print grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+                <!-- Left (5 cols): Mint Checkpoint Station QR -->
+                <div class="lg:col-span-5 bg-panel border border-edge rounded-3xl p-6 space-y-4">
+                    <div>
+                        <span class="font-mono text-[10px] font-bold text-emerald uppercase tracking-widest">STATION QR FACTORY</span>
+                        <h3 class="font-display text-lg font-bold text-white uppercase">MINT CHECKPOINT BEACON</h3>
+                    </div>
+
+                    <div class="space-y-3.5">
+                        <div>
+                            <label for="input-checkpoint-clue" class="block font-mono text-[11px] text-zinc-300 uppercase mb-1.5">
+                                Location Label / Clue (Optional)
+                            </label>
+                            <input type="text" id="input-checkpoint-clue" placeholder="e.g. North Courtyard Pillar" maxlength="48" onkeydown="if(event.key==='Enter') mintCheckpointStation()" class="w-full px-4 py-3 rounded-2xl bg-obsidian border border-edge text-sm font-semibold text-white placeholder-zinc-600 focus:outline-none focus:border-emerald">
+                        </div>
+
+                        <button type="button" onclick="mintCheckpointStation()" class="w-full py-3.5 rounded-2xl bg-emerald hover:bg-emerald-400 text-obsidian font-display text-sm font-bold tracking-wider uppercase transition shadow-lg shadow-emerald/25">
+                            + MINT CHECKPOINT QR (CHK)
+                        </button>
+                    </div>
+
+                    <p class="font-mono text-[10px] text-zinc-500 leading-relaxed">
+                        Generates sequential ID (<code class="text-zinc-300">CHK-001</code>) with payload <code class="text-zinc-300">CHK|ROOM|ID|SECRET</code>. Tributes scan using the same camera scanner on their HUD.
+                    </p>
+
+                    <!-- Minted Stations Mini List -->
+                    <div class="pt-3 border-t border-edge space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="font-mono text-[10px] font-bold text-zinc-400 uppercase">MINTED STATIONS</span>
+                            <span id="checkpoint-station-count" class="font-mono text-[10px] font-bold text-emerald">0 STATIONS</span>
+                        </div>
+                        <div id="checkpoints-station-list" class="space-y-1.5 max-h-48 overflow-y-auto pr-1">
+                            <p class="text-xs text-zinc-500 italic py-3">No checkpoint stations minted yet.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right (7 cols): 4 Switchable Routing Modes & Live Round Controls -->
+                <div class="lg:col-span-7 bg-panel border border-edge rounded-3xl p-6 space-y-5">
+                    <div>
+                        <span class="font-mono text-[10px] font-bold text-gold uppercase tracking-widest">DYNAMIC ROUTING ENGINE (SWITCHABLE MID-MATCH)</span>
+                        <h3 class="font-display text-lg font-bold text-white uppercase">SELECT &amp; CONFIGURE ROUTING MODE</h3>
+                    </div>
+
+                    <!-- 4 Mode Selector Buttons -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <button type="button" id="btn-chk-mode-RANDOM" onclick="selectCheckpointRoutingMode('RANDOM')" class="p-3.5 rounded-2xl bg-emerald/15 border-2 border-emerald text-left transition">
+                            <div class="font-display text-xs font-bold text-emerald uppercase">1. RANDOM / ANY ORDER</div>
+                            <p class="text-[11px] text-zinc-300 mt-0.5">Tributes scan any N checkpoints in any order.</p>
+                        </button>
+
+                        <button type="button" id="btn-chk-mode-SEQUENTIAL" onclick="selectCheckpointRoutingMode('SEQUENTIAL')" class="p-3.5 rounded-2xl bg-obsidian border-2 border-edge hover:border-zinc-600 text-left transition">
+                            <div class="font-display text-xs font-bold text-white uppercase">2. SEQUENTIAL ORDER</div>
+                            <p class="text-[11px] text-zinc-400 mt-0.5">Strict CHK-001 → CHK-002 → CHK-003 progression.</p>
+                        </button>
+
+                        <button type="button" id="btn-chk-mode-GAMEMAKER_ORDER" onclick="selectCheckpointRoutingMode('GAMEMAKER_ORDER')" class="p-3.5 rounded-2xl bg-obsidian border-2 border-edge hover:border-zinc-600 text-left transition">
+                            <div class="font-display text-xs font-bold text-white uppercase">3. GAMEMAKER ORDER (TIMED)</div>
+                            <p class="text-[11px] text-zinc-400 mt-0.5">Dispatch all tributes to 1 station on your custom timer.</p>
+                        </button>
+
+                        <button type="button" id="btn-chk-mode-LAST_PERSON" onclick="selectCheckpointRoutingMode('LAST_PERSON')" class="p-3.5 rounded-2xl bg-obsidian border-2 border-edge hover:border-zinc-600 text-left transition">
+                            <div class="font-display text-xs font-bold text-white uppercase">4. LAST PERSON SCAN</div>
+                            <p class="text-[11px] text-zinc-400 mt-0.5">No timer — only the Safe Tribute Count survives.</p>
+                        </button>
+                    </div>
+
+                    <!-- Mode-Specific Configuration Panels -->
+                    <!-- Panel A: RANDOM ORDER -->
+                    <div id="chk-config-RANDOM" class="p-4 rounded-2xl bg-obsidian border border-edge space-y-3">
+                        <h4 class="font-display text-sm font-bold text-emerald uppercase">RANDOM ORDER QUOTA SETTINGS</h4>
+                        <p class="text-xs text-zinc-400">Set how many distinct checkpoints each tribute must scan to complete their quota.</p>
+                        <div class="flex flex-wrap items-center gap-3">
+                            <div>
+                                <label for="input-chk-quota" class="block font-mono text-[10px] text-zinc-400 uppercase mb-1">Required Scans</label>
+                                <input type="number" id="input-chk-quota" value="3" min="1" max="50" class="w-28 px-3 py-2 rounded-xl bg-panel border border-edge font-mono text-xs font-bold text-white focus:outline-none focus:border-emerald">
+                            </div>
+                            <button type="button" onclick="saveRandomCheckpointQuota()" class="mt-4 px-4 py-2 rounded-xl bg-emerald hover:bg-emerald-400 text-obsidian font-mono text-xs font-bold uppercase transition">
+                                UPDATE QUOTA
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Panel B: SEQUENTIAL ORDER -->
+                    <div id="chk-config-SEQUENTIAL" class="hidden p-4 rounded-2xl bg-obsidian border border-edge space-y-2">
+                        <h4 class="font-display text-sm font-bold text-cyan uppercase">SEQUENTIAL ORDER ACTIVE</h4>
+                        <p class="text-xs text-zinc-300 leading-relaxed">
+                            Tributes must verify all minted checkpoints in strict numerical sequence (<code class="text-cyan">CHK-001</code> → <code class="text-cyan">CHK-002</code> → <code class="text-cyan">CHK-003</code>...). Out-of-order scans are automatically rejected with a prompt showing their next required station.
+                        </p>
+                    </div>
+
+                    <!-- Panel C: GAMEMAKER ORDER (CUSTOM TIMER) -->
+                    <div id="chk-config-GAMEMAKER_ORDER" class="hidden p-4 rounded-2xl bg-obsidian border border-crimson/50 space-y-3.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <h4 class="font-display text-sm font-bold text-crimson uppercase">GAMEMAKER ORDER — TIMED DISPATCH</h4>
+                            <span id="gm-order-status-badge" class="px-2.5 py-0.5 rounded-full bg-zinc-900 border border-edge font-mono text-[10px] font-bold text-zinc-400">
+                                STANDBY
+                            </span>
+                        </div>
+                        <p class="text-xs text-zinc-400">
+                            Choose a target station and enter your own countdown duration in seconds. Any alive tribute who fails to scan before <code class="text-white">00:00</code> is eliminated.
+                        </p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label for="select-gm-order-station" class="block font-mono text-[10px] text-zinc-400 uppercase mb-1">Target Checkpoint</label>
+                                <select id="select-gm-order-station" class="w-full px-3 py-2.5 rounded-xl bg-panel border border-edge font-mono text-xs text-white focus:outline-none focus:border-crimson">
+                                    <option value="">Select checkpoint...</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="input-gm-order-seconds" class="block font-mono text-[10px] text-zinc-400 uppercase mb-1">Custom Timer (Seconds)</label>
+                                <input type="number" id="input-gm-order-seconds" value="180" min="10" max="3600" class="w-full px-3 py-2.5 rounded-xl bg-panel border border-edge font-mono text-xs font-bold text-gold focus:outline-none focus:border-crimson">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <button type="button" onclick="launchGamemakerOrderRound()" class="py-3 px-4 rounded-xl bg-crimson hover:bg-red-500 text-white font-display text-xs font-bold uppercase tracking-wider transition">
+                                🚨 LAUNCH TIMED DISPATCH
+                            </button>
+                            <button type="button" onclick="cancelActiveCheckpointRound()" class="py-3 px-4 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-edge text-zinc-300 font-mono text-xs font-bold uppercase transition">
+                                CANCEL ACTIVE ROUND
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Panel D: LAST PERSON SCAN ELIMINATION -->
+                    <div id="chk-config-LAST_PERSON" class="hidden p-4 rounded-2xl bg-obsidian border border-gold/50 space-y-3.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <h4 class="font-display text-sm font-bold text-gold uppercase">LAST PERSON SCAN ELIMINATION</h4>
+                            <span id="last-person-status-badge" class="px-2.5 py-0.5 rounded-full bg-zinc-900 border border-edge font-mono text-[10px] font-bold text-zinc-400">
+                                STANDBY
+                            </span>
+                        </div>
+                        <p class="text-xs text-zinc-400">
+                            No timer. Select the target station and how many tributes are safe. Once the Safe Count scans (or manual camper eliminations reduce remaining alive tributes to &le; Safe Count), the round concludes automatically.
+                        </p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label for="select-last-person-station" class="block font-mono text-[10px] text-zinc-400 uppercase mb-1">Target Checkpoint</label>
+                                <select id="select-last-person-station" class="w-full px-3 py-2.5 rounded-xl bg-panel border border-edge font-mono text-xs text-white focus:outline-none focus:border-gold">
+                                    <option value="">Select checkpoint...</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="input-last-person-safe" class="block font-mono text-[10px] text-zinc-400 uppercase mb-1">Safe Tribute Count</label>
+                                <input type="number" id="input-last-person-safe" value="1" min="1" max="200" class="w-full px-3 py-2.5 rounded-xl bg-panel border border-edge font-mono text-xs font-bold text-emerald focus:outline-none focus:border-gold">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <button type="button" onclick="launchLastPersonScanRound()" class="py-3 px-4 rounded-xl bg-gold hover:bg-amber-400 text-obsidian font-display text-xs font-bold uppercase tracking-wider transition">
+                                ⚡ START LAST-PERSON RACE
+                            </button>
+                            <button type="button" onclick="cancelActiveCheckpointRound()" class="py-3 px-4 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-edge text-zinc-300 font-mono text-xs font-bold uppercase transition">
+                                CANCEL ACTIVE ROUND
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Printable Checkpoint QR Cards -->
+            <div class="print-sheet-wrapper bg-panel border border-edge rounded-3xl p-6 space-y-4">
+                <div class="no-print flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <div>
+                        <h3 class="font-display text-base font-bold text-white uppercase">PRINTABLE CHECKPOINT QR CARDS</h3>
+                        <span class="font-mono text-xs text-zinc-400">Payload: CHK|ROOM|ID|SECRET</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 shrink-0">
+                        <select id="select-print-size-checkpoints" onchange="updatePrintLayoutSize(this.value)" aria-label="A4 Print Layout Size" class="px-3 py-2 rounded-xl bg-obsidian border border-emerald/50 font-mono text-xs font-bold text-emerald focus:outline-none focus:border-emerald">
+                            <option value="1_A4">1 QR per A4 (1×1 Poster)</option>
+                            <option value="2_A4" selected>2 QRs per A4 (1×2 Large)</option>
+                            <option value="4_A4">4 QRs per A4 (2×2 Medium)</option>
+                            <option value="6_A4">6 QRs per A4 (2×3 Standard)</option>
+                            <option value="9_A4">9 QRs per A4 (3×3 Compact)</option>
+                        </select>
+                        <button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl bg-emerald hover:bg-emerald-400 text-obsidian font-mono text-xs font-bold uppercase transition">
+                            PRINT CHECKPOINT QRs
+                        </button>
+                    </div>
+                </div>
+
+                <div id="printable-checkpoints-grid" class="print-grid grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                    <p class="col-span-full text-xs text-zinc-500 italic text-center py-6">Mint Checkpoint Beacons above to generate printable QR cards.</p>
+                </div>
+            </div>
+        </section>
+
     </main>
 
     <!-- ==================== FIREBASE FIRESTORE V10.12.2 REAL-TIME ENGINE ==================== -->
@@ -807,6 +1070,7 @@
         let unsubPlayers = null;
         let unsubDrops = null;
         let unsubLogs = null;
+        let unsubCheckpoints = null;
 
         let arenaDoc = {
             status: "REGISTRATION_OPEN",
@@ -814,21 +1078,33 @@
             allowManualKill: false,
             ceasefireUntilMs: 0,
             sonarUntilMs: 0,
+            gpsTelemetryEnabled: false,
+            checkpointsEnabled: false,
+            checkpointMode: "RANDOM",
+            checkpointQuota: 3,
+            checkpointTargetId: "",
+            checkpointOrderDurationSec: 180,
+            checkpointDeadlineMs: 0,
+            checkpointSafeCount: 1,
+            checkpointRoundId: "",
+            checkpointRoundActive: false,
             winnerId: null,
             winnerName: null
         };
         let playersList = [];
         let dropsList = [];
         let logsList = [];
+        let checkpointsList = [];
 
         let pendingConfirmCallback = null;
+        let resolvedRoundLock = "";
 
         const PRINT_LAYOUT_PRESETS = {
-            "1_A4": { cols: 1, qrSize: 340, cardMinH: "255mm", titleSize: "2rem", metaSize: "1rem", keySize: "1.35rem" },
-            "2_A4": { cols: 1, qrSize: 250, cardMinH: "126mm", titleSize: "1.5rem", metaSize: "0.85rem", keySize: "1.1rem" },
-            "4_A4": { cols: 2, qrSize: 200, cardMinH: "126mm", titleSize: "1.3rem", metaSize: "0.8rem", keySize: "1rem" },
-            "6_A4": { cols: 2, qrSize: 155, cardMinH: "82mm", titleSize: "1.1rem", metaSize: "0.75rem", keySize: "0.9rem" },
-            "9_A4": { cols: 3, qrSize: 124, cardMinH: "auto", titleSize: "1rem", metaSize: "0.75rem", keySize: "0.85rem" }
+            "1_A4": { cols: 1, qrSize: 340, cardMinH: "276mm", titleSize: "2rem", metaSize: "1rem", keySize: "1.35rem" },
+            "2_A4": { cols: 1, qrSize: 220, cardMinH: "136mm", titleSize: "1.5rem", metaSize: "0.85rem", keySize: "1.1rem" },
+            "4_A4": { cols: 2, qrSize: 195, cardMinH: "136mm", titleSize: "1.3rem", metaSize: "0.8rem", keySize: "1rem" },
+            "6_A4": { cols: 2, qrSize: 145, cardMinH: "89mm", titleSize: "1.1rem", metaSize: "0.75rem", keySize: "0.9rem" },
+            "9_A4": { cols: 3, qrSize: 118, cardMinH: "89mm", titleSize: "1rem", metaSize: "0.75rem", keySize: "0.85rem" }
         };
         let currentPrintPresetKey = localStorage.getItem("gm_print_size") || "2_A4";
         if (!PRINT_LAYOUT_PRESETS[currentPrintPresetKey]) currentPrintPresetKey = "2_A4";
@@ -875,7 +1151,7 @@
             }
 
             connectOrInitRoom();
-            setInterval(updateOverrideButtonsUI, 1000);
+            setInterval(tickLiveTimersAndRounds, 1000);
         }
 
         function setSyncBadge(label, tone) {
@@ -915,6 +1191,7 @@
             if (unsubPlayers) { unsubPlayers(); unsubPlayers = null; }
             if (unsubDrops) { unsubDrops(); unsubDrops = null; }
             if (unsubLogs) { unsubLogs(); unsubLogs = null; }
+            if (unsubCheckpoints) { unsubCheckpoints(); unsubCheckpoints = null; }
 
             if (isLiveFirebase && db) {
                 const arenaRef = doc(db, "arenas", currentRoomId);
@@ -926,6 +1203,16 @@
                         allowManualKill: false,
                         ceasefireUntilMs: 0,
                         sonarUntilMs: 0,
+                        gpsTelemetryEnabled: false,
+                        checkpointsEnabled: false,
+                        checkpointMode: "RANDOM",
+                        checkpointQuota: 3,
+                        checkpointTargetId: "",
+                        checkpointOrderDurationSec: 180,
+                        checkpointDeadlineMs: 0,
+                        checkpointSafeCount: 1,
+                        checkpointRoundId: "",
+                        checkpointRoundActive: false,
                         winnerId: null,
                         winnerName: null,
                         createdAt: serverTimestamp(),
@@ -945,12 +1232,23 @@
                             allowManualKill: false,
                             ceasefireUntilMs: 0,
                             sonarUntilMs: 0,
+                            gpsTelemetryEnabled: false,
+                            checkpointsEnabled: false,
+                            checkpointMode: "RANDOM",
+                            checkpointQuota: 3,
+                            checkpointTargetId: "",
+                            checkpointOrderDurationSec: 180,
+                            checkpointDeadlineMs: 0,
+                            checkpointSafeCount: 1,
+                            checkpointRoundId: "",
+                            checkpointRoundActive: false,
                             winnerId: null,
                             winnerName: null,
                             ...docSnap.data()
                         };
                         document.getElementById("input-max-tributes").value = arenaDoc.maxPlayers || capInput;
                         renderAll();
+                        evaluateLastPersonScanRound();
                     }
                 });
 
@@ -960,6 +1258,7 @@
                     colSnap.forEach(d => arr.push({ id: d.id, ...d.data() }));
                     playersList = arr;
                     renderAll();
+                    evaluateLastPersonScanRound();
                 });
 
                 const dQ = query(collection(db, "arenas", currentRoomId, "supplyDrops"), orderBy("createdOrder", "desc"));
@@ -967,6 +1266,14 @@
                     const arr = [];
                     colSnap.forEach(d => arr.push({ id: d.id, ...d.data() }));
                     dropsList = arr;
+                    renderAll();
+                });
+
+                const cQ = query(collection(db, "arenas", currentRoomId, "checkpoints"), orderBy("createdOrder", "asc"));
+                unsubCheckpoints = onSnapshot(cQ, (colSnap) => {
+                    const arr = [];
+                    colSnap.forEach(d => arr.push({ id: d.id, ...d.data() }));
+                    checkpointsList = arr;
                     renderAll();
                 });
 
@@ -988,16 +1295,28 @@
                             allowManualKill: false,
                             ceasefireUntilMs: 0,
                             sonarUntilMs: 0,
+                            gpsTelemetryEnabled: false,
+                            checkpointsEnabled: false,
+                            checkpointMode: "RANDOM",
+                            checkpointQuota: 3,
+                            checkpointTargetId: "",
+                            checkpointOrderDurationSec: 180,
+                            checkpointDeadlineMs: 0,
+                            checkpointSafeCount: 1,
+                            checkpointRoundId: "",
+                            checkpointRoundActive: false,
                             winnerId: null,
                             winnerName: null
                         },
                         players: [],
                         supplyDrops: [],
+                        checkpoints: [],
                         announcements: [],
                         logs: []
                     };
                 } else {
                     store.arenaDoc.maxPlayers = capInput;
+                    if (!Array.isArray(store.checkpoints)) store.checkpoints = [];
                 }
                 localStorage.setItem(key, JSON.stringify(store));
                 if (sandboxChannel) sandboxChannel.postMessage({ roomId: currentRoomId });
@@ -1010,17 +1329,32 @@
             const raw = localStorage.getItem(`arena_protocol_room_${roomId}`);
             if (!raw) return;
             const store = JSON.parse(raw);
-            arenaDoc = store.arenaDoc || arenaDoc;
+            arenaDoc = {
+                gpsTelemetryEnabled: false,
+                checkpointsEnabled: false,
+                checkpointMode: "RANDOM",
+                checkpointQuota: 3,
+                checkpointTargetId: "",
+                checkpointOrderDurationSec: 180,
+                checkpointDeadlineMs: 0,
+                checkpointSafeCount: 1,
+                checkpointRoundId: "",
+                checkpointRoundActive: false,
+                ...store.arenaDoc
+            };
             playersList = store.players || [];
             dropsList = store.supplyDrops || [];
+            checkpointsList = store.checkpoints || [];
             logsList = store.logs || [];
             renderAll();
+            evaluateLastPersonScanRound();
         }
 
         function saveSandboxRoom(mutatorFn) {
             const key = `arena_protocol_room_${currentRoomId}`;
             const store = JSON.parse(localStorage.getItem(key));
             if (!store) return;
+            if (!Array.isArray(store.checkpoints)) store.checkpoints = [];
             mutatorFn(store);
             localStorage.setItem(key, JSON.stringify(store));
             if (sandboxChannel) sandboxChannel.postMessage({ roomId: currentRoomId });
@@ -1088,6 +1422,8 @@
                 updates.allowManualKill = false;
                 updates.ceasefireUntilMs = 0;
                 updates.sonarUntilMs = 0;
+                updates.checkpointRoundActive = false;
+                updates.checkpointDeadlineMs = 0;
             }
 
             if (isLiveFirebase && db) {
@@ -1144,15 +1480,16 @@
             openConfirmModal(
                 "DANGER // FULL WIPE",
                 `RESET ${currentRoomId}?`,
-                "This deletes all registered tributes, Supply Drops, announcements, and logs in this Arena room and reopens registration.",
+                "This deletes all registered tributes, Supply Drops, Checkpoints, announcements, and logs in this Arena room and reopens registration.",
                 executeResetArena
             );
         };
 
         async function executeResetArena() {
             const cap = Math.max(2, Math.min(200, parseInt(document.getElementById("input-max-tributes").value, 10) || 24));
+            resolvedRoundLock = "";
             if (isLiveFirebase && db) {
-                for (const sub of ["players", "supplyDrops", "announcements", "logs"]) {
+                for (const sub of ["players", "supplyDrops", "checkpoints", "announcements", "logs"]) {
                     const snap = await getDocs(collection(db, "arenas", currentRoomId, sub));
                     const deletions = [];
                     snap.forEach(d => deletions.push(deleteDoc(d.ref)));
@@ -1164,6 +1501,16 @@
                     allowManualKill: false,
                     ceasefireUntilMs: 0,
                     sonarUntilMs: 0,
+                    gpsTelemetryEnabled: false,
+                    checkpointsEnabled: false,
+                    checkpointMode: "RANDOM",
+                    checkpointQuota: 3,
+                    checkpointTargetId: "",
+                    checkpointOrderDurationSec: 180,
+                    checkpointDeadlineMs: 0,
+                    checkpointSafeCount: 1,
+                    checkpointRoundId: "",
+                    checkpointRoundActive: false,
                     winnerId: null,
                     winnerName: null,
                     updatedAt: serverTimestamp()
@@ -1177,11 +1524,22 @@
                         allowManualKill: false,
                         ceasefireUntilMs: 0,
                         sonarUntilMs: 0,
+                        gpsTelemetryEnabled: false,
+                        checkpointsEnabled: false,
+                        checkpointMode: "RANDOM",
+                        checkpointQuota: 3,
+                        checkpointTargetId: "",
+                        checkpointOrderDurationSec: 180,
+                        checkpointDeadlineMs: 0,
+                        checkpointSafeCount: 1,
+                        checkpointRoundId: "",
+                        checkpointRoundActive: false,
                         winnerId: null,
                         winnerName: null
                     },
                     players: [],
                     supplyDrops: [],
+                    checkpoints: [],
                     announcements: [],
                     logs: []
                 }));
@@ -1204,10 +1562,10 @@
             root.style.setProperty("--print-meta-size", preset.metaSize);
             root.style.setProperty("--print-key-size", preset.keySize);
 
-            const sel1 = document.getElementById("select-print-size");
-            const sel2 = document.getElementById("select-print-size-drops");
-            if (sel1) sel1.value = presetKey;
-            if (sel2) sel2.value = presetKey;
+            ["select-print-size", "select-print-size-drops", "select-print-size-checkpoints"].forEach(id => {
+                const sel = document.getElementById(id);
+                if (sel) sel.value = presetKey;
+            });
         }
 
         window.updatePrintLayoutSize = function(presetKey) {
@@ -1219,14 +1577,15 @@
         };
 
         window.switchWorkspaceTab = function(tabKey) {
-            ["roster", "drops", "radar", "comms"].forEach(k => {
+            ["roster", "drops", "radar", "comms", "checkpoints"].forEach(k => {
                 const btn = document.getElementById(`tab-btn-${k}`);
                 const panel = document.getElementById(`tab-panel-${k}`);
+                const spanCol = k === "checkpoints" ? "col-span-2 lg:col-span-1 " : "";
                 if (k === tabKey) {
-                    btn.className = "px-4 py-3 rounded-xl bg-gold text-obsidian font-display text-xs font-bold tracking-wider uppercase transition";
+                    btn.className = `${spanCol}px-3 py-3 rounded-xl bg-gold text-obsidian font-display text-xs font-bold tracking-wider uppercase transition`;
                     panel.classList.remove("hidden");
                 } else {
-                    btn.className = "px-4 py-3 rounded-xl text-zinc-400 hover:text-white hover:bg-obsidian/60 font-display text-xs font-bold tracking-wider uppercase transition";
+                    btn.className = `${spanCol}px-3 py-3 rounded-xl text-zinc-400 hover:text-white hover:bg-obsidian/60 font-display text-xs font-bold tracking-wider uppercase transition`;
                     panel.classList.add("hidden");
                 }
             });
@@ -1288,6 +1647,8 @@
                 secret,
                 status: "ALIVE",
                 kills: 0,
+                scannedCheckpoints: [],
+                checkpointRoundId: "",
                 boundDeviceId: null,
                 createdOrder: nowMs
             };
@@ -1341,7 +1702,8 @@
             const nowMs = Date.now();
             const timeStr = new Date(nowMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
             const isActive = Number(arenaDoc.ceasefireUntilMs || 0) > nowMs;
-            const nextUntil = isActive ? 0 : nowMs + 60 * 1000;
+            const customSec = Math.max(5, Math.min(3600, parseInt(document.getElementById("input-ceasefire-sec").value, 10) || 60));
+            const nextUntil = isActive ? 0 : nowMs + customSec * 1000;
 
             if (isLiveFirebase && db) {
                 await updateDoc(doc(db, "arenas", currentRoomId), {
@@ -1352,7 +1714,7 @@
                     type: "SYSTEM",
                     message: isActive
                         ? "GAMEMAKER: Ended Capitol Ceasefire early — weapons live"
-                        : "GAMEMAKER: Activated Capitol Ceasefire (60s Arena-Wide Truce)",
+                        : `GAMEMAKER: Activated Capitol Ceasefire (${customSec}s Arena-Wide Truce)`,
                     timestamp: timeStr,
                     createdAtMs: nowMs,
                     createdAt: serverTimestamp()
@@ -1361,7 +1723,7 @@
                     title: isActive ? "⚔️ CAPITOL CEASEFIRE ENDED" : "🕊️ CAPITOL CEASEFIRE DECLARED",
                     message: isActive
                         ? "The truce has been lifted by Capitol Command. All elimination scanners are back online!"
-                        : "ALL WEAPONS FROZEN FOR 60 SECONDS! QR eliminations and manual code kills are suspended across the entire Arena.",
+                        : `ALL WEAPONS FROZEN FOR ${customSec} SECONDS! QR eliminations and manual code kills are suspended across the entire Arena.`,
                     type: isActive ? "HAZARD" : "STANDARD",
                     targetType: "ALL",
                     recipients: [],
@@ -1377,7 +1739,7 @@
                         type: "SYSTEM",
                         message: isActive
                             ? "GAMEMAKER: Ended Capitol Ceasefire early — weapons live"
-                            : "GAMEMAKER: Activated Capitol Ceasefire (60s Arena-Wide Truce)",
+                            : `GAMEMAKER: Activated Capitol Ceasefire (${customSec}s Arena-Wide Truce)`,
                         timestamp: timeStr,
                         createdAtMs: nowMs
                     });
@@ -1386,7 +1748,7 @@
                         title: isActive ? "⚔️ CAPITOL CEASEFIRE ENDED" : "🕊️ CAPITOL CEASEFIRE DECLARED",
                         message: isActive
                             ? "The truce has been lifted by Capitol Command. All elimination scanners are back online!"
-                            : "ALL WEAPONS FROZEN FOR 60 SECONDS! QR eliminations and manual code kills are suspended across the entire Arena.",
+                            : `ALL WEAPONS FROZEN FOR ${customSec} SECONDS! QR eliminations and manual code kills are suspended across the entire Arena.`,
                         type: isActive ? "HAZARD" : "STANDARD",
                         targetType: "ALL",
                         recipients: [],
@@ -1398,7 +1760,7 @@
             }
 
             showToast(
-                isActive ? "Capitol Ceasefire ENDED — weapons live!" : "Capitol Ceasefire ACTIVE for 60 seconds!",
+                isActive ? "Capitol Ceasefire ENDED — weapons live!" : `Capitol Ceasefire ACTIVE for ${customSec} seconds!`,
                 isActive ? "crimson" : "cyan"
             );
         };
@@ -1407,7 +1769,8 @@
             const nowMs = Date.now();
             const timeStr = new Date(nowMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
             const isActive = Number(arenaDoc.sonarUntilMs || 0) > nowMs;
-            const nextUntil = isActive ? 0 : nowMs + 15 * 1000;
+            const customSec = Math.max(3, Math.min(600, parseInt(document.getElementById("input-sonar-sec").value, 10) || 15));
+            const nextUntil = isActive ? 0 : nowMs + customSec * 1000;
 
             if (isLiveFirebase && db) {
                 await updateDoc(doc(db, "arenas", currentRoomId), {
@@ -1418,7 +1781,7 @@
                     type: "SYSTEM",
                     message: isActive
                         ? "GAMEMAKER: Stopped Arena Sonar Ping early"
-                        : "GAMEMAKER: Triggered Arena Sonar Ping (15s All-Tribute Pulse)",
+                        : `GAMEMAKER: Triggered Arena Sonar Ping (${customSec}s All-Tribute Pulse)`,
                     timestamp: timeStr,
                     createdAtMs: nowMs,
                     createdAt: serverTimestamp()
@@ -1426,7 +1789,7 @@
                 if (!isActive) {
                     await addDoc(collection(db, "arenas", currentRoomId, "announcements"), {
                         title: "📡 ARENA SONAR PULSE",
-                        message: "CAPITOL SONAR ACTIVE! Every alive tribute's device is emitting a 15-second audio chime and vibration beacon.",
+                        message: `CAPITOL SONAR ACTIVE! Every alive tribute's device is emitting a ${customSec}-second audio chime and vibration beacon.`,
                         type: "HAZARD",
                         targetType: "ALL",
                         recipients: [],
@@ -1443,7 +1806,7 @@
                         type: "SYSTEM",
                         message: isActive
                             ? "GAMEMAKER: Stopped Arena Sonar Ping early"
-                            : "GAMEMAKER: Triggered Arena Sonar Ping (15s All-Tribute Pulse)",
+                            : `GAMEMAKER: Triggered Arena Sonar Ping (${customSec}s All-Tribute Pulse)`,
                         timestamp: timeStr,
                         createdAtMs: nowMs
                     });
@@ -1451,7 +1814,7 @@
                         store.announcements.unshift({
                             docId: `SNR-${nowMs}`,
                             title: "📡 ARENA SONAR PULSE",
-                            message: "CAPITOL SONAR ACTIVE! Every alive tribute's device is emitting a 15-second audio chime and vibration beacon.",
+                            message: `CAPITOL SONAR ACTIVE! Every alive tribute's device is emitting a ${customSec}-second audio chime and vibration beacon.`,
                             type: "HAZARD",
                             targetType: "ALL",
                             recipients: [],
@@ -1464,10 +1827,26 @@
             }
 
             showToast(
-                isActive ? "Arena Sonar Ping stopped." : "Arena Sonar Ping ACTIVE for 15 seconds!",
+                isActive ? "Arena Sonar Ping stopped." : `Arena Sonar Ping ACTIVE for ${customSec} seconds!`,
                 isActive ? "emerald" : "gold"
             );
         };
+
+        async function tickLiveTimersAndRounds() {
+            updateOverrideButtonsUI();
+
+            const now = Date.now();
+            // Auto-resolve GAMEMAKER_ORDER countdown expiry
+            if (
+                arenaDoc.checkpointsEnabled &&
+                arenaDoc.checkpointMode === "GAMEMAKER_ORDER" &&
+                arenaDoc.checkpointRoundActive &&
+                Number(arenaDoc.checkpointDeadlineMs || 0) > 0 &&
+                now >= Number(arenaDoc.checkpointDeadlineMs)
+            ) {
+                await resolveGamemakerOrderTimeout();
+            }
+        }
 
         function updateOverrideButtonsUI() {
             const now = Date.now();
@@ -1490,10 +1869,10 @@
                 const cfRem = Math.ceil((Number(arenaDoc.ceasefireUntilMs || 0) - now) / 1000);
                 if (cfRem > 0) {
                     cfBtn.textContent = `🕊️ ON (${cfRem}s)`;
-                    cfBtn.className = "px-3 py-2.5 rounded-xl bg-cyan/20 border-2 border-cyan font-mono text-[11px] font-bold text-cyan uppercase transition shrink-0";
+                    cfBtn.className = "w-full px-3 py-2 rounded-xl bg-cyan/20 border-2 border-cyan font-mono text-[11px] font-bold text-cyan uppercase transition";
                 } else {
                     cfBtn.textContent = "CEASEFIRE: OFF";
-                    cfBtn.className = "px-3 py-2.5 rounded-xl bg-panel border-2 border-edge font-mono text-[11px] font-bold text-zinc-400 uppercase transition shrink-0";
+                    cfBtn.className = "w-full px-3 py-2 rounded-xl bg-panel border-2 border-edge font-mono text-[11px] font-bold text-zinc-400 uppercase transition";
                 }
             }
 
@@ -1503,10 +1882,36 @@
                 const snrRem = Math.ceil((Number(arenaDoc.sonarUntilMs || 0) - now) / 1000);
                 if (snrRem > 0) {
                     snrBtn.textContent = `📡 ON (${snrRem}s)`;
-                    snrBtn.className = "px-3 py-2.5 rounded-xl bg-gold/20 border-2 border-gold font-mono text-[11px] font-bold text-gold uppercase transition shrink-0";
+                    snrBtn.className = "w-full px-3 py-2 rounded-xl bg-gold/20 border-2 border-gold font-mono text-[11px] font-bold text-gold uppercase transition";
                 } else {
                     snrBtn.textContent = "SONAR: OFF";
-                    snrBtn.className = "px-3 py-2.5 rounded-xl bg-panel border-2 border-edge font-mono text-[11px] font-bold text-zinc-400 uppercase transition shrink-0";
+                    snrBtn.className = "w-full px-3 py-2 rounded-xl bg-panel border-2 border-edge font-mono text-[11px] font-bold text-zinc-400 uppercase transition";
+                }
+            }
+
+            // Gamemaker Order Live Badge
+            const gmOrderBadge = document.getElementById("gm-order-status-badge");
+            if (gmOrderBadge) {
+                if (arenaDoc.checkpointMode === "GAMEMAKER_ORDER" && arenaDoc.checkpointRoundActive) {
+                    const rem = Math.max(0, Math.ceil((Number(arenaDoc.checkpointDeadlineMs || 0) - now) / 1000));
+                    gmOrderBadge.textContent = `LIVE: ${arenaDoc.checkpointTargetId} (${rem}s)`;
+                    gmOrderBadge.className = "px-2.5 py-0.5 rounded-full bg-crimson/20 border border-crimson font-mono text-[10px] font-bold text-crimson animate-pulse";
+                } else {
+                    gmOrderBadge.textContent = "STANDBY";
+                    gmOrderBadge.className = "px-2.5 py-0.5 rounded-full bg-zinc-900 border border-edge font-mono text-[10px] font-bold text-zinc-400";
+                }
+            }
+
+            // Last Person Scan Live Badge
+            const lpBadge = document.getElementById("last-person-status-badge");
+            if (lpBadge) {
+                if (arenaDoc.checkpointMode === "LAST_PERSON" && arenaDoc.checkpointRoundActive) {
+                    const safeCount = playersList.filter(p => p.status === "ALIVE" && p.checkpointRoundId === arenaDoc.checkpointRoundId).length;
+                    lpBadge.textContent = `LIVE: ${safeCount} / ${arenaDoc.checkpointSafeCount} SAFE`;
+                    lpBadge.className = "px-2.5 py-0.5 rounded-full bg-gold/20 border border-gold font-mono text-[10px] font-bold text-gold animate-pulse";
+                } else {
+                    lpBadge.textContent = "STANDBY";
+                    lpBadge.className = "px-2.5 py-0.5 rounded-full bg-zinc-900 border border-edge font-mono text-[10px] font-bold text-zinc-400";
                 }
             }
         }
@@ -1612,6 +2017,8 @@
                         allowManualKill: false,
                         ceasefireUntilMs: 0,
                         sonarUntilMs: 0,
+                        checkpointRoundActive: false,
+                        checkpointDeadlineMs: 0,
                         winnerId: victor.id,
                         winnerName: victor.name,
                         updatedAt: serverTimestamp()
@@ -1633,6 +2040,8 @@
                         store.arenaDoc.allowManualKill = false;
                         store.arenaDoc.ceasefireUntilMs = 0;
                         store.arenaDoc.sonarUntilMs = 0;
+                        store.arenaDoc.checkpointRoundActive = false;
+                        store.arenaDoc.checkpointDeadlineMs = 0;
                         store.arenaDoc.winnerId = victor.id;
                         store.arenaDoc.winnerName = victor.name;
                         store.announcements.unshift({
@@ -1655,15 +2064,6 @@
         // =====================================================================
         // 7. TAB 2: SUPPLY DROPS & MYSTERY CRATES
         // =====================================================================
-        function getNextDropId() {
-            let maxNum = 0;
-            dropsList.forEach(d => {
-                const m = /^DRP-(\d+)$/i.exec(d.id || "");
-                if (m) maxNum = Math.max(maxNum, parseInt(m[1], 10));
-            });
-            return "DRP-" + String(maxNum + 1).padStart(3, "0");
-        }
-
         window.mintSingleSupplyDrop = async function() {
             const itemCode = document.getElementById("select-drop-item").value;
             const maxClaims = parseInt(document.getElementById("select-drop-claims").value, 10);
@@ -1718,8 +2118,43 @@
         }
 
         // =====================================================================
-        // 8. TAB 3: LIVE GPS RADAR, TRIGGER MANHUNT & CANCEL MANHUNT PING
+        // 8. TAB 3: LIVE GPS RADAR, TELEMETRY TOGGLE & MANHUNT PING
         // =====================================================================
+        window.toggleGpsTelemetry = async function() {
+            const nextVal = !arenaDoc.gpsTelemetryEnabled;
+            const nowMs = Date.now();
+            const timeStr = new Date(nowMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+
+            if (isLiveFirebase && db) {
+                await updateDoc(doc(db, "arenas", currentRoomId), {
+                    gpsTelemetryEnabled: nextVal,
+                    updatedAt: serverTimestamp()
+                });
+                await addDoc(collection(db, "arenas", currentRoomId, "logs"), {
+                    type: "SYSTEM",
+                    message: `GAMEMAKER: GPS Telemetry turned ${nextVal ? "ON" : "OFF"}`,
+                    timestamp: timeStr,
+                    createdAtMs: nowMs,
+                    createdAt: serverTimestamp()
+                });
+            } else {
+                saveSandboxRoom((store) => {
+                    store.arenaDoc.gpsTelemetryEnabled = nextVal;
+                    store.logs.unshift({
+                        type: "SYSTEM",
+                        message: `GAMEMAKER: GPS Telemetry turned ${nextVal ? "ON" : "OFF"}`,
+                        timestamp: timeStr,
+                        createdAtMs: nowMs
+                    });
+                });
+            }
+
+            showToast(
+                nextVal ? "GPS Telemetry ENABLED across all tribute devices." : "GPS Telemetry PAUSED (Firestore quota saver).",
+                nextVal ? "emerald" : "gold"
+            );
+        };
+
         window.triggerManhuntPing = async function() {
             const targetId = document.getElementById("select-manhunt-target").value;
             if (!targetId) {
@@ -1735,6 +2170,7 @@
             const nowMs = Date.now();
             const timeStr = new Date(nowMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
             const districtLabel = target.district ? ` (${target.district})` : "";
+            const autoEnabledGps = !arenaDoc.gpsTelemetryEnabled;
 
             const payload = {
                 title: `CAPITOL MANHUNT: ${target.name.toUpperCase()}`,
@@ -1753,6 +2189,12 @@
             };
 
             if (isLiveFirebase && db) {
+                if (autoEnabledGps) {
+                    await updateDoc(doc(db, "arenas", currentRoomId), {
+                        gpsTelemetryEnabled: true,
+                        updatedAt: serverTimestamp()
+                    });
+                }
                 await addDoc(collection(db, "arenas", currentRoomId, "announcements"), {
                     ...payload,
                     createdAt: serverTimestamp()
@@ -1766,6 +2208,7 @@
                 });
             } else {
                 saveSandboxRoom((store) => {
+                    if (autoEnabledGps) store.arenaDoc.gpsTelemetryEnabled = true;
                     store.announcements.unshift({ docId: `MH-${nowMs}`, ...payload });
                     store.logs.unshift({
                         type: "SYSTEM",
@@ -1776,7 +2219,12 @@
                 });
             }
 
-            showToast(`MANHUNT PING BROADCASTED: ${target.name}`, "crimson");
+            showToast(
+                autoEnabledGps
+                    ? `GPS Telemetry auto-enabled & MANHUNT PING broadcasted: ${target.name}`
+                    : `MANHUNT PING BROADCASTED: ${target.name}`,
+                "crimson"
+            );
         };
 
         window.cancelManhuntPing = async function() {
@@ -1822,6 +2270,24 @@
         };
 
         function renderGpsRadar() {
+            const gpsBtn = document.getElementById("btn-toggle-gps-telemetry");
+            if (gpsBtn) {
+                if (arenaDoc.gpsTelemetryEnabled) {
+                    gpsBtn.textContent = "GPS TELEMETRY: ON (LIVE)";
+                    gpsBtn.className = "px-5 py-3 rounded-2xl bg-emerald/20 border-2 border-emerald font-mono text-xs font-bold text-emerald uppercase transition shrink-0";
+                } else {
+                    gpsBtn.textContent = "GPS TELEMETRY: OFF";
+                    gpsBtn.className = "px-5 py-3 rounded-2xl bg-obsidian border-2 border-edge font-mono text-xs font-bold text-zinc-400 uppercase transition shrink-0";
+                }
+            }
+
+            if (!arenaDoc.gpsTelemetryEnabled) {
+                document.getElementById("radar-gps-count").textContent = "GPS STANDBY (OFF)";
+                document.getElementById("radar-pins-layer").innerHTML = "";
+                document.getElementById("gps-telemetry-list").innerHTML = `<p class="text-xs text-zinc-500 italic text-center py-6">GPS Telemetry is currently OFF to save Firestore quota.</p>`;
+                return;
+            }
+
             const now = Date.now();
             const aliveWithGps = playersList.filter(p =>
                 p.status === "ALIVE" && typeof p.lat === "number" && typeof p.lng === "number"
@@ -1985,10 +2451,13 @@
             container.innerHTML = logsList.map(l => {
                 const isKill = l.type === "ELIMINATION";
                 const isDrop = l.type === "SUPPLY_DROP";
+                const isChk = l.type === "CHECKPOINT";
+                const borderClass = isKill ? "border-crimson/50" : (isDrop ? "border-cyan/40" : (isChk ? "border-emerald/40" : "border-edge"));
+                const badgeClass = isKill ? "bg-crimson/20 text-crimson" : (isDrop ? "bg-cyan/20 text-cyan" : (isChk ? "bg-emerald/20 text-emerald" : "bg-zinc-800 text-zinc-300"));
                 return `
-                    <div class="p-3 rounded-2xl bg-obsidian border ${isKill ? "border-crimson/50" : (isDrop ? "border-cyan/40" : "border-edge")} flex items-start justify-between gap-3">
+                    <div class="p-3 rounded-2xl bg-obsidian border ${borderClass} flex items-start justify-between gap-3">
                         <div class="flex items-start gap-2.5 min-w-0 flex-1">
-                            <span class="px-2 py-0.5 mt-0.5 rounded font-mono text-[9px] font-bold uppercase shrink-0 ${isKill ? "bg-crimson/20 text-crimson" : (isDrop ? "bg-cyan/20 text-cyan" : "bg-zinc-800 text-zinc-300")}">
+                            <span class="px-2 py-0.5 mt-0.5 rounded font-mono text-[9px] font-bold uppercase shrink-0 ${badgeClass}">
                                 ${escapeHtml(l.type || "SYSTEM")}
                             </span>
                             <p class="text-xs font-semibold ${isKill ? "text-red-200" : "text-zinc-200"} break-words whitespace-pre-wrap leading-relaxed">${escapeHtml(l.message || "")}</p>
@@ -2000,7 +2469,606 @@
         }
 
         // =====================================================================
-        // 10. MASTER UI RENDERER (SUMMARY, ROSTER, PRINTABLES, SELECTORS)
+        // 10. TAB 5: CHECKPOINTS & BEACONS (4 ROUTING MODES)
+        // =====================================================================
+        function getNextCheckpointId() {
+            let maxNum = 0;
+            checkpointsList.forEach(c => {
+                const m = /^CHK-(\d+)$/i.exec(c.id || "");
+                if (m) maxNum = Math.max(maxNum, parseInt(m[1], 10));
+            });
+            return "CHK-" + String(maxNum + 1).padStart(3, "0");
+        }
+
+        window.mintCheckpointStation = async function() {
+            const clueInput = document.getElementById("input-checkpoint-clue");
+            const clue = clueInput.value.trim();
+            const chkId = getNextCheckpointId();
+            const secret = generateSecretKey(6);
+            const nowMs = Date.now();
+            const timeStr = new Date(nowMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+
+            const record = {
+                id: chkId,
+                secret,
+                clue: clue || `Arena Sector ${checkpointsList.length + 1}`,
+                createdOrder: nowMs
+            };
+
+            if (isLiveFirebase && db) {
+                await setDoc(doc(db, "arenas", currentRoomId, "checkpoints", chkId), {
+                    ...record,
+                    createdAt: serverTimestamp()
+                });
+                await addDoc(collection(db, "arenas", currentRoomId, "logs"), {
+                    type: "CHECKPOINT",
+                    message: `STATION MINTED: ${chkId} (${record.clue})`,
+                    timestamp: timeStr,
+                    createdAtMs: nowMs,
+                    createdAt: serverTimestamp()
+                });
+            } else {
+                saveSandboxRoom((store) => {
+                    store.checkpoints.push(record);
+                    store.logs.unshift({
+                        type: "CHECKPOINT",
+                        message: `STATION MINTED: ${chkId} (${record.clue})`,
+                        timestamp: timeStr,
+                        createdAtMs: nowMs
+                    });
+                });
+            }
+
+            clueInput.value = "";
+            clueInput.focus();
+            showToast(`Minted Checkpoint ${chkId} (${record.clue})`, "emerald");
+        };
+
+        window.toggleCheckpointsEnabled = async function() {
+            const nextVal = !arenaDoc.checkpointsEnabled;
+            const nowMs = Date.now();
+            const timeStr = new Date(nowMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+
+            const updates = {
+                checkpointsEnabled: nextVal,
+                updatedAt: serverTimestamp()
+            };
+            if (!nextVal) {
+                updates.checkpointRoundActive = false;
+                updates.checkpointDeadlineMs = 0;
+            }
+
+            if (isLiveFirebase && db) {
+                await updateDoc(doc(db, "arenas", currentRoomId), updates);
+                await addDoc(collection(db, "arenas", currentRoomId, "logs"), {
+                    type: "CHECKPOINT",
+                    message: `GAMEMAKER: Checkpoint Scan protocol turned ${nextVal ? "ON" : "OFF"}`,
+                    timestamp: timeStr,
+                    createdAtMs: nowMs,
+                    createdAt: serverTimestamp()
+                });
+            } else {
+                saveSandboxRoom((store) => {
+                    Object.assign(store.arenaDoc, updates);
+                    store.logs.unshift({
+                        type: "CHECKPOINT",
+                        message: `GAMEMAKER: Checkpoint Scan protocol turned ${nextVal ? "ON" : "OFF"}`,
+                        timestamp: timeStr,
+                        createdAtMs: nowMs
+                    });
+                });
+            }
+
+            showToast(
+                nextVal ? "CHECKPOINT SCAN: ON — Tributes can now scan CHK beacons!" : "CHECKPOINT SCAN: OFF — Scanners ignore CHK beacons.",
+                nextVal ? "emerald" : "gold"
+            );
+        };
+
+        window.promptResetCheckpointProgress = function() {
+            openConfirmModal(
+                "CHECKPOINT PROGRESS RESET",
+                "RESET ALL TRIBUTE CHECKPOINT SCANS?",
+                "Clears every tribute's scanned checkpoint badges and active round progress back to zero while keeping your minted CHK stations.",
+                executeResetCheckpointProgress
+            );
+        };
+
+        async function executeResetCheckpointProgress() {
+            const nowMs = Date.now();
+            const timeStr = new Date(nowMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+            resolvedRoundLock = "";
+
+            if (isLiveFirebase && db) {
+                await updateDoc(doc(db, "arenas", currentRoomId), {
+                    checkpointRoundActive: false,
+                    checkpointDeadlineMs: 0,
+                    checkpointRoundId: "",
+                    updatedAt: serverTimestamp()
+                });
+                const tasks = playersList.map(p =>
+                    updateDoc(doc(db, "arenas", currentRoomId, "players", p.id), {
+                        scannedCheckpoints: [],
+                        checkpointRoundId: ""
+                    })
+                );
+                await Promise.all(tasks);
+                await addDoc(collection(db, "arenas", currentRoomId, "logs"), {
+                    type: "CHECKPOINT",
+                    message: "GAMEMAKER: Reset all tributes' Checkpoint Scan progress.",
+                    timestamp: timeStr,
+                    createdAtMs: nowMs,
+                    createdAt: serverTimestamp()
+                });
+            } else {
+                saveSandboxRoom((store) => {
+                    store.arenaDoc.checkpointRoundActive = false;
+                    store.arenaDoc.checkpointDeadlineMs = 0;
+                    store.arenaDoc.checkpointRoundId = "";
+                    store.players.forEach(p => {
+                        p.scannedCheckpoints = [];
+                        p.checkpointRoundId = "";
+                    });
+                    store.logs.unshift({
+                        type: "CHECKPOINT",
+                        message: "GAMEMAKER: Reset all tributes' Checkpoint Scan progress.",
+                        timestamp: timeStr,
+                        createdAtMs: nowMs
+                    });
+                });
+            }
+
+            showToast("All tribute checkpoint progress reset to zero.", "gold");
+        }
+
+        window.selectCheckpointRoutingMode = async function(modeKey) {
+            const nowMs = Date.now();
+            const timeStr = new Date(nowMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+
+            const updates = {
+                checkpointMode: modeKey,
+                checkpointRoundActive: false,
+                checkpointDeadlineMs: 0,
+                updatedAt: serverTimestamp()
+            };
+
+            if (isLiveFirebase && db) {
+                await updateDoc(doc(db, "arenas", currentRoomId), updates);
+                await addDoc(collection(db, "arenas", currentRoomId, "logs"), {
+                    type: "CHECKPOINT",
+                    message: `GAMEMAKER: Switched Checkpoint Routing Mode to ${modeKey}`,
+                    timestamp: timeStr,
+                    createdAtMs: nowMs,
+                    createdAt: serverTimestamp()
+                });
+            } else {
+                saveSandboxRoom((store) => {
+                    Object.assign(store.arenaDoc, updates);
+                    store.logs.unshift({
+                        type: "CHECKPOINT",
+                        message: `GAMEMAKER: Switched Checkpoint Routing Mode to ${modeKey}`,
+                        timestamp: timeStr,
+                        createdAtMs: nowMs
+                    });
+                });
+            }
+
+            showToast(`Routing Mode switched to: ${modeKey.replace("_", " ")}`, "emerald");
+        };
+
+        window.saveRandomCheckpointQuota = async function() {
+            const quota = Math.max(1, Math.min(50, parseInt(document.getElementById("input-chk-quota").value, 10) || 3));
+            if (isLiveFirebase && db) {
+                await updateDoc(doc(db, "arenas", currentRoomId), {
+                    checkpointQuota: quota,
+                    updatedAt: serverTimestamp()
+                });
+            } else {
+                saveSandboxRoom((store) => {
+                    store.arenaDoc.checkpointQuota = quota;
+                });
+            }
+            showToast(`Random Order quota updated to ${quota} checkpoint${quota === 1 ? "" : "s"}.`, "emerald");
+        };
+
+        window.launchGamemakerOrderRound = async function() {
+            const targetId = document.getElementById("select-gm-order-station").value;
+            const durationSec = Math.max(10, Math.min(3600, parseInt(document.getElementById("input-gm-order-seconds").value, 10) || 180));
+            if (!targetId) {
+                showToast("Select a target Checkpoint first.", "gold");
+                return;
+            }
+            const station = checkpointsList.find(c => c.id === targetId);
+            if (!station) return;
+
+            const nowMs = Date.now();
+            const deadlineMs = nowMs + durationSec * 1000;
+            const roundId = `GMO-${nowMs}`;
+            const timeStr = new Date(nowMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+            resolvedRoundLock = "";
+
+            const updates = {
+                checkpointsEnabled: true,
+                checkpointMode: "GAMEMAKER_ORDER",
+                checkpointTargetId: station.id,
+                checkpointOrderDurationSec: durationSec,
+                checkpointDeadlineMs: deadlineMs,
+                checkpointRoundId: roundId,
+                checkpointRoundActive: true,
+                updatedAt: serverTimestamp()
+            };
+
+            const announcePayload = {
+                title: `🚨 CAPITOL DISPATCH: ${station.id}`,
+                message: `MANDATORY CHECKPOINT ORDER! Report to ${station.id} (${station.clue}) and scan within ${durationSec}s or face immediate Capitol elimination!`,
+                type: "HAZARD",
+                targetType: "ALIVE",
+                recipients: [],
+                cleared: false,
+                timestamp: timeStr,
+                createdAtMs: nowMs
+            };
+
+            if (isLiveFirebase && db) {
+                await updateDoc(doc(db, "arenas", currentRoomId), updates);
+                await addDoc(collection(db, "arenas", currentRoomId, "announcements"), {
+                    ...announcePayload,
+                    createdAt: serverTimestamp()
+                });
+                await addDoc(collection(db, "arenas", currentRoomId, "logs"), {
+                    type: "CHECKPOINT",
+                    message: `GAMEMAKER ORDER LAUNCHED: ${station.id} (${station.clue}) — ${durationSec}s timer`,
+                    timestamp: timeStr,
+                    createdAtMs: nowMs,
+                    createdAt: serverTimestamp()
+                });
+            } else {
+                saveSandboxRoom((store) => {
+                    Object.assign(store.arenaDoc, updates);
+                    store.announcements.unshift({ docId: roundId, ...announcePayload });
+                    store.logs.unshift({
+                        type: "CHECKPOINT",
+                        message: `GAMEMAKER ORDER LAUNCHED: ${station.id} (${station.clue}) — ${durationSec}s timer`,
+                        timestamp: timeStr,
+                        createdAtMs: nowMs
+                    });
+                });
+            }
+
+            showToast(`GAMEMAKER ORDER LIVE: ${station.id} (${durationSec}s)`, "crimson");
+        };
+
+        window.launchLastPersonScanRound = async function() {
+            const targetId = document.getElementById("select-last-person-station").value;
+            const aliveCount = playersList.filter(p => p.status === "ALIVE").length;
+            const maxSafe = Math.max(1, aliveCount > 1 ? aliveCount - 1 : 1);
+            const safeCount = Math.max(1, Math.min(maxSafe, parseInt(document.getElementById("input-last-person-safe").value, 10) || 1));
+
+            if (!targetId) {
+                showToast("Select a target Checkpoint first.", "gold");
+                return;
+            }
+            const station = checkpointsList.find(c => c.id === targetId);
+            if (!station) return;
+
+            const nowMs = Date.now();
+            const roundId = `LPS-${nowMs}`;
+            const timeStr = new Date(nowMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+            resolvedRoundLock = "";
+
+            const updates = {
+                checkpointsEnabled: true,
+                checkpointMode: "LAST_PERSON",
+                checkpointTargetId: station.id,
+                checkpointSafeCount: safeCount,
+                checkpointDeadlineMs: 0,
+                checkpointRoundId: roundId,
+                checkpointRoundActive: true,
+                updatedAt: serverTimestamp()
+            };
+
+            const announcePayload = {
+                title: `⚡ SUDDEN DEATH RACE: ${station.id}`,
+                message: `LAST PERSON SCAN ELIMINATION! Race to ${station.id} (${station.clue}) immediately — ONLY THE FIRST ${safeCount} TRIBUTE${safeCount === 1 ? "" : "S"} TO SCAN WILL SURVIVE!`,
+                type: "HAZARD",
+                targetType: "ALIVE",
+                recipients: [],
+                cleared: false,
+                timestamp: timeStr,
+                createdAtMs: nowMs
+            };
+
+            if (isLiveFirebase && db) {
+                await updateDoc(doc(db, "arenas", currentRoomId), updates);
+                await addDoc(collection(db, "arenas", currentRoomId, "announcements"), {
+                    ...announcePayload,
+                    createdAt: serverTimestamp()
+                });
+                await addDoc(collection(db, "arenas", currentRoomId, "logs"), {
+                    type: "CHECKPOINT",
+                    message: `LAST PERSON SCAN LAUNCHED: ${station.id} (${station.clue}) — First ${safeCount} safe`,
+                    timestamp: timeStr,
+                    createdAtMs: nowMs,
+                    createdAt: serverTimestamp()
+                });
+            } else {
+                saveSandboxRoom((store) => {
+                    Object.assign(store.arenaDoc, updates);
+                    store.announcements.unshift({ docId: roundId, ...announcePayload });
+                    store.logs.unshift({
+                        type: "CHECKPOINT",
+                        message: `LAST PERSON SCAN LAUNCHED: ${station.id} (${station.clue}) — First ${safeCount} safe`,
+                        timestamp: timeStr,
+                        createdAtMs: nowMs
+                    });
+                });
+            }
+
+            showToast(`LAST PERSON SCAN LIVE: First ${safeCount} at ${station.id} survive!`, "gold");
+        };
+
+        window.cancelActiveCheckpointRound = async function() {
+            if (!arenaDoc.checkpointRoundActive) {
+                showToast("No active checkpoint round to cancel.", "gold");
+                return;
+            }
+            const nowMs = Date.now();
+            const timeStr = new Date(nowMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+            resolvedRoundLock = arenaDoc.checkpointRoundId || "CANCELLED";
+
+            const updates = {
+                checkpointRoundActive: false,
+                checkpointDeadlineMs: 0,
+                updatedAt: serverTimestamp()
+            };
+
+            if (isLiveFirebase && db) {
+                await updateDoc(doc(db, "arenas", currentRoomId), updates);
+                await addDoc(collection(db, "arenas", currentRoomId, "logs"), {
+                    type: "CHECKPOINT",
+                    message: "GAMEMAKER: Cancelled active Checkpoint round.",
+                    timestamp: timeStr,
+                    createdAtMs: nowMs,
+                    createdAt: serverTimestamp()
+                });
+            } else {
+                saveSandboxRoom((store) => {
+                    Object.assign(store.arenaDoc, updates);
+                    store.logs.unshift({
+                        type: "CHECKPOINT",
+                        message: "GAMEMAKER: Cancelled active Checkpoint round.",
+                        timestamp: timeStr,
+                        createdAtMs: nowMs
+                    });
+                });
+            }
+
+            showToast("Active checkpoint round cancelled.", "emerald");
+        };
+
+        async function resolveGamemakerOrderTimeout() {
+            const roundId = arenaDoc.checkpointRoundId;
+            if (!roundId || resolvedRoundLock === roundId) return;
+            resolvedRoundLock = roundId;
+
+            const nowMs = Date.now();
+            const timeStr = new Date(nowMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+            const targetId = arenaDoc.checkpointTargetId;
+            const lateTributes = playersList.filter(p => p.status === "ALIVE" && p.checkpointRoundId !== roundId);
+
+            const arenaUpdates = {
+                checkpointRoundActive: false,
+                checkpointDeadlineMs: 0,
+                updatedAt: serverTimestamp()
+            };
+
+            if (isLiveFirebase && db) {
+                await updateDoc(doc(db, "arenas", currentRoomId), arenaUpdates);
+                for (const victim of lateTributes) {
+                    await updateDoc(doc(db, "arenas", currentRoomId, "players", victim.id), {
+                        status: "DEAD",
+                        eliminatedBy: "CAPITOL",
+                        eliminatedByName: `Missed ${targetId} Deadline`,
+                        curseUntil: null,
+                        curseDeadline: 0,
+                        sirenUntil: 0
+                    });
+                    await addDoc(collection(db, "arenas", currentRoomId, "logs"), {
+                        type: "ELIMINATION",
+                        message: `${victim.name} (${victim.district || "District 12"}) eliminated — failed to scan ${targetId} in time`,
+                        timestamp: timeStr,
+                        createdAtMs: nowMs,
+                        createdAt: serverTimestamp()
+                    });
+                }
+                await addDoc(collection(db, "arenas", currentRoomId, "announcements"), {
+                    title: `⏱️ ${targetId} DEADLINE EXPIRED`,
+                    message: lateTributes.length > 0
+                        ? `TIME EXPIRED! ${lateTributes.map(v => v.name).join(", ")} failed to scan ${targetId} and have been eliminated.`
+                        : `TIME EXPIRED! All surviving tributes reached ${targetId} in time.`,
+                    type: "STANDARD",
+                    targetType: "ALL",
+                    recipients: [],
+                    cleared: false,
+                    timestamp: timeStr,
+                    createdAtMs: nowMs,
+                    createdAt: serverTimestamp()
+                });
+            } else {
+                saveSandboxRoom((store) => {
+                    Object.assign(store.arenaDoc, arenaUpdates);
+                    lateTributes.forEach(victim => {
+                        const target = store.players.find(pl => pl.id === victim.id);
+                        if (target) {
+                            target.status = "DEAD";
+                            target.eliminatedBy = "CAPITOL";
+                            target.eliminatedByName = `Missed ${targetId} Deadline`;
+                            target.curseUntil = null;
+                            target.curseDeadline = 0;
+                            target.sirenUntil = 0;
+                        }
+                        store.logs.unshift({
+                            type: "ELIMINATION",
+                            message: `${victim.name} (${victim.district || "District 12"}) eliminated — failed to scan ${targetId} in time`,
+                            timestamp: timeStr,
+                            createdAtMs: nowMs
+                        });
+                    });
+                    store.announcements.unshift({
+                        docId: `GMO-END-${nowMs}`,
+                        title: `⏱️ ${targetId} DEADLINE EXPIRED`,
+                        message: lateTributes.length > 0
+                            ? `TIME EXPIRED! ${lateTributes.map(v => v.name).join(", ")} failed to scan ${targetId} and have been eliminated.`
+                            : `TIME EXPIRED! All surviving tributes reached ${targetId} in time.`,
+                        type: "STANDARD",
+                        targetType: "ALL",
+                        recipients: [],
+                        cleared: false,
+                        timestamp: timeStr,
+                        createdAtMs: nowMs
+                    });
+                });
+            }
+
+            if (lateTributes.length > 0) {
+                showToast(`Time expired! ${lateTributes.length} late tribute(s) eliminated.`, "crimson");
+                await checkAutoVictorAfterManualKill(lateTributes[lateTributes.length - 1].id);
+            } else {
+                showToast(`Deadline expired — all alive tributes scanned ${targetId}!`, "emerald");
+            }
+        }
+
+        async function evaluateLastPersonScanRound() {
+            if (
+                !arenaDoc.checkpointsEnabled ||
+                arenaDoc.checkpointMode !== "LAST_PERSON" ||
+                !arenaDoc.checkpointRoundActive ||
+                !arenaDoc.checkpointRoundId
+            ) {
+                return;
+            }
+
+            const roundId = arenaDoc.checkpointRoundId;
+            if (resolvedRoundLock === roundId) return;
+
+            const alivePlayers = playersList.filter(p => p.status === "ALIVE");
+            const scannedAlive = alivePlayers.filter(p => p.checkpointRoundId === roundId);
+            const unscannedAlive = alivePlayers.filter(p => p.checkpointRoundId !== roundId);
+            const safeQuota = Math.max(1, Number(arenaDoc.checkpointSafeCount || 1));
+
+            const quotaFilledByScans = scannedAlive.length >= safeQuota;
+            const satisfiedByManualElims = alivePlayers.length <= safeQuota || unscannedAlive.length === 0;
+
+            if (!quotaFilledByScans && !satisfiedByManualElims) {
+                return;
+            }
+
+            resolvedRoundLock = roundId;
+            const nowMs = Date.now();
+            const timeStr = new Date(nowMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+            const targetId = arenaDoc.checkpointTargetId;
+
+            // Only eliminate unscanned players if the round ended because Safe Quota was reached by scans
+            // (If satisfied because Gamemaker manually eliminated campers, nobody who scanned is harmed)
+            const toEliminate = quotaFilledByScans ? unscannedAlive : [];
+
+            const arenaUpdates = {
+                checkpointRoundActive: false,
+                checkpointDeadlineMs: 0,
+                updatedAt: serverTimestamp()
+            };
+
+            if (isLiveFirebase && db) {
+                await updateDoc(doc(db, "arenas", currentRoomId), arenaUpdates);
+                for (const victim of toEliminate) {
+                    await updateDoc(doc(db, "arenas", currentRoomId, "players", victim.id), {
+                        status: "DEAD",
+                        eliminatedBy: "CAPITOL",
+                        eliminatedByName: `Last Person Scan (${targetId})`,
+                        curseUntil: null,
+                        curseDeadline: 0,
+                        sirenUntil: 0
+                    });
+                    await addDoc(collection(db, "arenas", currentRoomId, "logs"), {
+                        type: "ELIMINATION",
+                        message: `${victim.name} (${victim.district || "District 12"}) eliminated — Last Person Scan at ${targetId}`,
+                        timestamp: timeStr,
+                        createdAtMs: nowMs,
+                        createdAt: serverTimestamp()
+                    });
+                }
+                await addDoc(collection(db, "arenas", currentRoomId, "logs"), {
+                    type: "CHECKPOINT",
+                    message: `LAST PERSON SCAN CONCLUDED at ${targetId}: ${toEliminate.length > 0 ? `${toEliminate.map(v => v.name).join(", ")} eliminated` : "Condition satisfied with zero additional eliminations"}`,
+                    timestamp: timeStr,
+                    createdAtMs: nowMs,
+                    createdAt: serverTimestamp()
+                });
+                await addDoc(collection(db, "arenas", currentRoomId, "announcements"), {
+                    title: `⚡ ${targetId} RACE CONCLUDED`,
+                    message: toEliminate.length > 0
+                        ? `SAFE QUOTA REACHED! ${toEliminate.map(v => v.name).join(", ")} finished last and have been eliminated.`
+                        : `CHECKPOINT RACE SATISFIED! All remaining survivors are safe.`,
+                    type: "STANDARD",
+                    targetType: "ALL",
+                    recipients: [],
+                    cleared: false,
+                    timestamp: timeStr,
+                    createdAtMs: nowMs,
+                    createdAt: serverTimestamp()
+                });
+            } else {
+                saveSandboxRoom((store) => {
+                    Object.assign(store.arenaDoc, arenaUpdates);
+                    toEliminate.forEach(victim => {
+                        const target = store.players.find(pl => pl.id === victim.id);
+                        if (target) {
+                            target.status = "DEAD";
+                            target.eliminatedBy = "CAPITOL";
+                            target.eliminatedByName = `Last Person Scan (${targetId})`;
+                            target.curseUntil = null;
+                            target.curseDeadline = 0;
+                            target.sirenUntil = 0;
+                        }
+                        store.logs.unshift({
+                            type: "ELIMINATION",
+                            message: `${victim.name} (${victim.district || "District 12"}) eliminated — Last Person Scan at ${targetId}`,
+                            timestamp: timeStr,
+                            createdAtMs: nowMs
+                        });
+                    });
+                    store.logs.unshift({
+                        type: "CHECKPOINT",
+                        message: `LAST PERSON SCAN CONCLUDED at ${targetId}: ${toEliminate.length > 0 ? `${toEliminate.map(v => v.name).join(", ")} eliminated` : "Condition satisfied with zero additional eliminations"}`,
+                        timestamp: timeStr,
+                        createdAtMs: nowMs
+                    });
+                    store.announcements.unshift({
+                        docId: `LPS-END-${nowMs}`,
+                        title: `⚡ ${targetId} RACE CONCLUDED`,
+                        message: toEliminate.length > 0
+                            ? `SAFE QUOTA REACHED! ${toEliminate.map(v => v.name).join(", ")} finished last and have been eliminated.`
+                            : `CHECKPOINT RACE SATISFIED! All remaining survivors are safe.`,
+                        type: "STANDARD",
+                        targetType: "ALL",
+                        recipients: [],
+                        cleared: false,
+                        timestamp: timeStr,
+                        createdAtMs: nowMs
+                    });
+                });
+            }
+
+            if (toEliminate.length > 0) {
+                showToast(`Last Person Scan complete! ${toEliminate.length} eliminated.`, "crimson");
+                await checkAutoVictorAfterManualKill(toEliminate[toEliminate.length - 1].id);
+            } else {
+                showToast(`Last Person Scan satisfied! Survivors safe.`, "emerald");
+            }
+        }
+
+        // =====================================================================
+        // 11. MASTER UI RENDERER (SUMMARY, ROSTER, PRINTABLES, SELECTORS)
         // =====================================================================
         function renderAll() {
             const now = Date.now();
@@ -2048,13 +3116,13 @@
                 mintBtn.classList.add("opacity-50", "cursor-not-allowed");
             }
 
-            // Override Buttons (Manual Kill, Ceasefire, Sonar)
+            // Override Buttons (Manual Kill, Ceasefire, Sonar, Rounds)
             updateOverrideButtonsUI();
 
-            // Roster Table
+            // Roster Table (Including Exact Scanned Checkpoints Telemetry)
             const tbody = document.getElementById("roster-table-body");
             if (playersList.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-zinc-500 italic">No tributes registered yet.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-zinc-500 italic">No tributes registered yet.</td></tr>`;
             } else {
                 tbody.innerHTML = playersList.map(p => {
                     const isAlive = p.status === "ALIVE";
@@ -2070,6 +3138,24 @@
                     if (Number(p.weaponJamUntil || 0) > now) activeTags.push("🔒 JAMMED");
                     if (Math.max(Number(p.curseUntil || 0), Number(p.curseDeadline || 0)) > now) activeTags.push("💀 CURSED");
 
+                    const scannedArr = Array.isArray(p.scannedCheckpoints) ? p.scannedCheckpoints : [];
+                    const roundSafe = arenaDoc.checkpointRoundActive && arenaDoc.checkpointRoundId && p.checkpointRoundId === arenaDoc.checkpointRoundId;
+                    let chkTelemetryHtml = `<span class="font-mono text-[10px] text-zinc-600">—</span>`;
+                    if (checkpointsList.length > 0 || scannedArr.length > 0) {
+                        const allIds = checkpointsList.length > 0
+                            ? checkpointsList.map(c => c.id)
+                            : scannedArr;
+                        chkTelemetryHtml = `
+                            <div class="flex flex-wrap gap-1 max-w-[180px]">
+                                ${allIds.map(cid => {
+                                    const done = scannedArr.includes(cid);
+                                    return `<span class="px-1.5 py-0.5 rounded font-mono text-[9px] font-bold border ${done ? "bg-emerald/20 border-emerald/50 text-emerald" : "bg-zinc-900 border-edge text-zinc-500"}">${escapeHtml(cid.replace("CHK-", "C"))}</span>`;
+                                }).join("")}
+                                ${roundSafe ? `<span class="px-1.5 py-0.5 rounded font-mono text-[9px] font-bold bg-gold/20 border border-gold/50 text-gold">SAFE</span>` : ""}
+                            </div>
+                        `;
+                    }
+
                     return `
                         <tr class="hover:bg-obsidian/50 transition">
                             <td class="py-3 px-3">
@@ -2084,6 +3170,7 @@
                                 </span>
                                 ${activeTags.length ? `<div class="flex flex-wrap gap-1 mt-1 font-mono text-[9px] text-cyan">${activeTags.map(t => `<span class="px-1.5 py-0.2 rounded bg-cyan/10 border border-cyan/30">${t}</span>`).join("")}</div>` : ""}
                             </td>
+                            <td class="py-3 px-3">${chkTelemetryHtml}</td>
                             <td class="py-3 px-3 font-mono font-bold text-white">${p.kills || 0}</td>
                             <td class="py-3 px-3">
                                 ${p.boundDeviceId
@@ -2120,7 +3207,6 @@
                             <h4 class="font-display text-base font-bold text-white uppercase truncate">${escapeHtml(p.name)}</h4>
                             <div id="qr-player-${p.id}" class="qr-box bg-white p-2 rounded-xl inline-block"></div>
                             <div class="print-meta-text font-mono text-xs font-bold text-zinc-300">${escapeHtml(p.id)}</div>
-                            <!-- Crisp high-contrast print style (black text on white/light gray box with dark border) -->
                             <div class="print-key-box mt-1.5 px-2.5 py-1 rounded border-2 border-black bg-zinc-100 text-black font-mono text-xs font-extrabold tracking-widest">
                               KEY: ${p.secret}
                             </div>
@@ -2197,6 +3283,9 @@
                 });
             }
 
+            // Tab 5: Checkpoints Controls, Station List & Printable Cards
+            renderCheckpointsWorkspace(qrPixelSize);
+
             // Update Dropdowns & Specific Recipients Checkboxes
             const prevIntel = document.getElementById("select-intel-tribute").value;
             const prevMh = document.getElementById("select-manhunt-target").value;
@@ -2226,8 +3315,113 @@
             renderLogs();
         }
 
+        function renderCheckpointsWorkspace(qrPixelSize) {
+            const masterBtn = document.getElementById("btn-toggle-checkpoints");
+            const masterHint = document.getElementById("checkpoint-master-hint");
+            if (masterBtn) {
+                if (arenaDoc.checkpointsEnabled) {
+                    masterBtn.textContent = "CHECKPOINT SCAN: ON";
+                    masterBtn.className = "px-5 py-3 rounded-2xl bg-emerald/20 border-2 border-emerald font-mono text-xs font-bold text-emerald uppercase transition";
+                    masterHint.textContent = "Checkpoint Scan is LIVE. Tributes can scan CHK QR codes using their main camera scanner.";
+                } else {
+                    masterBtn.textContent = "CHECKPOINT SCAN: OFF";
+                    masterBtn.className = "px-5 py-3 rounded-2xl bg-obsidian border-2 border-edge font-mono text-xs font-bold text-zinc-400 uppercase transition";
+                    masterHint.textContent = "Checkpoint Scan is currently OFF. Early accidental scans by tributes are rejected and never logged until you activate it.";
+                }
+            }
+
+            // Highlight active routing mode button & show its config sub-panel
+            const activeMode = arenaDoc.checkpointMode || "RANDOM";
+            ["RANDOM", "SEQUENTIAL", "GAMEMAKER_ORDER", "LAST_PERSON"].forEach(m => {
+                const btn = document.getElementById(`btn-chk-mode-${m}`);
+                const cfg = document.getElementById(`chk-config-${m}`);
+                if (btn) {
+                    if (m === activeMode) {
+                        btn.className = "p-3.5 rounded-2xl bg-emerald/15 border-2 border-emerald text-left transition";
+                        btn.querySelector("div").className = "font-display text-xs font-bold text-emerald uppercase";
+                    } else {
+                        btn.className = "p-3.5 rounded-2xl bg-obsidian border-2 border-edge hover:border-zinc-600 text-left transition";
+                        btn.querySelector("div").className = "font-display text-xs font-bold text-white uppercase";
+                    }
+                }
+                if (cfg) {
+                    if (m === activeMode) cfg.classList.remove("hidden");
+                    else cfg.classList.add("hidden");
+                }
+            });
+
+            const quotaInput = document.getElementById("input-chk-quota");
+            if (quotaInput && document.activeElement !== quotaInput) {
+                quotaInput.value = arenaDoc.checkpointQuota || 3;
+            }
+
+            // Station Dropdowns for Gamemaker Order & Last Person Scan
+            const prevGmSt = document.getElementById("select-gm-order-station").value;
+            const prevLpSt = document.getElementById("select-last-person-station").value;
+            const stOptions = `<option value="">Select checkpoint...</option>` + checkpointsList.map(c =>
+                `<option value="${c.id}">${escapeHtml(c.id)} — ${escapeHtml(c.clue)}</option>`
+            ).join("");
+
+            const gmStSel = document.getElementById("select-gm-order-station");
+            gmStSel.innerHTML = stOptions;
+            gmStSel.value = prevGmSt || arenaDoc.checkpointTargetId || "";
+
+            const lpStSel = document.getElementById("select-last-person-station");
+            lpStSel.innerHTML = stOptions;
+            lpStSel.value = prevLpSt || arenaDoc.checkpointTargetId || "";
+
+            // Minted Stations Mini List
+            document.getElementById("checkpoint-station-count").textContent = `${checkpointsList.length} STATION${checkpointsList.length === 1 ? "" : "S"}`;
+            const stListEl = document.getElementById("checkpoints-station-list");
+            if (checkpointsList.length === 0) {
+                stListEl.innerHTML = `<p class="text-xs text-zinc-500 italic py-3">No checkpoint stations minted yet.</p>`;
+            } else {
+                stListEl.innerHTML = checkpointsList.map(c => {
+                    const verifiedCount = playersList.filter(p => Array.isArray(p.scannedCheckpoints) && p.scannedCheckpoints.includes(c.id)).length;
+                    return `
+                        <div class="p-2.5 rounded-xl bg-obsidian border border-edge flex items-center justify-between gap-2">
+                            <div class="min-w-0">
+                                <span class="font-mono text-xs font-bold text-emerald">${escapeHtml(c.id)}</span>
+                                <span class="text-xs text-zinc-300 ml-2 truncate">${escapeHtml(c.clue)}</span>
+                            </div>
+                            <span class="font-mono text-[10px] text-zinc-400 shrink-0">${verifiedCount} SCANS</span>
+                        </div>
+                    `;
+                }).join("");
+            }
+
+            // Printable Checkpoint QR Cards
+            const chkGrid = document.getElementById("printable-checkpoints-grid");
+            if (checkpointsList.length === 0) {
+                chkGrid.innerHTML = `<p class="col-span-full text-xs text-zinc-500 italic text-center py-6">Mint Checkpoint Beacons above to generate printable QR cards.</p>`;
+            } else {
+                chkGrid.innerHTML = checkpointsList.map(c => `
+                    <div class="print-card bg-obsidian border border-emerald/50 rounded-2xl p-4 text-center space-y-2">
+                        <div class="print-meta-text font-mono text-[9px] font-bold uppercase tracking-widest text-emerald">${escapeHtml(currentRoomId)} // CHECKPOINT BEACON</div>
+                        <h4 class="font-display text-base font-bold text-white uppercase">${escapeHtml(c.id)}</h4>
+                        <div id="qr-chk-${c.id}" class="qr-box bg-white p-2 rounded-xl inline-block"></div>
+                        <div class="print-meta-text font-mono text-xs font-bold text-zinc-300">${escapeHtml(c.clue)}</div>
+                        <p class="print-meta-text font-mono text-[9px] text-zinc-400">SCAN WITH TRIBUTE HUD</p>
+                    </div>
+                `).join("");
+
+                checkpointsList.forEach(c => {
+                    const el = document.getElementById(`qr-chk-${c.id}`);
+                    if (el && typeof QRCode !== "undefined") {
+                        el.innerHTML = "";
+                        new QRCode(el, {
+                            text: `CHK|${currentRoomId}|${c.id}|${c.secret}`,
+                            width: qrPixelSize,
+                            height: qrPixelSize,
+                            correctLevel: QRCode.CorrectLevel.M
+                        });
+                    }
+                });
+            }
+        }
+
         // =====================================================================
-        // 11. HELPERS (CLIPBOARD, TOAST, SANITIZER)
+        // 12. HELPERS (CLIPBOARD, TOAST, SANITIZER)
         // =====================================================================
         function copyTextToClipboard(text) {
             const ta = document.createElement("textarea");
