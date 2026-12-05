@@ -98,7 +98,7 @@
 
             /* Strip outer container padding, margins, and solid borders so ONLY dashed card cut-lines print */
             main,
-            section:not(.hidden),
+            section:not(.hidden):not(.no-print),
             .print-sheet-wrapper {
                 display: block !important;
                 width: 100% !important;
