@@ -1145,6 +1145,10 @@
 
         let pendingConfirmCallback = null;
         let resolvedRoundLock = "";
+        let isBatchEliminating = false;
+        let prevPlayerStatusMap = new Map();
+        const resolvedCurseSet = new Set();
+        let autoVictorCrowned = false;
 
         const PRINT_LAYOUT_PRESETS = {
             "1_A4": { cols: 1, qrSize: 340, cardMinH: "276mm", titleSize: "2rem", metaSize: "1rem", keySize: "1.35rem" },
@@ -1290,6 +1294,10 @@
             currentRoomId = roomInput;
             localStorage.setItem("gm_last_room", currentRoomId);
 
+            prevPlayerStatusMap.clear();
+            resolvedCurseSet.clear();
+            autoVictorCrowned = false;
+
             if (unsubArena) { unsubArena(); unsubArena = null; }
             if (unsubPlayers) { unsubPlayers(); unsubPlayers = null; }
             if (unsubDrops) { unsubDrops(); unsubDrops = null; }
@@ -1356,12 +1364,47 @@
                 });
 
                 const pQ = query(collection(db, "arenas", currentRoomId, "players"), orderBy("createdOrder", "asc"));
-                unsubPlayers = onSnapshot(pQ, (colSnap) => {
+                unsubPlayers = onSnapshot(pQ, async (colSnap) => {
                     const arr = [];
                     colSnap.forEach(d => arr.push({ id: d.id, ...d.data() }));
+
+                    for (const p of arr) {
+                        const prevStatus = prevPlayerStatusMap.get(p.id);
+                        if (prevStatus === "ALIVE" && p.status === "DEAD") {
+                            const hasCurseFields =
+                                p.eliminatedBy === "CURSE" ||
+                                Math.max(Number(p.curseUntil || 0), Number(p.curseDeadline || 0)) > 0;
+
+                            if (hasCurseFields && !resolvedCurseSet.has(p.id) && p.eliminatedBy !== "CAPITOL") {
+                                resolvedCurseSet.add(p.id);
+                                const nowMs = Date.now();
+                                const timeStr = new Date(nowMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+                                await updateDoc(doc(db, "arenas", currentRoomId, "players", p.id), {
+                                    eliminatedBy: "CAPITOL",
+                                    eliminatedByName: "4-Min Countdown Curse",
+                                    curseUntil: null,
+                                    curseDeadline: 0,
+                                    sirenUntil: 0
+                                });
+                                await addDoc(collection(db, "arenas", currentRoomId, "logs"), {
+                                    type: "ELIMINATION",
+                                    message: `${p.name} (${p.district || "District 12"}) eliminated — 4-Min Countdown Curse expired`,
+                                    timestamp: timeStr,
+                                    createdAtMs: nowMs,
+                                    createdAt: serverTimestamp()
+                                });
+                            }
+                        }
+                        if (p.status === "ALIVE") {
+                            resolvedCurseSet.delete(p.id);
+                        }
+                        prevPlayerStatusMap.set(p.id, p.status);
+                    }
+
                     playersList = arr;
                     renderAll();
-                    evaluateLastPersonScanRound();
+                    await evaluateLastPersonScanRound();
+                    await checkAutoVictorUniversal();
                 });
 
                 const dQ = query(collection(db, "arenas", currentRoomId, "supplyDrops"), orderBy("createdOrder", "desc"));
@@ -1591,6 +1634,10 @@
         async function executeResetArena() {
             const cap = Math.max(2, Math.min(200, parseInt(document.getElementById("input-max-tributes").value, 10) || 24));
             resolvedRoundLock = "";
+            prevPlayerStatusMap.clear();
+            resolvedCurseSet.clear();
+            autoVictorCrowned = false;
+
             if (isLiveFirebase && db) {
                 for (const sub of ["players", "supplyDrops", "checkpoints", "announcements", "logs"]) {
                     const snap = await getDocs(collection(db, "arenas", currentRoomId, sub));
@@ -1939,7 +1986,57 @@
             updateOverrideButtonsUI();
 
             const now = Date.now();
-            // Auto-resolve GAMEMAKER_ORDER countdown expiry
+
+            // 1. Authoritative 4-Minute Countdown Curse enforcement
+            if (arenaDoc.status === "GAME_ACTIVE") {
+                for (const p of playersList) {
+                    if (p.status !== "ALIVE" || resolvedCurseSet.has(p.id)) continue;
+                    const curseDeadline = Math.max(Number(p.curseUntil || 0), Number(p.curseDeadline || 0));
+                    if (curseDeadline > 0 && now >= curseDeadline) {
+                        resolvedCurseSet.add(p.id);
+                        const timeStr = new Date(now).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+
+                        if (isLiveFirebase && db) {
+                            await updateDoc(doc(db, "arenas", currentRoomId, "players", p.id), {
+                                status: "DEAD",
+                                eliminatedBy: "CAPITOL",
+                                eliminatedByName: "4-Min Countdown Curse",
+                                curseUntil: null,
+                                curseDeadline: 0,
+                                sirenUntil: 0
+                            });
+                            await addDoc(collection(db, "arenas", currentRoomId, "logs"), {
+                                type: "ELIMINATION",
+                                message: `${p.name} (${p.district || "District 12"}) eliminated — 4-Min Countdown Curse expired`,
+                                timestamp: timeStr,
+                                createdAtMs: now,
+                                createdAt: serverTimestamp()
+                            });
+                        } else {
+                            saveSandboxRoom((store) => {
+                                const target = store.players.find(pl => pl.id === p.id);
+                                if (target) {
+                                    target.status = "DEAD";
+                                    target.eliminatedBy = "CAPITOL";
+                                    target.eliminatedByName = "4-Min Countdown Curse";
+                                    target.curseUntil = null;
+                                    target.curseDeadline = 0;
+                                    target.sirenUntil = 0;
+                                }
+                                store.logs.unshift({
+                                    type: "ELIMINATION",
+                                    message: `${p.name} (${p.district || "District 12"}) eliminated — 4-Min Countdown Curse expired`,
+                                    timestamp: timeStr,
+                                    createdAtMs: now
+                                });
+                            });
+                        }
+                        showToast(`💀 ${p.name} eliminated by 4-Min Countdown Curse!`, "crimson");
+                    }
+                }
+            }
+
+            // 2. Auto-resolve GAMEMAKER_ORDER countdown expiry
             if (
                 arenaDoc.checkpointsEnabled &&
                 arenaDoc.checkpointMode === "GAMEMAKER_ORDER" &&
@@ -1949,6 +2046,9 @@
             ) {
                 await resolveGamemakerOrderTimeout();
             }
+
+            // 3. Universal last-tribute-standing check
+            await checkAutoVictorUniversal();
         }
 
         function updateOverrideButtonsUI() {
@@ -2106,9 +2206,168 @@
         };
 
         async function checkAutoVictorAfterManualKill(justKilledId) {
-            if (arenaDoc.status !== "GAME_ACTIVE") return;
+            if (arenaDoc.status !== "GAME_ACTIVE" || autoVictorCrowned) return;
             const remaining = playersList.filter(p => p.status === "ALIVE" && p.id !== justKilledId);
             if (remaining.length === 1) {
+                autoVictorCrowned = true;
+                const victor = remaining[0];
+                const nowMs = Date.now();
+                const timeStr = new Date(nowMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+                const districtTag = victor.district ? ` of ${victor.district}` : "";
+
+                if (isLiveFirebase && db) {
+                    await updateDoc(doc(db, "arenas", currentRoomId), {
+                        status: "ENDED",
+                        allowManualKill: false,
+                        ceasefireUntilMs: 0,
+                        sonarUntilMs: 0,
+                        checkpointRoundActive: false,
+                        checkpointDeadlineMs: 0,
+                        winnerId: victor.id,
+                        winnerName: victor.name,
+                        updatedAt: serverTimestamp()
+                    });
+                    await setDoc(doc(db, "arenas", currentRoomId, "announcements", "GAME_ENDED_VICTORY"), {
+                        title: "THE GAMES HAVE ENDED",
+                        message: `VICTOR CROWNED: ${victor.name}${districtTag} is the last tribute standing!`,
+                        type: "VICTORY",
+                        targetType: "ALL",
+                        recipients: [],
+                        cleared: false,
+                        timestamp: timeStr,
+                        createdAtMs: nowMs,
+                        createdAt: serverTimestamp()
+                    });
+                    await addDoc(collection(db, "arenas", currentRoomId, "logs"), {
+                        type: "VICTOR",
+                        message: `VICTOR CROWNED: ${victor.name}${districtTag} is the last tribute standing!`,
+                        timestamp: timeStr,
+                        createdAtMs: nowMs,
+                        createdAt: serverTimestamp()
+                    });
+                } else {
+                    saveSandboxRoom((store) => {
+                        store.arenaDoc.status = "ENDED";
+                        store.arenaDoc.allowManualKill = false;
+                        store.arenaDoc.ceasefireUntilMs = 0;
+                        store.arenaDoc.sonarUntilMs = 0;
+                        store.arenaDoc.checkpointRoundActive = false;
+                        store.arenaDoc.checkpointDeadlineMs = 0;
+                        store.arenaDoc.winnerId = victor.id;
+                        store.arenaDoc.winnerName = victor.name;
+                        store.announcements.unshift({
+                            docId: "GAME_ENDED_VICTORY",
+                            title: "THE GAMES HAVE ENDED",
+                            message: `VICTOR CROWNED: ${victor.name}${districtTag} is the last tribute standing!`,
+                            type: "VICTORY",
+                            targetType: "ALL",
+                            recipients: [],
+                            cleared: false,
+                            timestamp: timeStr,
+                            createdAtMs: nowMs
+                        });
+                        store.logs.unshift({
+                            type: "VICTOR",
+                            message: `VICTOR CROWNED: ${victor.name}${districtTag} is the last tribute standing!`,
+                            timestamp: timeStr,
+                            createdAtMs: nowMs
+                        });
+                    });
+                }
+                showToast(`VICTOR CROWNED: ${victor.name}!`, "gold");
+            }
+        }
+
+        async function declareNoVictorEnding(reasonText) {
+            const nowMs = Date.now();
+            const timeStr = new Date(nowMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+            const customMessage = `NO VICTOR — ${reasonText} The Arena claims all; no tribute survives to claim the crown.`;
+
+            if (isLiveFirebase && db) {
+                await updateDoc(doc(db, "arenas", currentRoomId), {
+                    status: "ENDED",
+                    allowManualKill: false,
+                    ceasefireUntilMs: 0,
+                    sonarUntilMs: 0,
+                    checkpointRoundActive: false,
+                    checkpointDeadlineMs: 0,
+                    winnerId: null,
+                    winnerName: "NO VICTOR",
+                    updatedAt: serverTimestamp()
+                });
+                await setDoc(doc(db, "arenas", currentRoomId, "announcements", "GAME_ENDED_VICTORY"), {
+                    title: "THE GAMES HAVE ENDED — NO VICTOR",
+                    message: customMessage,
+                    type: "VICTORY",
+                    targetType: "ALL",
+                    recipients: [],
+                    cleared: false,
+                    timestamp: timeStr,
+                    createdAtMs: nowMs,
+                    createdAt: serverTimestamp()
+                });
+                await addDoc(collection(db, "arenas", currentRoomId, "logs"), {
+                    type: "NO VICTOR",
+                    message: customMessage,
+                    timestamp: timeStr,
+                    createdAtMs: nowMs,
+                    createdAt: serverTimestamp()
+                });
+            } else {
+                saveSandboxRoom((store) => {
+                    store.arenaDoc.status = "ENDED";
+                    store.arenaDoc.allowManualKill = false;
+                    store.arenaDoc.ceasefireUntilMs = 0;
+                    store.arenaDoc.sonarUntilMs = 0;
+                    store.arenaDoc.checkpointRoundActive = false;
+                    store.arenaDoc.checkpointDeadlineMs = 0;
+                    store.arenaDoc.winnerId = null;
+                    store.arenaDoc.winnerName = "NO VICTOR";
+                    store.announcements.unshift({
+                        docId: "GAME_ENDED_VICTORY",
+                        title: "THE GAMES HAVE ENDED — NO VICTOR",
+                        message: customMessage,
+                        type: "VICTORY",
+                        targetType: "ALL",
+                        recipients: [],
+                        cleared: false,
+                        timestamp: timeStr,
+                        createdAtMs: nowMs
+                    });
+                    store.logs.unshift({
+                        type: "NO VICTOR",
+                        message: customMessage,
+                        timestamp: timeStr,
+                        createdAtMs: nowMs
+                    });
+                });
+            }
+
+            showToast("THE GAMES HAVE ENDED — NO VICTOR!", "crimson");
+        }
+
+        async function checkAutoVictorUniversal() {
+            if (isBatchEliminating) return;
+            if (arenaDoc.status !== "GAME_ACTIVE") {
+                if (arenaDoc.status === "REGISTRATION_OPEN") autoVictorCrowned = false;
+                return;
+            }
+            if (playersList.length < 2) return;
+
+            const remaining = playersList.filter(p => p.status === "ALIVE");
+            if (remaining.length > 1) {
+                autoVictorCrowned = false;
+                return;
+            }
+
+            if (remaining.length === 0 && !autoVictorCrowned) {
+                autoVictorCrowned = true;
+                await declareNoVictorEnding("All remaining tributes were eliminated simultaneously.");
+                return;
+            }
+
+            if (remaining.length === 1 && !autoVictorCrowned) {
+                autoVictorCrowned = true;
                 const victor = remaining[0];
                 const nowMs = Date.now();
                 const timeStr = new Date(nowMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
@@ -2578,14 +2837,27 @@
             }
 
             container.innerHTML = logsList.map(l => {
+                const rawMsg = l.message || "";
+                const isLegacyVictory = l.type === "SYSTEM" && /^VICTORY:\s*/i.test(rawMsg);
                 const isKill = l.type === "ELIMINATION";
-                const isDrop = l.type === "SUPPLY_DROP";
+                const isNoVictor = l.type === "NO VICTOR";
+                const isDrop = l.type === "SUPPLY_DROP" || l.type === "SUPPLY DROP";
                 const isChk = l.type === "CHECKPOINT";
                 const isBroadcast = l.type === "BROADCAST";
-                const isVictor = l.type === "VICTOR";
+                const isVictor = l.type === "VICTOR" || isLegacyVictory;
 
-                const borderClass = isKill
-                    ? "border-crimson/50"
+                const displayType = isVictor
+                    ? "VICTOR"
+                    : isDrop
+                    ? "SUPPLY DROP"
+                    : (l.type || "SYSTEM");
+
+                const displayMsg = isLegacyVictory
+                    ? rawMsg.replace(/^VICTORY:\s*/i, "VICTOR CROWNED: ")
+                    : rawMsg;
+
+                const borderClass = (isKill || isNoVictor)
+                    ? "border-crimson/60"
                     : isDrop
                     ? "border-cyan/40"
                     : isChk
@@ -2596,7 +2868,9 @@
                     ? "border-gold/60"
                     : "border-edge";
 
-                const badgeClass = isKill
+                const badgeClass = isNoVictor
+                    ? "bg-crimson text-white"
+                    : isKill
                     ? "bg-crimson/20 text-crimson"
                     : isDrop
                     ? "bg-cyan/20 text-cyan"
@@ -2608,7 +2882,9 @@
                     ? "bg-gold/20 text-gold"
                     : "bg-zinc-800 text-zinc-300";
 
-                const textClass = isKill
+                const textClass = isNoVictor
+                    ? "text-amber-200"
+                    : isKill
                     ? "text-red-200"
                     : isBroadcast
                     ? "text-purple-200"
@@ -2620,9 +2896,9 @@
                     <div class="p-3 rounded-2xl bg-obsidian border ${borderClass} flex items-start justify-between gap-3">
                         <div class="flex items-start gap-2.5 min-w-0 flex-1">
                             <span class="px-2 py-0.5 mt-0.5 rounded font-mono text-[9px] font-bold uppercase shrink-0 ${badgeClass}">
-                                ${escapeHtml(l.type || "SYSTEM")}
+                                ${escapeHtml(displayType)}
                             </span>
-                            <p class="text-xs font-semibold ${textClass} break-words whitespace-pre-wrap leading-relaxed">${escapeHtml(l.message || "")}</p>
+                            <p class="text-xs font-semibold ${textClass} break-words whitespace-pre-wrap leading-relaxed">${escapeHtml(displayMsg)}</p>
                         </div>
                         <span class="font-mono text-[10px] text-zinc-500 shrink-0">${escapeHtml(l.timestamp || "")}</span>
                     </div>
@@ -3012,72 +3288,47 @@
             const roundId = arenaDoc.checkpointRoundId;
             if (!roundId || resolvedRoundLock === roundId) return;
             resolvedRoundLock = roundId;
+            isBatchEliminating = true;
 
-            const nowMs = Date.now();
-            const timeStr = new Date(nowMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-            const targetId = arenaDoc.checkpointTargetId;
-            const lateTributes = playersList.filter(p => p.status === "ALIVE" && p.checkpointRoundId !== roundId);
+            try {
+                const nowMs = Date.now();
+                const timeStr = new Date(nowMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+                const targetId = arenaDoc.checkpointTargetId;
 
-            const arenaUpdates = {
-                checkpointRoundActive: false,
-                checkpointDeadlineMs: 0,
-                updatedAt: serverTimestamp()
-            };
+                const aliveBeforeTimeout = playersList.filter(p => p.status === "ALIVE");
+                const lateTributes = aliveBeforeTimeout.filter(p => p.checkpointRoundId !== roundId);
+                const survivorsAfterTimeout = aliveBeforeTimeout.filter(p => p.checkpointRoundId === roundId);
 
-            if (isLiveFirebase && db) {
-                await updateDoc(doc(db, "arenas", currentRoomId), arenaUpdates);
-                for (const victim of lateTributes) {
-                    await updateDoc(doc(db, "arenas", currentRoomId, "players", victim.id), {
-                        status: "DEAD",
-                        eliminatedBy: "CAPITOL",
-                        eliminatedByName: `Missed ${targetId} Deadline`,
-                        curseUntil: null,
-                        curseDeadline: 0,
-                        sirenUntil: 0
-                    });
-                    await addDoc(collection(db, "arenas", currentRoomId, "logs"), {
-                        type: "ELIMINATION",
-                        message: `${victim.name} (${victim.district || "District 12"}) eliminated — failed to scan ${targetId} in time`,
-                        timestamp: timeStr,
-                        createdAtMs: nowMs,
-                        createdAt: serverTimestamp()
-                    });
-                }
-                await addDoc(collection(db, "arenas", currentRoomId, "announcements"), {
-                    title: `⏱️ ${targetId} DEADLINE EXPIRED`,
-                    message: lateTributes.length > 0
-                        ? `TIME EXPIRED! ${lateTributes.map(v => v.name).join(", ")} failed to scan ${targetId} and have been eliminated.`
-                        : `TIME EXPIRED! All surviving tributes reached ${targetId} in time.`,
-                    type: "STANDARD",
-                    targetType: "ALL",
-                    recipients: [],
-                    cleared: false,
-                    timestamp: timeStr,
-                    createdAtMs: nowMs,
-                    createdAt: serverTimestamp()
-                });
-            } else {
-                saveSandboxRoom((store) => {
-                    Object.assign(store.arenaDoc, arenaUpdates);
-                    lateTributes.forEach(victim => {
-                        const target = store.players.find(pl => pl.id === victim.id);
-                        if (target) {
-                            target.status = "DEAD";
-                            target.eliminatedBy = "CAPITOL";
-                            target.eliminatedByName = `Missed ${targetId} Deadline`;
-                            target.curseUntil = null;
-                            target.curseDeadline = 0;
-                            target.sirenUntil = 0;
-                        }
-                        store.logs.unshift({
-                            type: "ELIMINATION",
-                            message: `${victim.name} (${victim.district || "District 12"}) eliminated — failed to scan ${targetId} in time`,
-                            timestamp: timeStr,
-                            createdAtMs: nowMs
-                        });
-                    });
-                    store.announcements.unshift({
-                        docId: `GMO-END-${nowMs}`,
+                const arenaUpdates = {
+                    checkpointRoundActive: false,
+                    checkpointDeadlineMs: 0,
+                    updatedAt: serverTimestamp()
+                };
+
+                if (isLiveFirebase && db) {
+                    await updateDoc(doc(db, "arenas", currentRoomId), arenaUpdates);
+
+                    if (lateTributes.length > 0) {
+                        await Promise.all(lateTributes.flatMap(victim => [
+                            updateDoc(doc(db, "arenas", currentRoomId, "players", victim.id), {
+                                status: "DEAD",
+                                eliminatedBy: "CAPITOL",
+                                eliminatedByName: `Missed ${targetId} Deadline`,
+                                curseUntil: null,
+                                curseDeadline: 0,
+                                sirenUntil: 0
+                            }),
+                            addDoc(collection(db, "arenas", currentRoomId, "logs"), {
+                                type: "ELIMINATION",
+                                message: `${victim.name} (${victim.district || "District 12"}) eliminated — failed to scan ${targetId} in time`,
+                                timestamp: timeStr,
+                                createdAtMs: nowMs,
+                                createdAt: serverTimestamp()
+                            })
+                        ]));
+                    }
+
+                    await addDoc(collection(db, "arenas", currentRoomId, "announcements"), {
                         title: `⏱️ ${targetId} DEADLINE EXPIRED`,
                         message: lateTributes.length > 0
                             ? `TIME EXPIRED! ${lateTributes.map(v => v.name).join(", ")} failed to scan ${targetId} and have been eliminated.`
@@ -3087,16 +3338,61 @@
                         recipients: [],
                         cleared: false,
                         timestamp: timeStr,
-                        createdAtMs: nowMs
+                        createdAtMs: nowMs,
+                        createdAt: serverTimestamp()
                     });
-                });
-            }
+                } else {
+                    saveSandboxRoom((store) => {
+                        Object.assign(store.arenaDoc, arenaUpdates);
+                        lateTributes.forEach(victim => {
+                            const target = store.players.find(pl => pl.id === victim.id);
+                            if (target) {
+                                target.status = "DEAD";
+                                target.eliminatedBy = "CAPITOL";
+                                target.eliminatedByName = `Missed ${targetId} Deadline`;
+                                target.curseUntil = null;
+                                target.curseDeadline = 0;
+                                target.sirenUntil = 0;
+                            }
+                            store.logs.unshift({
+                                type: "ELIMINATION",
+                                message: `${victim.name} (${victim.district || "District 12"}) eliminated — failed to scan ${targetId} in time`,
+                                timestamp: timeStr,
+                                createdAtMs: nowMs
+                            });
+                        });
+                        store.announcements.unshift({
+                            docId: `GMO-END-${nowMs}`,
+                            title: `⏱️ ${targetId} DEADLINE EXPIRED`,
+                            message: lateTributes.length > 0
+                                ? `TIME EXPIRED! ${lateTributes.map(v => v.name).join(", ")} failed to scan ${targetId} and have been eliminated.`
+                                : `TIME EXPIRED! All surviving tributes reached ${targetId} in time.`,
+                            type: "STANDARD",
+                            targetType: "ALL",
+                            recipients: [],
+                            cleared: false,
+                            timestamp: timeStr,
+                            createdAtMs: nowMs
+                        });
+                    });
+                }
 
-            if (lateTributes.length > 0) {
-                showToast(`Time expired! ${lateTributes.length} late tribute(s) eliminated.`, "crimson");
-                await checkAutoVictorAfterManualKill(lateTributes[lateTributes.length - 1].id);
-            } else {
-                showToast(`Deadline expired — all alive tributes scanned ${targetId}!`, "emerald");
+                // Decide post-timeout match outcome deterministically
+                if (arenaDoc.status === "GAME_ACTIVE" && aliveBeforeTimeout.length > 0) {
+                    if (survivorsAfterTimeout.length === 0) {
+                        autoVictorCrowned = true;
+                        await declareNoVictorEnding(`All remaining tributes failed to scan ${targetId} before the timer expired.`);
+                    } else if (survivorsAfterTimeout.length === 1 && !autoVictorCrowned) {
+                        isBatchEliminating = false;
+                        await checkAutoVictorUniversal();
+                    } else if (lateTributes.length > 0) {
+                        showToast(`Time expired! ${lateTributes.length} late tribute(s) eliminated.`, "crimson");
+                    } else {
+                        showToast(`Deadline expired — all alive tributes scanned ${targetId}!`, "emerald");
+                    }
+                }
+            } finally {
+                isBatchEliminating = false;
             }
         }
 
