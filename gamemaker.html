@@ -189,6 +189,43 @@
 </head>
 <body class="bg-tactical-grid min-h-screen flex flex-col font-sans antialiased selection:bg-gold/30 selection:text-gold">
 
+    <!-- ==================== GAMEMAKER AUTHENTICATION GATE ==================== -->
+    <div id="gm-auth-overlay" class="no-print fixed inset-0 z-50 flex items-center justify-center p-4 bg-obsidian/95 backdrop-blur-md">
+        <div class="max-w-md w-full bg-panel border-2 border-gold/60 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-5">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-gold/15 border border-gold/40 flex items-center justify-center text-gold font-display font-extrabold text-lg shrink-0">
+                    CC
+                </div>
+                <div>
+                    <span class="font-mono text-[10px] font-bold text-gold uppercase tracking-widest">RESTRICTED TERMINAL</span>
+                    <h2 class="font-display text-xl font-bold text-white uppercase">CAPITOL COMMAND LOGIN</h2>
+                </div>
+            </div>
+
+            <p class="text-xs text-zinc-400 leading-relaxed">
+                Sign in with your authorized Gamemaker credentials to unlock Arena telemetry and controls.
+            </p>
+
+            <form id="gm-login-form" onsubmit="submitGamemakerLogin(event)" class="space-y-3.5">
+                <div>
+                    <label for="gm-login-email" class="block font-mono text-[10px] text-zinc-400 uppercase mb-1">Gamemaker Email</label>
+                    <input type="email" id="gm-login-email" required placeholder="gamemaker@arena.com" autocomplete="username" class="w-full px-4 py-3 rounded-2xl bg-obsidian border border-edge text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-gold">
+                </div>
+
+                <div>
+                    <label for="gm-login-password" class="block font-mono text-[10px] text-zinc-400 uppercase mb-1">Clearance Password</label>
+                    <input type="password" id="gm-login-password" required placeholder="••••••••" autocomplete="current-password" class="w-full px-4 py-3 rounded-2xl bg-obsidian border border-edge text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-gold">
+                </div>
+
+                <p id="gm-login-error" class="hidden font-mono text-xs text-crimson bg-crimson/10 border border-crimson/40 rounded-xl px-3 py-2"></p>
+
+                <button type="submit" id="gm-login-submit" class="w-full py-3.5 rounded-2xl bg-gold hover:bg-amber-400 text-obsidian font-display text-sm font-bold tracking-wider uppercase transition shadow-lg shadow-gold/25">
+                    AUTHENTICATE &amp; ENTER CONSOLE
+                </button>
+            </form>
+        </div>
+    </div>
+
     <!-- ==================== TOAST FEEDBACK STACK ==================== -->
     <div id="toast-container" class="no-print fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
 
@@ -256,6 +293,10 @@
 
                 <button type="button" onclick="promptResetArena()" class="px-3.5 py-2 rounded-xl bg-red-950/80 hover:bg-crimson border border-crimson/60 text-red-200 hover:text-white font-mono text-xs font-bold uppercase transition">
                     RESET ARENA
+                </button>
+
+                <button type="button" id="btn-gm-signout" onclick="signOutGamemaker()" class="hidden px-3.5 py-2 rounded-xl bg-panel hover:bg-zinc-800 border border-edge text-zinc-300 hover:text-white font-mono text-xs font-bold uppercase transition">
+                    SIGN OUT
                 </button>
             </div>
         </div>
@@ -1046,6 +1087,12 @@
             limit,
             serverTimestamp
         } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+        import {
+            getAuth,
+            signInWithEmailAndPassword,
+            onAuthStateChanged,
+            signOut
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
         // =====================================================================
         // 1. HARDCODED FIREBASE CONFIG (REPLACE WITH YOUR PROJECT KEYS)
@@ -1063,6 +1110,7 @@
         // 2. APPLICATION STATE & CATALOGS
         // =====================================================================
         let db = null;
+        let auth = null;
         let isLiveFirebase = false;
         let currentRoomId = (localStorage.getItem("gm_last_room") || "ARENA-01").toUpperCase();
 
@@ -1140,19 +1188,74 @@
                 try {
                     const app = initializeApp(firebaseConfig);
                     db = getFirestore(app);
+                    auth = getAuth(app);
                     isLiveFirebase = true;
-                    setSyncBadge("LIVE FIRESTORE", "emerald");
+
+                    onAuthStateChanged(auth, (user) => {
+                        const overlay = document.getElementById("gm-auth-overlay");
+                        const signOutBtn = document.getElementById("btn-gm-signout");
+                        if (user) {
+                            overlay.classList.add("hidden");
+                            signOutBtn.classList.remove("hidden");
+                            setSyncBadge(`LIVE FIRESTORE (${user.email})`, "emerald");
+                            connectOrInitRoom();
+                        } else {
+                            if (unsubArena) { unsubArena(); unsubArena = null; }
+                            if (unsubPlayers) { unsubPlayers(); unsubPlayers = null; }
+                            if (unsubDrops) { unsubDrops(); unsubDrops = null; }
+                            if (unsubLogs) { unsubLogs(); unsubLogs = null; }
+                            if (unsubCheckpoints) { unsubCheckpoints(); unsubCheckpoints = null; }
+                            overlay.classList.remove("hidden");
+                            signOutBtn.classList.add("hidden");
+                            setSyncBadge("LOCKED — LOGIN REQUIRED", "gold");
+                        }
+                    });
                 } catch (err) {
                     console.error("Firebase init failed:", err);
+                    document.getElementById("gm-auth-overlay").classList.add("hidden");
                     enableSandboxFallback();
+                    connectOrInitRoom();
                 }
             } else {
+                document.getElementById("gm-auth-overlay").classList.add("hidden");
                 enableSandboxFallback();
+                connectOrInitRoom();
             }
 
-            connectOrInitRoom();
             setInterval(tickLiveTimersAndRounds, 1000);
         }
+
+        window.submitGamemakerLogin = async function(event) {
+            event.preventDefault();
+            if (!auth) return;
+
+            const email = document.getElementById("gm-login-email").value.trim();
+            const password = document.getElementById("gm-login-password").value;
+            const errBox = document.getElementById("gm-login-error");
+            const submitBtn = document.getElementById("gm-login-submit");
+
+            errBox.classList.add("hidden");
+            submitBtn.disabled = true;
+            submitBtn.textContent = "VERIFYING CLEARANCE...";
+
+            try {
+                await signInWithEmailAndPassword(auth, email, password);
+                document.getElementById("gm-login-password").value = "";
+                showToast("Capitol Command clearance verified.", "emerald");
+            } catch (err) {
+                errBox.textContent = "ACCESS DENIED: Invalid Gamemaker email or password.";
+                errBox.classList.remove("hidden");
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = "AUTHENTICATE & ENTER CONSOLE";
+            }
+        };
+
+        window.signOutGamemaker = async function() {
+            if (!auth) return;
+            await signOut(auth);
+            showToast("Signed out of Capitol Command.", "gold");
+        };
 
         function setSyncBadge(label, tone) {
             const dot = document.getElementById("sync-dot");
