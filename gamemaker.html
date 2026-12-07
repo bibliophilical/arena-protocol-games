@@ -2553,7 +2553,7 @@
 
             container.innerHTML = logsList.map(l => {
                 const isKill = l.type === "ELIMINATION";
-                const isDrop = l.type === "SUPPLY_DROP";
+                const isDrop = l.type === "SUPPLY DROP";
                 const isChk = l.type === "CHECKPOINT";
                 const borderClass = isKill ? "border-crimson/50" : (isDrop ? "border-cyan/40" : (isChk ? "border-emerald/40" : "border-edge"));
                 const badgeClass = isKill ? "bg-crimson/20 text-crimson" : (isDrop ? "bg-cyan/20 text-cyan" : (isChk ? "bg-emerald/20 text-emerald" : "bg-zinc-800 text-zinc-300"));
