@@ -756,6 +756,10 @@
       document.getElementById("sandboxBadgeLogin").classList.remove("hidden");
     }
 
+    const sandboxChannel = typeof BroadcastChannel !== "undefined"
+      ? new BroadcastChannel("arena_protocol_sync")
+      : null;
+
     // ==================== PERSISTENT DEVICE UUID & SESSION LOCK KEYS ====================
     function getDeviceUUID() {
       let uuid = localStorage.getItem("arena_device_uuid");
@@ -931,6 +935,53 @@
     let unsubPlayers = null;
     let unsubCheckpoints = null;
     let unsubAnnouncements = null;
+
+    // ==================== EXPIRY & STATUS HELPERS (GAMEMAKER SCHEMA COMPATIBLE) ====================
+    function getShieldExpiryMs(playerObj) {
+      if (!playerObj) return 0;
+      return Math.max(Number(playerObj.shieldUntilMs || 0), Number(playerObj.shieldUntil || 0));
+    }
+
+    function getGhostExpiryMs(playerObj) {
+      if (!playerObj) return 0;
+      return Math.max(
+        Number(playerObj.ghostUntilMs || 0),
+        Number(playerObj.ghostCloakUntil || 0),
+        Number(playerObj.ghostUntil || 0)
+      );
+    }
+
+    function getRivalRadarExpiryMs(playerObj) {
+      if (!playerObj) return 0;
+      return Math.max(
+        Number(playerObj.rivalRadarUntilMs || 0),
+        Number(playerObj.nearestRadarUntil || 0),
+        Number(playerObj.radarUntil || 0)
+      );
+    }
+
+    function getSirenExpiryMs(playerObj) {
+      if (!playerObj) return 0;
+      return Math.max(Number(playerObj.sirenUntilMs || 0), Number(playerObj.sirenUntil || 0));
+    }
+
+    function getWeaponJamExpiryMs(playerObj) {
+      if (!playerObj) return 0;
+      return Math.max(Number(playerObj.weaponJamUntilMs || 0), Number(playerObj.weaponJamUntil || 0));
+    }
+
+    function getCurseExpiryMs(playerObj) {
+      if (!playerObj) return 0;
+      return Math.max(
+        Number(playerObj.curseUntilMs || 0),
+        Number(playerObj.curseUntil || 0),
+        Number(playerObj.curseDeadline || 0)
+      );
+    }
+
+    function hasActiveMedkit(playerObj) {
+      return Boolean(playerObj && (playerObj.hasPhoenixMedkit || playerObj.hasMedkit));
+    }
 
     // ==================== MANDATORY LOCKED-ON AUDIO & HAPTICS ====================
     let audioCtx = null;
@@ -1172,8 +1223,7 @@
     }
 
     function isGhostCloaked(playerObj) {
-      if (!playerObj) return false;
-      return typeof playerObj.ghostUntilMs === "number" && playerObj.ghostUntilMs > Date.now();
+      return getGhostExpiryMs(playerObj) > Date.now();
     }
 
     function updateManhuntRadarUI() {
@@ -1242,8 +1292,8 @@
       }
 
       const now = Date.now();
-      const personalExpiry = typeof myPlayerData.rivalRadarUntilMs === "number" ? myPlayerData.rivalRadarUntilMs : 0;
-      const bloodbathExpiry = typeof arenaData.bloodbathUntilMs === "number" ? arenaData.bloodbathUntilMs : 0;
+      const personalExpiry = getRivalRadarExpiryMs(myPlayerData);
+      const bloodbathExpiry = Number(arenaData.bloodbathUntilMs || 0);
       const activeExpiry = Math.max(personalExpiry, bloodbathExpiry);
 
       if (activeExpiry <= now) {
@@ -1305,13 +1355,14 @@
       const cloaked = isGhostCloaked(myPlayerData);
 
       if (isSandbox) {
-        const state = loadSandboxState();
-        if (state.players[myPlayerId]) {
-          state.players[myPlayerId].lat = cloaked ? null : myLat;
-          state.players[myPlayerId].lng = cloaked ? null : myLng;
-          state.players[myPlayerId].gpsAccuracy = myAccuracy;
-          saveSandboxState(state);
-        }
+        mutateSandboxStore((store) => {
+          const target = store.players.find((p) => p.id === myPlayerId);
+          if (target) {
+            target.lat = cloaked ? null : myLat;
+            target.lng = cloaked ? null : myLng;
+            target.gpsAccuracy = myAccuracy;
+          }
+        });
         return;
       }
 
@@ -1426,33 +1477,216 @@
       }
     }
 
-    // ==================== LOCAL SANDBOX FALLBACK ====================
-    function loadSandboxState() {
-      const raw = localStorage.getItem("arena_sandbox_" + roomId);
-      if (raw) return JSON.parse(raw);
-      return {
-        arena: {
+    // ==================== LOCAL SANDBOX SYNC (MATCHES gamemaker.html) ====================
+    function getSandboxStorageKey(targetRoom = roomId) {
+      return `arena_protocol_room_${targetRoom}`;
+    }
+
+    function loadSandboxStore(targetRoom = roomId) {
+      const raw = localStorage.getItem(getSandboxStorageKey(targetRoom));
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        return {
+          arenaDoc: {
+            status: "REGISTRATION_OPEN",
+            maxPlayers: 24,
+            allowManualKill: false,
+            ceasefireUntilMs: 0,
+            sonarUntilMs: 0,
+            gpsTelemetryEnabled: false,
+            checkpointsEnabled: false,
+            checkpointMode: "RANDOM",
+            checkpointQuota: 3,
+            checkpointTargetId: "",
+            checkpointOrderDurationSec: 180,
+            checkpointDeadlineMs: 0,
+            checkpointSafeCount: 1,
+            checkpointRoundId: "",
+            checkpointRoundActive: false,
+            winnerId: null,
+            winnerName: null,
+            ...(parsed.arenaDoc || {})
+          },
+          players: Array.isArray(parsed.players) ? parsed.players : [],
+          supplyDrops: Array.isArray(parsed.supplyDrops) ? parsed.supplyDrops : [],
+          checkpoints: Array.isArray(parsed.checkpoints) ? parsed.checkpoints : [],
+          announcements: Array.isArray(parsed.announcements) ? parsed.announcements : [],
+          logs: Array.isArray(parsed.logs) ? parsed.logs : []
+        };
+      }
+
+      const fallbackStore = {
+        arenaDoc: {
           status: "GAME_ACTIVE",
           maxPlayers: 24,
           allowManualKill: false,
+          ceasefireUntilMs: 0,
+          sonarUntilMs: 0,
           gpsTelemetryEnabled: false,
           checkpointsEnabled: false,
           checkpointMode: "RANDOM",
-          checkpointQuota: 3
+          checkpointQuota: 3,
+          checkpointTargetId: "",
+          checkpointOrderDurationSec: 180,
+          checkpointDeadlineMs: 0,
+          checkpointSafeCount: 1,
+          checkpointRoundId: "",
+          checkpointRoundActive: false,
+          winnerId: null,
+          winnerName: null
         },
-        players: {
-          "TRB-001": { id: "TRB-001", name: "Katniss", district: "District 12", secret: "MOCK01", status: "ALIVE", kills: 0, scannedCheckpoints: [], boundDeviceId: null },
-          "TRB-002": { id: "TRB-002", name: "Peeta", district: "District 12", secret: "MOCK02", status: "ALIVE", kills: 0, scannedCheckpoints: [], boundDeviceId: null }
-        },
-        supplyDrops: {},
-        checkpoints: {},
+        players: [
+          { id: "TRB-001", name: "Katniss", district: "District 12", secret: "MOCK01", status: "ALIVE", kills: 0, scannedCheckpoints: [], checkpointRoundId: "", boundDeviceId: null },
+          { id: "TRB-002", name: "Peeta", district: "District 12", secret: "MOCK02", status: "ALIVE", kills: 0, scannedCheckpoints: [], checkpointRoundId: "", boundDeviceId: null }
+        ],
+        supplyDrops: [],
+        checkpoints: [],
         announcements: [],
         logs: []
       };
+      localStorage.setItem(getSandboxStorageKey(targetRoom), JSON.stringify(fallbackStore));
+      return fallbackStore;
     }
 
-    function saveSandboxState(state) {
-      localStorage.setItem("arena_sandbox_" + roomId, JSON.stringify(state));
+    function mutateSandboxStore(mutatorFn, targetRoom = roomId) {
+      const store = loadSandboxStore(targetRoom);
+      mutatorFn(store);
+      localStorage.setItem(getSandboxStorageKey(targetRoom), JSON.stringify(store));
+      if (sandboxChannel) {
+        sandboxChannel.postMessage({ roomId: targetRoom });
+      }
+      if (targetRoom === roomId && myPlayerId) {
+        syncFromSandboxStore();
+      }
+    }
+
+    function syncFromSandboxStore() {
+      if (!isSandbox || !roomId || !myPlayerId) return;
+      const store = loadSandboxStore(roomId);
+      arenaData = store.arenaDoc;
+
+      if (arenaData.status === "REGISTRATION_OPEN") {
+        clearSessionLocksForRoom(roomId);
+        refreshLoginLockBanner();
+      }
+
+      const updatedChkMap = new Map();
+      store.checkpoints.forEach((c) => updatedChkMap.set(c.id, c));
+      checkpointsMap = updatedChkMap;
+
+      const updatedMap = new Map();
+      store.players.forEach((p) => updatedMap.set(p.id, p));
+
+      const me = updatedMap.get(myPlayerId);
+      if (!me) {
+        leaveArenaSession(false);
+        return;
+      }
+
+      if (typeof me.lastDeflectedAtMs === "number" && me.lastDeflectedAtMs > prevDeflectedAtMs) {
+        if (prevDeflectedAtMs !== 0) {
+          triggerVibration([400, 100, 400]);
+          showScanFeedback("🛡️ AMBUSH DEFLECTED! A rival just tried to scan your badge!", "success");
+        }
+        prevDeflectedAtMs = me.lastDeflectedAtMs;
+      }
+
+      if (initialPlayersLoaded) {
+        updatedMap.forEach((player, pid) => {
+          const prev = previousStatuses.get(pid);
+          if (prev === "ALIVE" && player.status === "DEAD") {
+            allPlayersMap = updatedMap;
+            playCannonBlast();
+            const killer = player.eliminatedBy ? updatedMap.get(player.eliminatedBy) : null;
+            showCannonModal(player, killer);
+          }
+        });
+      }
+
+      allPlayersMap = updatedMap;
+      updatedMap.forEach((player, pid) => previousStatuses.set(pid, player.status));
+      initialPlayersLoaded = true;
+      myPlayerData = me;
+
+      if (myPlayerData.status === "DEAD") {
+        localStorage.setItem("arena_eliminated_" + roomId, "true");
+      }
+
+      const allArr = Array.from(allPlayersMap.values());
+      const aliveArr = allArr.filter((p) => p.status === "ALIVE");
+
+      document.getElementById("hudBadgeTag").textContent = myPlayerId;
+      document.getElementById("hudTributeName").textContent = myPlayerData.name;
+      document.getElementById("hudDistrictTag").textContent = myPlayerData.district || "District Unassigned";
+      document.getElementById("aliveCountEl").textContent = aliveArr.length;
+      document.getElementById("totalCountEl").textContent = allArr.length;
+      document.getElementById("myKillsEl").textContent = myPlayerData.kills || 0;
+
+      const myStatus = myPlayerData ? myPlayerData.status : "ALIVE";
+      const newRelevant = [];
+      store.announcements.forEach((rawAnn, idx) => {
+        const data = { id: rawAnn.docId || `SB-${rawAnn.createdAtMs || idx}`, ...rawAnn };
+        const isForMe =
+          data.targetType === "ALL" ||
+          (data.targetType === "ALIVE" && myStatus === "ALIVE") ||
+          (data.targetType === "DEAD" && myStatus === "DEAD") ||
+          (Array.isArray(data.recipients) && data.recipients.includes(myPlayerId));
+        if (!isForMe) return;
+
+        data.timeStr = data.timestamp || new Date(data.createdAtMs || Date.now()).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        newRelevant.push(data);
+
+        if (!seenAnnouncementIds.has(data.id)) {
+          seenAnnouncementIds.add(data.id);
+          if (initialAnnouncementsLoaded) {
+            if (data.type === "MANHUNT_CANCEL") {
+              activeManhunt = null;
+              updateManhuntRadarUI();
+            } else {
+              playAnnouncementNotificationSound(data.type || "STANDARD", data.targetType || "ALL");
+              if (data.type === "MANHUNT") {
+                activeManhunt = {
+                  targetId: data.targetId,
+                  targetName: data.targetName,
+                  targetDistrict: data.targetDistrict || "",
+                  targetLat: data.targetLat,
+                  targetLng: data.targetLng,
+                  triggeredAtMs: Date.now()
+                };
+                updateManhuntRadarUI();
+              }
+              openAnnouncementModal(data);
+              unreadCommsCount++;
+              const badge = document.getElementById("commsUnreadBadge");
+              badge.textContent = unreadCommsCount;
+              badge.classList.remove("hidden");
+            }
+          }
+        }
+      });
+
+      initialAnnouncementsLoaded = true;
+      myAnnouncements = newRelevant.filter((m) => m.type !== "MANHUNT_CANCEL");
+      if (myAnnouncements.length > 0) {
+        updatePinnedBanner(myAnnouncements[0]);
+      }
+      renderCommsHistory();
+      renderHUDState();
+    }
+
+    if (isSandbox) {
+      window.addEventListener("storage", (e) => {
+        if (roomId && e.key === getSandboxStorageKey(roomId)) {
+          syncFromSandboxStore();
+        }
+      });
+      if (sandboxChannel) {
+        sandboxChannel.onmessage = (ev) => {
+          if (ev.data && ev.data.roomId === roomId) {
+            syncFromSandboxStore();
+          }
+        };
+      }
     }
 
     // ==================== LIVE CHECKPOINT HUD TRACKER ====================
@@ -1485,7 +1719,6 @@
       const dirSub = document.getElementById("chkHudDirectiveSub");
       const gridEl = document.getElementById("chkHudStationsGrid");
 
-      // Reset default styling
       card.className = "bg-panel border-2 border-emerald-500/60 rounded-2xl p-4 shadow-xl space-y-3";
       badgeEl.className = "px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 font-mono text-[10px] font-bold text-emerald-300 uppercase shrink-0";
       dirBox.className = "p-3 rounded-xl bg-zinc-950 border border-zinc-800 space-y-1";
@@ -1572,7 +1805,6 @@
         }
       }
 
-      // Render station pills
       if (orderedStations.length === 0) {
         gridEl.innerHTML = "";
       } else {
@@ -1610,15 +1842,19 @@
       const isAlive = myPlayerData.status === "ALIVE";
       const isGameActive = arenaData.status === "GAME_ACTIVE";
 
-      const sirenActive = isGameActive && isAlive && typeof myPlayerData.sirenUntilMs === "number" && myPlayerData.sirenUntilMs > now;
+      const sirenExp = getSirenExpiryMs(myPlayerData);
+      const sirenActive = isGameActive && isAlive && sirenExp > now;
       syncSirenLoop(sirenActive);
 
-      const sonarActive = isGameActive && isAlive && typeof arenaData.sonarUntilMs === "number" && arenaData.sonarUntilMs > now;
+      const sonarExp = Number(arenaData.sonarUntilMs || 0);
+      const sonarActive = isGameActive && isAlive && sonarExp > now;
       syncSonarLoop(sonarActive);
 
-      const ceasefireActive = isGameActive && typeof arenaData.ceasefireUntilMs === "number" && arenaData.ceasefireUntilMs > now;
+      const ceasefireExp = Number(arenaData.ceasefireUntilMs || 0);
+      const ceasefireActive = isGameActive && ceasefireExp > now;
 
-      const personalJam = typeof myPlayerData.weaponJamUntilMs === "number" && myPlayerData.weaponJamUntilMs > now;
+      const weaponJamExp = getWeaponJamExpiryMs(myPlayerData);
+      const personalJam = weaponJamExp > now;
       const globalEmp =
         typeof arenaData.empJamUntilMs === "number" &&
         arenaData.empJamUntilMs > now &&
@@ -1633,7 +1869,7 @@
           stopQrScanner();
         }
         const jamExpiry = Math.max(
-          personalJam ? myPlayerData.weaponJamUntilMs : 0,
+          personalJam ? weaponJamExp : 0,
           globalEmp ? arenaData.empJamUntilMs : 0
         );
         jamBanner.classList.remove("hidden");
@@ -1647,18 +1883,22 @@
         qrWrapper.classList.remove("hidden");
       }
 
-      if (isGameActive && isAlive && typeof myPlayerData.curseUntilMs === "number" && myPlayerData.curseUntilMs > 0) {
-        if (myPlayerData.curseUntilMs <= now && !curseTriggerInFlight) {
+      const curseExp = getCurseExpiryMs(myPlayerData);
+      if (isGameActive && isAlive && curseExp > 0) {
+        if (curseExp <= now && !curseTriggerInFlight) {
           curseTriggerInFlight = true;
           triggerCurseExpirationElimination();
         }
       }
 
+      const shieldExp = getShieldExpiryMs(myPlayerData);
+      const ghostExp = getGhostExpiryMs(myPlayerData);
+
       const pills = [];
       if (ceasefireActive) {
         pills.push({
           label: "🕊️ CAPITOL CEASEFIRE (KILLS FROZEN)",
-          time: formatCountdown(arenaData.ceasefireUntilMs - now),
+          time: formatCountdown(ceasefireExp - now),
           cls: "border-sky-400 bg-sky-950/75 text-sky-200 animate-pulse"
         });
       }
@@ -1666,25 +1906,25 @@
         if (sonarActive) {
           pills.push({
             label: "🔊 ARENA SONAR PING (BEACON CHIMING)",
-            time: formatCountdown(arenaData.sonarUntilMs - now),
+            time: formatCountdown(sonarExp - now),
             cls: "border-amber-400 bg-amber-950/80 text-amber-200 animate-pulse"
           });
         }
-        if (typeof myPlayerData.shieldUntilMs === "number" && myPlayerData.shieldUntilMs > now) {
+        if (shieldExp > now) {
           pills.push({
             label: "🛡️ AEGIS IMMUNITY SHIELD",
-            time: formatCountdown(myPlayerData.shieldUntilMs - now),
+            time: formatCountdown(shieldExp - now),
             cls: "border-emerald-500/60 bg-emerald-950/50 text-emerald-300"
           });
         }
-        if (isGhostCloaked(myPlayerData)) {
+        if (ghostExp > now) {
           pills.push({
             label: "👻 GHOST CLOAK (GPS MASKED)",
-            time: formatCountdown(myPlayerData.ghostUntilMs - now),
+            time: formatCountdown(ghostExp - now),
             cls: "border-purple-500/60 bg-purple-950/50 text-purple-300"
           });
         }
-        if (myPlayerData.hasPhoenixMedkit) {
+        if (hasActiveMedkit(myPlayerData)) {
           pills.push({
             label: "❤️‍🔥 PHOENIX MED-KIT READY",
             time: "PASSIVE 1X",
@@ -1701,14 +1941,14 @@
         if (sirenActive) {
           pills.push({
             label: "🚨 LOUD TRACKER SIREN",
-            time: formatCountdown(myPlayerData.sirenUntilMs - now),
+            time: formatCountdown(sirenExp - now),
             cls: "border-red-500 bg-red-950/80 text-red-200 animate-pulse"
           });
         }
-        if (typeof myPlayerData.curseUntilMs === "number" && myPlayerData.curseUntilMs > now) {
+        if (curseExp > now) {
           pills.push({
             label: "⏳ COUNTDOWN CURSE (GET A KILL!)",
-            time: formatCountdown(myPlayerData.curseUntilMs - now),
+            time: formatCountdown(curseExp - now),
             cls: "border-red-500 bg-red-950/80 text-red-200 animate-pulse"
           });
         }
@@ -1739,32 +1979,52 @@
 
     async function triggerCurseExpirationElimination() {
       try {
+        const nowMs = Date.now();
+        const timeStr = new Date(nowMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        const districtLabel = myPlayerData.district || "District 12";
+
         if (isSandbox) {
-          const state = loadSandboxState();
-          if (state.players[myPlayerId] && state.players[myPlayerId].status === "ALIVE") {
-            state.players[myPlayerId].status = "DEAD";
-            state.players[myPlayerId].curseUntilMs = null;
-            state.players[myPlayerId].curseUntil = null;
-            state.players[myPlayerId].curseDeadline = 0;
-            saveSandboxState(state);
-          }
+          mutateSandboxStore((store) => {
+            const target = store.players.find((p) => p.id === myPlayerId);
+            if (target && target.status === "ALIVE") {
+              target.status = "DEAD";
+              target.eliminatedBy = "CAPITOL";
+              target.eliminatedByName = "4-Min Countdown Curse";
+              target.curseUntilMs = null;
+              target.curseUntil = null;
+              target.curseDeadline = 0;
+              target.sirenUntilMs = 0;
+              target.sirenUntil = 0;
+              store.logs.unshift({
+                type: "ELIMINATION",
+                message: `${myPlayerData.name} (${districtLabel}) eliminated — 4-Min Countdown Curse expired`,
+                timestamp: timeStr,
+                createdAtMs: nowMs
+              });
+            }
+          });
           return;
         }
 
         const playerRef = doc(db, "arenas", roomId, "players", myPlayerId);
         await updateDoc(playerRef, {
           status: "DEAD",
-          eliminatedBy: "COUNTDOWN_CURSE",
+          eliminatedBy: "CAPITOL",
+          eliminatedByName: "4-Min Countdown Curse",
           curseUntilMs: null,
           curseUntil: null,
           curseDeadline: 0,
+          sirenUntilMs: 0,
+          sirenUntil: 0,
           eliminatedAt: serverTimestamp()
         });
 
         await addDoc(collection(db, "arenas", roomId, "logs"), {
-          message: `${myPlayerData.name} succumbed to the Countdown Curse`,
-          type: "KILL",
-          timestamp: serverTimestamp()
+          type: "ELIMINATION",
+          message: `${myPlayerData.name} (${districtLabel}) eliminated — 4-Min Countdown Curse expired`,
+          timestamp: timeStr,
+          createdAtMs: nowMs,
+          createdAt: serverTimestamp()
         });
       } catch (e) {
         console.warn("Curse expiration error:", e);
@@ -1790,7 +2050,6 @@
         return;
       }
 
-      // Sort ALIVE tributes first, then FALLEN
       tributes.sort((a, b) => {
         if (a.status === b.status) return (a.id || "").localeCompare(b.id || "");
         return a.status === "ALIVE" ? -1 : 1;
@@ -1925,6 +2184,16 @@
           updateCameraToggleButtonUI();
         } else {
           stopQrScanner();
+          const fallenDetails = document.getElementById("fallenDetailsText");
+          if (fallenDetails) {
+            const killer = myPlayerData.eliminatedBy ? allPlayersMap.get(myPlayerData.eliminatedBy) : null;
+            const causeNote = killer
+              ? `Eliminated by ${killer.name}. `
+              : myPlayerData.eliminatedByName
+                ? `Eliminated — ${myPlayerData.eliminatedByName}. `
+                : "";
+            fallenDetails.textContent = `${causeNote}Your QR scanner has been permanently locked for this match. Report to the Capitol Holding Zone or spectate live broadcasts.`;
+          }
           fallenSec.classList.remove("hidden");
         }
       } else if (status === "ENDED") {
@@ -1936,7 +2205,15 @@
         const subtext = document.getElementById("endedSubtext");
         const badgeLabel = document.getElementById("endedBadgeLabel");
 
-        if (alivePlayers.length === 1) {
+        const isExplicitNoVictor =
+          arenaData.winnerName === "NO VICTOR" ||
+          (alivePlayers.length === 0 && allPlayersMap.size >= 2);
+
+        if (isExplicitNoVictor) {
+          badgeLabel.textContent = "THE GAMES HAVE CONCLUDED";
+          headline.textContent = "NO VICTOR";
+          subtext.textContent = "All remaining tributes were eliminated. The Arena claims all; no tribute survives to claim the crown.";
+        } else if (alivePlayers.length === 1) {
           const victor = alivePlayers[0];
           const districtLabel = victor.district ? ` (${victor.district})` : "";
           if (victor.id === myPlayerId) {
@@ -1968,7 +2245,7 @@
       }
 
       const now = Date.now();
-      const personalJam = typeof myPlayerData.weaponJamUntilMs === "number" && myPlayerData.weaponJamUntilMs > now;
+      const personalJam = getWeaponJamExpiryMs(myPlayerData) > now;
       const globalEmp =
         typeof arenaData.empJamUntilMs === "number" &&
         arenaData.empJamUntilMs > now &&
@@ -2110,24 +2387,123 @@
       showScanFeedback(`VERIFYING CHECKPOINT ${chkId}...`, "info");
 
       if (isSandbox) {
-        const state = loadSandboxState();
-        if (!state.arena.checkpointsEnabled) {
-          showScanFeedback("CHECKPOINT PROTOCOL OFFLINE: Gamemaker has not activated Checkpoint Scans yet.", "error");
+        let errorMsg = "";
+        let stationClue = chkId;
+        let successDetail = "";
+
+        mutateSandboxStore((store) => {
+          const liveArena = store.arenaDoc;
+          if (!liveArena.checkpointsEnabled) {
+            errorMsg = "CHECKPOINT PROTOCOL OFFLINE: Gamemaker has not activated Checkpoint Scans yet.";
+            return;
+          }
+          const player = store.players.find((p) => p.id === myPlayerId);
+          if (!player || player.status !== "ALIVE") {
+            errorMsg = "Eliminated tributes cannot scan Checkpoints.";
+            return;
+          }
+          const chk = store.checkpoints.find((c) => c.id === chkId);
+          if (!chk || String(chk.secret || "").toUpperCase() !== chkSecret) {
+            errorMsg = "INVALID CHECKPOINT: Station not found or invalid key.";
+            return;
+          }
+
+          stationClue = chk.clue || chkId;
+          const mode = liveArena.checkpointMode || "RANDOM";
+          const scanned = Array.isArray(player.scannedCheckpoints) ? [...player.scannedCheckpoints] : [];
+
+          if (mode === "RANDOM") {
+            if (scanned.includes(chkId)) {
+              errorMsg = `ALREADY VERIFIED: You already scanned ${chkId}.`;
+              return;
+            }
+            scanned.push(chkId);
+            player.scannedCheckpoints = scanned;
+            const quota = Math.max(1, Number(liveArena.checkpointQuota || 3));
+            successDetail = `${chkId} (${stationClue}) verified! Progress: ${scanned.length}/${quota} checkpoints.`;
+          } else if (mode === "SEQUENTIAL") {
+            if (scanned.includes(chkId)) {
+              errorMsg = `ALREADY VERIFIED: You already scanned ${chkId}.`;
+              return;
+            }
+            const expectedStation = store.checkpoints.find((st) => !scanned.includes(st.id));
+            if (expectedStation && expectedStation.id !== chkId) {
+              errorMsg = `OUT OF SEQUENCE: Scan ${expectedStation.id} (${expectedStation.clue}) first!`;
+              return;
+            }
+            scanned.push(chkId);
+            player.scannedCheckpoints = scanned;
+            successDetail = `${chkId} (${stationClue}) verified in sequence! Progress: ${scanned.length}/${store.checkpoints.length}.`;
+          } else if (mode === "GAMEMAKER_ORDER") {
+            if (!liveArena.checkpointRoundActive) {
+              errorMsg = "NO ACTIVE DISPATCH: Wait for Gamemaker to launch a Checkpoint Order.";
+              return;
+            }
+            if (Number(liveArena.checkpointDeadlineMs || 0) > 0 && Date.now() > Number(liveArena.checkpointDeadlineMs)) {
+              errorMsg = "TIME EXPIRED: The deadline for this Checkpoint Order has passed!";
+              return;
+            }
+            if (String(liveArena.checkpointTargetId || "").toUpperCase() !== chkId) {
+              errorMsg = `WRONG STATION: Gamemaker ordered all tributes to scan ${liveArena.checkpointTargetId}!`;
+              return;
+            }
+            if (player.checkpointRoundId === liveArena.checkpointRoundId) {
+              errorMsg = `ALREADY SAFE: You already checked in at ${chkId} for this round!`;
+              return;
+            }
+            if (!scanned.includes(chkId)) scanned.push(chkId);
+            player.scannedCheckpoints = scanned;
+            player.checkpointRoundId = liveArena.checkpointRoundId;
+            successDetail = `DISPATCH CHECK-IN CONFIRMED at ${chkId} (${stationClue})! You are safe from timeout elimination.`;
+          } else if (mode === "LAST_PERSON") {
+            if (!liveArena.checkpointRoundActive) {
+              errorMsg = "NO ACTIVE RACE: Wait for Gamemaker to launch a Last-Person Scan race.";
+              return;
+            }
+            if (String(liveArena.checkpointTargetId || "").toUpperCase() !== chkId) {
+              errorMsg = `WRONG STATION: Race target is ${liveArena.checkpointTargetId}!`;
+              return;
+            }
+            if (player.checkpointRoundId === liveArena.checkpointRoundId) {
+              errorMsg = `ALREADY SAFE: You already secured safety at ${chkId}!`;
+              return;
+            }
+            const roundId = liveArena.checkpointRoundId;
+            const alreadySafeCount = store.players.filter(
+              (p) => p.status === "ALIVE" && p.checkpointRoundId === roundId
+            ).length;
+            const safeQuota = Math.max(1, Number(liveArena.checkpointSafeCount || 1));
+            if (alreadySafeCount >= safeQuota) {
+              errorMsg = `TOO LATE: All ${safeQuota} safe spot(s) at ${chkId} have already been claimed!`;
+              return;
+            }
+            if (!scanned.includes(chkId)) scanned.push(chkId);
+            player.scannedCheckpoints = scanned;
+            player.checkpointRoundId = roundId;
+            successDetail = `SAFE SPOT CLAIMED (#${alreadySafeCount + 1}/${safeQuota}) at ${chkId} (${stationClue})!`;
+          }
+
+          const nowMs = Date.now();
+          store.logs.unshift({
+            type: "CHECKPOINT",
+            message: `${player.name} verified Checkpoint ${chkId} (${stationClue})`,
+            timestamp: new Date(nowMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }),
+            createdAtMs: nowMs
+          });
+        });
+
+        if (errorMsg) {
+          showScanFeedback(errorMsg, "error");
           return;
         }
-        const chk = (state.checkpoints || {})[chkId];
-        if (!chk || String(chk.secret || "").toUpperCase() !== chkSecret) {
-          showScanFeedback("INVALID CHECKPOINT: Station not found or invalid key.", "error");
-          return;
-        }
-        const player = state.players[myPlayerId];
-        if (!player || player.status !== "ALIVE") return;
-        const scanned = Array.isArray(player.scannedCheckpoints) ? [...player.scannedCheckpoints] : [];
-        if (!scanned.includes(chkId)) scanned.push(chkId);
-        player.scannedCheckpoints = scanned;
-        saveSandboxState(state);
         playAnnouncementNotificationSound("SUPPLY", "SPECIFIC");
-        showScanFeedback(`CHECKPOINT VERIFIED: ${chkId}`, "success");
+        showSupplyRevealModal(
+          { name: `CHECKPOINT ${chkId} VERIFIED`, icon: "📍", category: "BUFF", desc: successDetail },
+          false,
+          null,
+          "📍 CHECKPOINT BEACON VERIFIED"
+        );
+        showScanFeedback(`VERIFIED: ${chkId} (${stationClue})`, "success");
         return;
       }
 
@@ -2281,7 +2657,150 @@
       showScanFeedback("DECRYPTING CAPITOL CRATE...", "info");
 
       if (isSandbox) {
-        showScanFeedback("Supply Drop claimed in Sandbox mode!", "success");
+        let errorMsg = "";
+        let claimedItemType = "";
+        let claimedItemFallbackName = "";
+        let isMysteryCrate = false;
+        let dossierAssignedTarget = null;
+
+        mutateSandboxStore((store) => {
+          const drop = store.supplyDrops.find((d) => d.id === dropId);
+          const player = store.players.find((p) => p.id === myPlayerId);
+          if (!player || player.status !== "ALIVE") {
+            errorMsg = "Eliminated tributes cannot claim Supply Drops.";
+            return;
+          }
+          if (!drop || String(drop.secret || "").toUpperCase() !== dropSecret) {
+            errorMsg = "Invalid Supply Drop QR code or security key.";
+            return;
+          }
+          const claimedBy = Array.isArray(drop.claimedBy) ? drop.claimedBy : [];
+          if (claimedBy.includes(myPlayerId)) {
+            errorMsg = "You have already claimed this Supply Drop!";
+            return;
+          }
+          const maxClaims = Number(drop.maxClaims || 0);
+          if (maxClaims > 0 && claimedBy.length >= maxClaims) {
+            errorMsg = "EMPTY CRATE: This Supply Drop has already been claimed!";
+            return;
+          }
+
+          claimedItemType = String(drop.itemCode || drop.itemType || "").trim().toUpperCase();
+          claimedItemFallbackName = String(drop.itemName || claimedItemType || "SUPPLY DROP").trim();
+          isMysteryCrate = Boolean(drop.isMystery);
+
+          const now = Date.now();
+          const timeStr = new Date(now).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+
+          if (claimedItemType === "AEGIS_SHIELD") {
+            player.shieldUntilMs = now + 3 * 60 * 1000;
+            player.shieldUntil = player.shieldUntilMs;
+          } else if (claimedItemType === "GHOST_CLOAK") {
+            player.ghostUntilMs = now + 4 * 60 * 1000;
+            player.ghostCloakUntil = player.ghostUntilMs;
+            player.ghostUntil = player.ghostUntilMs;
+            player.lat = null;
+            player.lng = null;
+          } else if (claimedItemType === "PHOENIX_MEDKIT") {
+            player.hasPhoenixMedkit = true;
+            player.hasMedkit = true;
+          } else if (claimedItemType === "NEAREST_RADAR" || claimedItemType === "RIVAL_RADAR") {
+            player.rivalRadarUntilMs = now + 2 * 60 * 1000;
+            player.nearestRadarUntil = player.rivalRadarUntilMs;
+            player.radarUntil = player.rivalRadarUntilMs;
+          } else if (claimedItemType === "ASSASSINATION_DOSSIER") {
+            const aliveCandidates = store.players.filter((p) => p.status === "ALIVE" && p.id !== myPlayerId);
+            if (aliveCandidates.length > 0) {
+              const pick = aliveCandidates[Math.floor(Math.random() * aliveCandidates.length)];
+              dossierAssignedTarget = pick;
+              player.dossierTargetId = pick.id;
+              player.dossierTargetName = pick.name;
+            }
+          } else if (claimedItemType === "EMP_JAMMER") {
+            store.arenaDoc.empJamUntilMs = now + 45 * 1000;
+            store.arenaDoc.empSourceId = myPlayerId;
+          } else if (claimedItemType === "LOUD_SIREN") {
+            player.sirenUntilMs = now + 30 * 1000;
+            player.sirenUntil = player.sirenUntilMs;
+          } else if (claimedItemType === "SELF_BOUNTY") {
+            player.selfBountyUntil = now + 3 * 60 * 1000;
+            store.announcements.unshift({
+              docId: `SB-MH-${now}`,
+              title: "TRAP TRIGGERED: SELF-BOUNTY",
+              message: `${player.name} triggered a Mystery Crate booby trap! Their live location is exposed for 3 minutes!`,
+              type: "MANHUNT",
+              targetType: "ALL",
+              recipients: [],
+              targetId: myPlayerId,
+              targetName: player.name,
+              targetDistrict: player.district || "",
+              targetLat: typeof myLat === "number" ? myLat : null,
+              targetLng: typeof myLng === "number" ? myLng : null,
+              timestamp: timeStr,
+              createdAtMs: now
+            });
+          } else if (claimedItemType === "WEAPON_JAM") {
+            player.weaponJamUntilMs = now + 2 * 60 * 1000;
+            player.weaponJamUntil = player.weaponJamUntilMs;
+          } else if (claimedItemType === "COUNTDOWN_CURSE") {
+            player.curseUntilMs = now + 4 * 60 * 1000;
+            player.curseUntil = player.curseUntilMs;
+            player.curseDeadline = player.curseUntilMs;
+          } else if (claimedItemType === "BLOODBATH_PULSE") {
+            store.arenaDoc.bloodbathUntilMs = now + 60 * 1000;
+          } else if (claimedItemType === "CAPITOL_CEASEFIRE") {
+            store.arenaDoc.ceasefireUntilMs = now + 60 * 1000;
+            store.announcements.unshift({
+              docId: `SB-CF-${now}`,
+              title: "🕊️ CAPITOL CEASEFIRE DECLARED",
+              message: "ALL WEAPONS FROZEN FOR 60 SECONDS! QR eliminations and manual code kills are suspended across the entire Arena.",
+              type: "CAPITOL_CEASEFIRE",
+              targetType: "ALL",
+              recipients: [],
+              cleared: false,
+              timestamp: timeStr,
+              createdAtMs: now
+            });
+          } else if (claimedItemType === "ARENA_SONAR") {
+            store.arenaDoc.sonarUntilMs = now + 15 * 1000;
+            store.announcements.unshift({
+              docId: `SB-SNR-${now}`,
+              title: "📡 ARENA SONAR PULSE",
+              message: "CAPITOL SONAR ACTIVE! Every alive tribute's device is emitting a 15-second audio chime and vibration beacon.",
+              type: "ARENA_SONAR",
+              targetType: "ALL",
+              recipients: [],
+              cleared: false,
+              timestamp: timeStr,
+              createdAtMs: now
+            });
+          }
+
+          drop.claimedBy = [...claimedBy, myPlayerId];
+          drop.claimCount = drop.claimedBy.length;
+
+          const metaName = (SUPPLY_CATALOG[claimedItemType] && SUPPLY_CATALOG[claimedItemType].name) || claimedItemFallbackName;
+          store.logs.unshift({
+            type: "SUPPLY_DROP",
+            message: `${player.name} opened a ${isMysteryCrate ? "Mystery Crate" : "Supply Drop"} (${metaName})`,
+            timestamp: timeStr,
+            createdAtMs: now
+          });
+        });
+
+        if (errorMsg) {
+          showScanFeedback(errorMsg, "error");
+          return;
+        }
+        const meta = SUPPLY_CATALOG[claimedItemType] || {
+          name: claimedItemFallbackName || "Supply Drop",
+          icon: "📦",
+          category: "BUFF",
+          desc: "Capitol Supply Drop activated!"
+        };
+        playAnnouncementNotificationSound(meta.category === "TRAP" ? "TRAP" : "SUPPLY", "SPECIFIC");
+        showSupplyRevealModal(meta, isMysteryCrate, dossierAssignedTarget);
+        showScanFeedback(`CLAIMED: ${String(meta.name).toUpperCase()}`, "success");
         return;
       }
 
@@ -2328,7 +2847,6 @@
             throw new Error("EMPTY CRATE: This Supply Drop has already been claimed!");
           }
 
-          // Gamemaker writes `itemCode` (and `itemName`); support `itemType` fallback as well
           claimedItemType = String(dropData.itemCode || dropData.itemType || "").trim().toUpperCase();
           claimedItemFallbackName = String(dropData.itemName || claimedItemType || "SUPPLY DROP").trim();
           isMysteryCrate = Boolean(dropData.isMystery);
@@ -2419,6 +2937,8 @@
           desc: "Capitol Supply Drop activated!"
         };
         const safeItemName = String(meta.name || claimedItemFallbackName || "SUPPLY DROP");
+        const nowMs = Date.now();
+        const timeStr = new Date(nowMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
 
         playAnnouncementNotificationSound(meta.category === "TRAP" ? "TRAP" : "SUPPLY", "SPECIFIC");
 
@@ -2429,11 +2949,38 @@
             type: "MANHUNT",
             targetType: "ALL",
             recipients: [],
+            cleared: false,
             targetId: myPlayerId,
             targetName: myPlayerData.name,
             targetDistrict: myPlayerData.district || "",
             targetLat: selfBountyCoords ? selfBountyCoords.lat : null,
             targetLng: selfBountyCoords ? selfBountyCoords.lng : null,
+            timestamp: timeStr,
+            createdAtMs: nowMs,
+            createdAt: serverTimestamp()
+          });
+        } else if (claimedItemType === "CAPITOL_CEASEFIRE") {
+          await addDoc(collection(db, "arenas", roomId, "announcements"), {
+            title: "🕊️ CAPITOL CEASEFIRE DECLARED",
+            message: `${myPlayerData.name} activated a Capitol Ceasefire! All eliminations are frozen across the Arena for 60 seconds.`,
+            type: "CAPITOL_CEASEFIRE",
+            targetType: "ALL",
+            recipients: [],
+            cleared: false,
+            timestamp: timeStr,
+            createdAtMs: nowMs,
+            createdAt: serverTimestamp()
+          });
+        } else if (claimedItemType === "ARENA_SONAR") {
+          await addDoc(collection(db, "arenas", roomId, "announcements"), {
+            title: "📡 ARENA SONAR PULSE",
+            message: `${myPlayerData.name} triggered an Arena Sonar Ping! Every alive tribute's device is chiming and vibrating for 15 seconds.`,
+            type: "ARENA_SONAR",
+            targetType: "ALL",
+            recipients: [],
+            cleared: false,
+            timestamp: timeStr,
+            createdAtMs: nowMs,
             createdAt: serverTimestamp()
           });
         }
@@ -2441,8 +2988,8 @@
         await addDoc(collection(db, "arenas", roomId, "logs"), {
           message: `${myPlayerData.name} opened a ${isMysteryCrate ? "Mystery Crate" : "Supply Drop"} (${safeItemName})`,
           type: "SUPPLY_DROP",
-          timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }),
-          createdAtMs: Date.now(),
+          timestamp: timeStr,
+          createdAtMs: nowMs,
           createdAt: serverTimestamp()
         });
 
@@ -2525,7 +3072,7 @@
       }
 
       if (source === "QR_SCAN") {
-        const personalJam = typeof myPlayerData.weaponJamUntilMs === "number" && myPlayerData.weaponJamUntilMs > now;
+        const personalJam = getWeaponJamExpiryMs(myPlayerData) > now;
         const globalEmp =
           typeof arenaData.empJamUntilMs === "number" &&
           arenaData.empJamUntilMs > now &&
@@ -2549,35 +3096,95 @@
       feedbackFn("VERIFYING TARGET BADGE...", "info");
 
       if (isSandbox) {
-        const state = loadSandboxState();
-        if (typeof state.arena.ceasefireUntilMs === "number" && state.arena.ceasefireUntilMs > Date.now()) {
-          feedbackFn("🕊️ CAPITOL CEASEFIRE ACTIVE: All eliminations are temporarily frozen!", "error");
+        let errorMsg = "";
+        let killedName = "";
+        mutateSandboxStore((store) => {
+          if (typeof store.arenaDoc.ceasefireUntilMs === "number" && store.arenaDoc.ceasefireUntilMs > Date.now()) {
+            errorMsg = "🕊️ CAPITOL CEASEFIRE ACTIVE: All eliminations are temporarily frozen!";
+            return;
+          }
+          const hunter = store.players.find((p) => p.id === myPlayerId);
+          const target = store.players.find((p) => p.id === targetId);
+          if (!hunter || hunter.status !== "ALIVE") {
+            errorMsg = "ACCESS DENIED: You are no longer alive.";
+            return;
+          }
+          if (!target) {
+            errorMsg = "TARGET NOT FOUND: Unknown Badge ID.";
+            return;
+          }
+          if (String(target.secret || "").toUpperCase() !== targetSecret) {
+            errorMsg = "SECRET MISMATCH: Invalid Secret Key for target.";
+            return;
+          }
+          if (target.status === "DEAD") {
+            errorMsg = `${target.name} has already been eliminated!`;
+            return;
+          }
+
+          const nowMs = Date.now();
+          const timeStr = new Date(nowMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+          target.status = "DEAD";
+          target.eliminatedBy = myPlayerId;
+          hunter.kills = (hunter.kills || 0) + 1;
+          hunter.curseUntilMs = null;
+          hunter.curseUntil = null;
+          hunter.curseDeadline = 0;
+          if (source === "DOSSIER") {
+            hunter.dossierTargetId = null;
+            hunter.dossierTargetName = null;
+          }
+          killedName = target.name;
+          store.logs.unshift({
+            type: "ELIMINATION",
+            message: `${hunter.name} eliminated ${target.name} (${target.district || "District 12"})`,
+            timestamp: timeStr,
+            createdAtMs: nowMs
+          });
+
+          const remaining = store.players.filter((p) => p.status === "ALIVE");
+          if (remaining.length === 1 && store.players.length >= 2) {
+            const victor = remaining[0];
+            const districtTag = victor.district ? ` of ${victor.district}` : "";
+            store.arenaDoc.status = "ENDED";
+            store.arenaDoc.allowManualKill = false;
+            store.arenaDoc.ceasefireUntilMs = 0;
+            store.arenaDoc.sonarUntilMs = 0;
+            store.arenaDoc.checkpointRoundActive = false;
+            store.arenaDoc.checkpointDeadlineMs = 0;
+            store.arenaDoc.winnerId = victor.id;
+            store.arenaDoc.winnerName = victor.name;
+            store.announcements.unshift({
+              docId: "GAME_ENDED_VICTORY",
+              title: "THE GAMES HAVE ENDED",
+              message: `VICTOR CROWNED: ${victor.name}${districtTag} is the last tribute standing!`,
+              type: "VICTORY",
+              targetType: "ALL",
+              recipients: [],
+              cleared: false,
+              timestamp: timeStr,
+              createdAtMs: nowMs
+            });
+            store.logs.unshift({
+              type: "VICTOR",
+              message: `VICTOR CROWNED: ${victor.name}${districtTag} is the last tribute standing!`,
+              timestamp: timeStr,
+              createdAtMs: nowMs
+            });
+          }
+        });
+
+        if (errorMsg) {
+          feedbackFn(errorMsg, "error");
           return;
         }
-        const hunter = state.players[myPlayerId];
-        const target = state.players[targetId];
-        if (!hunter || hunter.status !== "ALIVE") {
-          feedbackFn("ACCESS DENIED: You are no longer alive.", "error");
-          return;
+        if (source === "MANUAL") {
+          document.getElementById("manualTargetIdInput").value = "";
+          document.getElementById("manualSecretInput").value = "";
+        } else if (source === "DOSSIER") {
+          document.getElementById("dossierSecretInput").value = "";
         }
-        if (!target) {
-          feedbackFn("TARGET NOT FOUND: Unknown Badge ID.", "error");
-          return;
-        }
-        if (target.secret !== targetSecret) {
-          feedbackFn("SECRET MISMATCH: Invalid Secret Key for target.", "error");
-          return;
-        }
-        if (target.status === "DEAD") {
-          feedbackFn(`${target.name} has already been eliminated!`, "error");
-          return;
-        }
-        target.status = "DEAD";
-        target.eliminatedBy = myPlayerId;
-        hunter.kills = (hunter.kills || 0) + 1;
-        state.logs.unshift({ message: `${hunter.name} eliminated ${target.name}`, timestamp: Date.now() });
-        saveSandboxState(state);
-        feedbackFn(`ELIMINATION CONFIRMED: ${target.name} is out!`, "success");
+        feedbackFn(`ELIMINATED ${String(killedName || "TRIBUTE").toUpperCase()}!`, "success");
         return;
       }
 
@@ -2587,7 +3194,10 @@
         const targetRef = doc(db, "arenas", roomId, "players", targetId);
 
         let eliminatedTargetName = "";
+        let eliminatedTargetDistrict = "";
         let hunterName = "";
+        let victorName = "";
+        let victorDistrict = "";
         let isAutoVictory = false;
         let deflectedReason = "";
 
@@ -2632,7 +3242,7 @@
 
           const txNow = Date.now();
 
-          if (typeof targetObj.shieldUntilMs === "number" && targetObj.shieldUntilMs > txNow) {
+          if (getShieldExpiryMs(targetObj) > txNow) {
             deflectedReason = `SHIELD DEFLECTED! ${targetObj.name} is protected by an Aegis Immunity Shield!`;
             tx.update(targetRef, {
               lastDeflectedAtMs: txNow
@@ -2640,7 +3250,7 @@
             return;
           }
 
-          if (targetObj.hasPhoenixMedkit) {
+          if (hasActiveMedkit(targetObj)) {
             deflectedReason = `PHOENIX MED-KIT TRIGGERED! ${targetObj.name} survived the hit and gained a 20s sprint shield!`;
             const sprintShieldExp = txNow + 20 * 1000;
             tx.update(targetRef, {
@@ -2654,6 +3264,7 @@
           }
 
           eliminatedTargetName = targetObj.name;
+          eliminatedTargetDistrict = targetObj.district || "District 12";
           hunterName = hunterObj.name;
 
           tx.update(targetRef, {
@@ -2680,20 +3291,34 @@
 
           if (otherAlive.length === 1 && allPlayersMap.size >= 2) {
             isAutoVictory = true;
+            victorName = otherAlive[0].name;
+            victorDistrict = otherAlive[0].district || "";
+            const districtTag = victorDistrict ? ` of ${victorDistrict}` : "";
+            const vicTimeStr = new Date(txNow).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+
             tx.update(arenaRef, {
               status: "ENDED",
+              allowManualKill: false,
+              ceasefireUntilMs: 0,
+              sonarUntilMs: 0,
+              checkpointRoundActive: false,
+              checkpointDeadlineMs: 0,
               winnerId: otherAlive[0].id,
               winnerName: otherAlive[0].name,
-              endedAt: serverTimestamp()
+              endedAt: serverTimestamp(),
+              updatedAt: serverTimestamp()
             });
 
             const victoryAnnRef = doc(db, "arenas", roomId, "announcements", "GAME_ENDED_VICTORY");
             tx.set(victoryAnnRef, {
-              title: "VICTOR CROWNED",
-              message: `THE GAMES HAVE CONCLUDED! ${otherAlive[0].name} is the last tribute standing and Victor of the Arena!`,
-              type: "STANDARD",
+              title: "THE GAMES HAVE ENDED",
+              message: `VICTOR CROWNED: ${victorName}${districtTag} is the last tribute standing!`,
+              type: "VICTORY",
               targetType: "ALL",
               recipients: [],
+              cleared: false,
+              timestamp: vicTimeStr,
+              createdAtMs: txNow,
               createdAt: serverTimestamp()
             });
           }
@@ -2705,20 +3330,24 @@
           return;
         }
 
+        const logNowMs = Date.now();
+        const logTimeStr = new Date(logNowMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+
         await addDoc(collection(db, "arenas", roomId, "logs"), {
-          message: `${hunterName} eliminated ${eliminatedTargetName}`,
+          message: `${hunterName} eliminated ${eliminatedTargetName} (${eliminatedTargetDistrict})`,
           type: "ELIMINATION",
-          timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }),
-          createdAtMs: Date.now(),
+          timestamp: logTimeStr,
+          createdAtMs: logNowMs,
           createdAt: serverTimestamp()
         });
 
         if (isAutoVictory) {
+          const districtTag = victorDistrict ? ` of ${victorDistrict}` : "";
           await addDoc(collection(db, "arenas", roomId, "logs"), {
-            message: `VICTORY: ${hunterName} is the last tribute standing!`,
-            type: "SYSTEM",
-            timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }),
-            createdAtMs: Date.now(),
+            message: `VICTOR CROWNED: ${victorName}${districtTag} is the last tribute standing!`,
+            type: "VICTOR",
+            timestamp: logTimeStr,
+            createdAtMs: logNowMs + 1,
             createdAt: serverTimestamp()
           });
         }
@@ -2742,9 +3371,11 @@
       document.getElementById("cannonVictimDistrict").textContent = victim.district || "District Unassigned";
       document.getElementById("cannonKillerText").textContent = killer
         ? `Eliminated by ${killer.name}`
-        : victim.eliminatedBy === "COUNTDOWN_CURSE"
-          ? "Succumbed to the Countdown Curse"
-          : "Eliminated by Capitol Command";
+        : victim.eliminatedByName
+          ? `Eliminated — ${victim.eliminatedByName}`
+          : victim.eliminatedBy === "COUNTDOWN_CURSE"
+            ? "Succumbed to the Countdown Curse"
+            : "Eliminated by Capitol Command";
 
       const remaining = Array.from(allPlayersMap.values()).filter((p) => p.status === "ALIVE").length;
       document.getElementById("cannonRemainingCount").textContent = remaining;
@@ -2783,6 +3414,11 @@
         } else {
           document.getElementById("annModalManhuntVector").textContent = "ENABLE GPS FOR VECTOR";
         }
+      } else if (msg.type === "VICTORY") {
+        card.classList.add("border-gold");
+        badge.className = "px-3 py-1 rounded-full bg-gold/20 text-gold font-mono text-xs font-bold uppercase tracking-wider";
+        badge.textContent = "🏆 THE GAMES HAVE CONCLUDED";
+        title.textContent = msg.title || "THE GAMES HAVE ENDED";
       } else if (msg.type === "CEASEFIRE" || msg.type === "CAPITOL_CEASEFIRE") {
         card.classList.add("border-sky-400");
         badge.className = "px-3 py-1 rounded-full bg-sky-500/20 text-sky-300 font-mono text-xs font-bold uppercase tracking-wider";
@@ -2829,6 +3465,9 @@
       if (msg.type === "MANHUNT") {
         tag.textContent = `🎯 MANHUNT: ${msg.targetName || "TARGET"}`;
         tag.className = "text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-red-600/30 text-red-300";
+      } else if (msg.type === "VICTORY") {
+        tag.textContent = "🏆 THE GAMES HAVE CONCLUDED";
+        tag.className = "text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-gold/25 text-gold";
       } else if (msg.type === "CEASEFIRE" || msg.type === "CAPITOL_CEASEFIRE") {
         tag.textContent = "🕊️ CAPITOL CEASEFIRE";
         tag.className = "text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-sky-500/30 text-sky-300";
@@ -2856,26 +3495,31 @@
         .map((m) => {
           const isWhisper = m.targetType === "SPECIFIC";
           const isManhunt = m.type === "MANHUNT";
+          const isVictory = m.type === "VICTORY";
           const isCeasefire = m.type === "CEASEFIRE" || m.type === "CAPITOL_CEASEFIRE";
           const isSonar = m.type === "SONAR_PING" || m.type === "ARENA_SONAR";
           const borderClass = isManhunt
             ? "border-red-500/60 bg-red-950/25"
-            : isCeasefire
-              ? "border-sky-400/60 bg-sky-950/25"
-              : isSonar
-                ? "border-amber-400/60 bg-amber-950/25"
-                : isWhisper
-                  ? "border-purple-500/60 bg-purple-950/25"
-                  : "border-zinc-800 bg-zinc-950";
+            : isVictory
+              ? "border-gold/60 bg-amber-950/25"
+              : isCeasefire
+                ? "border-sky-400/60 bg-sky-950/25"
+                : isSonar
+                  ? "border-amber-400/60 bg-amber-950/25"
+                  : isWhisper
+                    ? "border-purple-500/60 bg-purple-950/25"
+                    : "border-zinc-800 bg-zinc-950";
           const tagText = isManhunt
             ? `🎯 MANHUNT PING (${m.targetName || "TARGET"})`
-            : isCeasefire
-              ? "🕊️ CAPITOL CEASEFIRE"
-              : isSonar
-                ? "🔊 ARENA SONAR PING"
-                : isWhisper
-                  ? "🔒 PRIVATE WHISPER"
-                  : "📢 BROADCAST";
+            : isVictory
+              ? "🏆 THE GAMES HAVE CONCLUDED"
+              : isCeasefire
+                ? "🕊️ CAPITOL CEASEFIRE"
+                : isSonar
+                  ? "🔊 ARENA SONAR PING"
+                  : isWhisper
+                    ? "🔒 PRIVATE WHISPER"
+                    : "📢 BROADCAST";
 
           return `
             <div class="p-3.5 rounded-2xl border ${borderClass}">
@@ -2912,23 +3556,7 @@
       effectTickInterval = setInterval(renderActiveEffectsAndTimers, 1000);
 
       if (isSandbox) {
-        const state = loadSandboxState();
-        arenaData = state.arena;
-        Object.values(state.players).forEach((p) => {
-          allPlayersMap.set(p.id, p);
-          previousStatuses.set(p.id, p.status);
-        });
-        Object.values(state.checkpoints || {}).forEach((c) => {
-          checkpointsMap.set(c.id, c);
-        });
-        myPlayerData = allPlayersMap.get(myPlayerId);
-        document.getElementById("hudBadgeTag").textContent = myPlayerId;
-        document.getElementById("hudTributeName").textContent = myPlayerData.name;
-        document.getElementById("hudDistrictTag").textContent = myPlayerData.district || "District Unassigned";
-        document.getElementById("aliveCountEl").textContent = Object.values(state.players).filter((p) => p.status === "ALIVE").length;
-        document.getElementById("totalCountEl").textContent = Object.keys(state.players).length;
-        document.getElementById("myKillsEl").textContent = myPlayerData.kills || 0;
-        renderHUDState();
+        syncFromSandboxStore();
         return;
       }
 
@@ -3156,13 +3784,13 @@
         let initialPlayerSnapshotData = null;
 
         if (isSandbox) {
-          const state = loadSandboxState();
-          const player = state.players[rawBadge];
+          const store = loadSandboxStore(rawRoom);
+          const player = store.players.find((p) => p.id === rawBadge);
           if (!player) throw new Error(`Badge ID "${rawBadge}" not found in sandbox.`);
 
           const isSameBoundDevice = player.boundDeviceId === DEVICE_UUID || lockedBadgeForDevice === rawBadge;
 
-          if (state.arena.status === "REGISTRATION_OPEN") {
+          if (store.arenaDoc.status === "REGISTRATION_OPEN") {
             clearSessionLocksForRoom(rawRoom);
           } else {
             if (lockedBadgeForDevice && lockedBadgeForDevice !== rawBadge) {
@@ -3184,9 +3812,11 @@
 
           roomId = rawRoom;
           myPlayerId = rawBadge;
-          player.boundDeviceId = DEVICE_UUID;
-          saveSandboxState(state);
-          initialPlayerSnapshotData = { id: rawBadge, ...player };
+          mutateSandboxStore((s) => {
+            const target = s.players.find((p) => p.id === rawBadge);
+            if (target) target.boundDeviceId = DEVICE_UUID;
+          }, rawRoom);
+          initialPlayerSnapshotData = { ...player, boundDeviceId: DEVICE_UUID };
         } else {
           const arenaRef = doc(db, "arenas", rawRoom);
           const playerRef = doc(db, "arenas", rawRoom, "players", rawBadge);
@@ -3226,7 +3856,6 @@
               throw new Error("DEVICE CONFLICT: This Badge ID is already locked to another phone. Ask the Gamemaker to UNBIND it if you switched devices.");
             }
 
-            // Allow an eliminated tribute to re-enter ONLY with the same Badge ID locked to this device
             if (pData.status === "DEAD" && !isSameBoundDevice) {
               throw new Error(`ELIMINATED TRIBUTE: ${pData.name} has already fallen and cannot be claimed by a new device.`);
             }
@@ -3249,10 +3878,8 @@
           }
         }
 
-        // Pre-seed myPlayerData so announcement listeners immediately know if status is DEAD
         myPlayerData = initialPlayerSnapshotData;
 
-        // Persist device-bound session lock so this phone cannot switch to another badge in this game session
         setLockedBadgeForDeviceInRoom(rawRoom, rawBadge);
         localStorage.setItem("arena_active_session", JSON.stringify({ roomId, myPlayerId }));
         refreshLoginLockBanner();
@@ -3261,7 +3888,6 @@
         document.getElementById("loginView").classList.add("hidden");
         document.getElementById("hudView").classList.remove("hidden");
 
-        // Ensure camera starts in manual OFF state (never auto-started)
         await stopQrScanner();
 
         attachRealtimeListeners();
