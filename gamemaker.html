@@ -1243,7 +1243,8 @@
                 document.getElementById("gm-login-password").value = "";
                 showToast("Capitol Command clearance verified.", "emerald");
             } catch (err) {
-                errBox.textContent = "ACCESS DENIED: Invalid Gamemaker email or password.";
+                console.error("Auth Error:", err.code, err.message);
+                errBox.textContent = `ACCESS DENIED (${err.code}): ${err.message}`;
                 errBox.classList.remove("hidden");
             } finally {
                 submitBtn.disabled = false;
