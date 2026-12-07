@@ -2137,6 +2137,13 @@
                         createdAtMs: nowMs,
                         createdAt: serverTimestamp()
                     });
+                    await addDoc(collection(db, "arenas", currentRoomId, "logs"), {
+                        type: "VICTOR",
+                        message: `VICTOR CROWNED: ${victor.name}${districtTag} is the last tribute standing!`,
+                        timestamp: timeStr,
+                        createdAtMs: nowMs,
+                        createdAt: serverTimestamp()
+                    });
                 } else {
                     saveSandboxRoom((store) => {
                         store.arenaDoc.status = "ENDED";
@@ -2155,6 +2162,12 @@
                             targetType: "ALL",
                             recipients: [],
                             cleared: false,
+                            timestamp: timeStr,
+                            createdAtMs: nowMs
+                        });
+                        store.logs.unshift({
+                            type: "VICTOR",
+                            message: `VICTOR CROWNED: ${victor.name}${districtTag} is the last tribute standing!`,
                             timestamp: timeStr,
                             createdAtMs: nowMs
                         });
@@ -2501,7 +2514,20 @@
 
             const nowMs = Date.now();
             const timeStr = new Date(nowMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-            const logText = `COMMS (${audience}) — ${title.toUpperCase()}: ${message}`;
+
+            let audienceLabel = "TO ALL TRIBUTES";
+            if (audience === "DEAD") {
+                audienceLabel = "TO FALLEN TRIBUTES";
+            } else if (audience === "ALIVE") {
+                audienceLabel = "TO ALIVE TRIBUTES";
+            } else if (audience === "SPECIFIC") {
+                const targetNames = recipients.map(id => {
+                    const found = playersList.find(p => p.id === id);
+                    return found ? found.name : id;
+                });
+                audienceLabel = `TO ${targetNames.join(", ")}`;
+            }
+            const logText = `${audienceLabel} — ${title.toUpperCase()}: ${message}`;
 
             const docPayload = {
                 title: title.toUpperCase(),
@@ -2520,7 +2546,7 @@
                     createdAt: serverTimestamp()
                 });
                 await addDoc(collection(db, "arenas", currentRoomId, "logs"), {
-                    type: "SYSTEM",
+                    type: "BROADCAST",
                     message: logText,
                     timestamp: timeStr,
                     createdAtMs: nowMs,
@@ -2530,7 +2556,7 @@
                 saveSandboxRoom((store) => {
                     store.announcements.unshift({ docId: `ANN-${nowMs}`, ...docPayload });
                     store.logs.unshift({
-                        type: "SYSTEM",
+                        type: "BROADCAST",
                         message: logText,
                         timestamp: timeStr,
                         createdAtMs: nowMs
@@ -2555,15 +2581,48 @@
                 const isKill = l.type === "ELIMINATION";
                 const isDrop = l.type === "SUPPLY DROP";
                 const isChk = l.type === "CHECKPOINT";
-                const borderClass = isKill ? "border-crimson/50" : (isDrop ? "border-cyan/40" : (isChk ? "border-emerald/40" : "border-edge"));
-                const badgeClass = isKill ? "bg-crimson/20 text-crimson" : (isDrop ? "bg-cyan/20 text-cyan" : (isChk ? "bg-emerald/20 text-emerald" : "bg-zinc-800 text-zinc-300"));
+                const isBroadcast = l.type === "BROADCAST";
+                const isVictor = l.type === "VICTOR";
+
+                const borderClass = isKill
+                    ? "border-crimson/50"
+                    : isDrop
+                    ? "border-cyan/40"
+                    : isChk
+                    ? "border-emerald/40"
+                    : isBroadcast
+                    ? "border-whisper/50"
+                    : isVictor
+                    ? "border-gold/60"
+                    : "border-edge";
+
+                const badgeClass = isKill
+                    ? "bg-crimson/20 text-crimson"
+                    : isDrop
+                    ? "bg-cyan/20 text-cyan"
+                    : isChk
+                    ? "bg-emerald/20 text-emerald"
+                    : isBroadcast
+                    ? "bg-whisper/20 text-whisper"
+                    : isVictor
+                    ? "bg-gold/20 text-gold"
+                    : "bg-zinc-800 text-zinc-300";
+
+                const textClass = isKill
+                    ? "text-red-200"
+                    : isBroadcast
+                    ? "text-purple-200"
+                    : isVictor
+                    ? "text-amber-200"
+                    : "text-zinc-200";
+
                 return `
                     <div class="p-3 rounded-2xl bg-obsidian border ${borderClass} flex items-start justify-between gap-3">
                         <div class="flex items-start gap-2.5 min-w-0 flex-1">
                             <span class="px-2 py-0.5 mt-0.5 rounded font-mono text-[9px] font-bold uppercase shrink-0 ${badgeClass}">
                                 ${escapeHtml(l.type || "SYSTEM")}
                             </span>
-                            <p class="text-xs font-semibold ${isKill ? "text-red-200" : "text-zinc-200"} break-words whitespace-pre-wrap leading-relaxed">${escapeHtml(l.message || "")}</p>
+                            <p class="text-xs font-semibold ${textClass} break-words whitespace-pre-wrap leading-relaxed">${escapeHtml(l.message || "")}</p>
                         </div>
                         <span class="font-mono text-[10px] text-zinc-500 shrink-0">${escapeHtml(l.timestamp || "")}</span>
                     </div>
