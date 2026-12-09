@@ -60,10 +60,23 @@
                 linear-gradient(to right, rgba(39, 39, 42, 0.42) 1px, transparent 1px),
                 linear-gradient(to bottom, rgba(39, 39, 42, 0.42) 1px, transparent 1px);
         }
+        .qr-box {
+            width: 156px;
+            height: 156px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
         .qr-box img, .qr-box canvas {
             margin: 0 auto;
             display: block;
             border-radius: 6px;
+            max-width: 100%;
+            max-height: 100%;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
         }
         @keyframes radarSweep {
             0% { transform: rotate(0deg); }
@@ -148,6 +161,8 @@
             }
 
             .print-card .qr-box {
+                width: auto !important;
+                height: auto !important;
                 padding: 0 !important;
                 margin: 2px 0 !important;
             }
@@ -379,14 +394,14 @@
             <button type="button" id="tab-btn-drops" onclick="switchWorkspaceTab('drops')" class="px-3 py-3 rounded-xl text-zinc-400 hover:text-white hover:bg-obsidian/60 font-display text-xs font-bold tracking-wider uppercase transition">
                 2. SUPPLY DROPS &amp; CRATES
             </button>
+            <button type="button" id="tab-btn-checkpoints" onclick="switchWorkspaceTab('checkpoints')" class="px-3 py-3 rounded-xl text-zinc-400 hover:text-white hover:bg-obsidian/60 font-display text-xs font-bold tracking-wider uppercase transition">
+                3. CHECKPOINTS &amp; BEACONS
+            </button>
             <button type="button" id="tab-btn-radar" onclick="switchWorkspaceTab('radar')" class="px-3 py-3 rounded-xl text-zinc-400 hover:text-white hover:bg-obsidian/60 font-display text-xs font-bold tracking-wider uppercase transition">
-                3. LIVE GPS RADAR &amp; MANHUNT
+                4. LIVE GPS RADAR &amp; MANHUNT
             </button>
-            <button type="button" id="tab-btn-comms" onclick="switchWorkspaceTab('comms')" class="px-3 py-3 rounded-xl text-zinc-400 hover:text-white hover:bg-obsidian/60 font-display text-xs font-bold tracking-wider uppercase transition">
-                4. ANNOUNCEMENTS &amp; LOGS
-            </button>
-            <button type="button" id="tab-btn-checkpoints" onclick="switchWorkspaceTab('checkpoints')" class="col-span-2 lg:col-span-1 px-3 py-3 rounded-xl text-zinc-400 hover:text-white hover:bg-obsidian/60 font-display text-xs font-bold tracking-wider uppercase transition">
-                5. CHECKPOINTS &amp; BEACONS
+            <button type="button" id="tab-btn-comms" onclick="switchWorkspaceTab('comms')" class="col-span-2 lg:col-span-1 px-3 py-3 rounded-xl text-zinc-400 hover:text-white hover:bg-obsidian/60 font-display text-xs font-bold tracking-wider uppercase transition">
+                5. ANNOUNCEMENTS &amp; LOGS
             </button>
         </nav>
 
@@ -681,179 +696,7 @@
         </section>
 
         <!-- ================================================================= -->
-        <!-- TAB 3: LIVE GPS RADAR & MANHUNT PING + GPS TELEMETRY TOGGLE       -->
-        <!-- ================================================================= -->
-        <section id="tab-panel-radar" class="no-print hidden space-y-6">
-            <!-- Master GPS Telemetry Quota Saver Switch -->
-            <div class="bg-panel border border-emerald/40 rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                <div>
-                    <span class="font-mono text-[10px] font-bold text-emerald uppercase tracking-widest">FIREBASE QUOTA &amp; SATELLITE CONTROL</span>
-                    <h3 class="font-display text-base font-bold text-white uppercase mt-0.5">LIVE GPS TELEMETRY STREAMING</h3>
-                    <p class="text-xs text-zinc-400 mt-0.5">
-                        When OFF, tribute phones pause background GPS geolocation writes to save Firestore quota. Automatically switches ON if you trigger a Manhunt Ping.
-                    </p>
-                </div>
-                <button type="button" id="btn-toggle-gps-telemetry" onclick="toggleGpsTelemetry()" class="px-5 py-3 rounded-2xl bg-obsidian border-2 border-edge font-mono text-xs font-bold text-zinc-400 uppercase transition shrink-0">
-                    GPS TELEMETRY: OFF
-                </button>
-            </div>
-
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-
-                <!-- Left: Tactical Relative Radar Canvas -->
-                <div class="lg:col-span-7 bg-panel border border-edge rounded-3xl p-6 space-y-4">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <div>
-                            <span class="font-mono text-[10px] font-bold text-emerald uppercase tracking-widest">SATELLITE TELEMETRY</span>
-                            <h3 class="font-display text-lg font-bold text-white uppercase">LIVE ARENA GPS RADAR</h3>
-                        </div>
-                        <span id="radar-gps-count" class="px-3 py-1 rounded-full bg-obsidian border border-emerald/40 font-mono text-xs font-bold text-emerald">
-                            GPS STANDBY (OFF)
-                        </span>
-                    </div>
-
-                    <div class="relative aspect-square max-w-md mx-auto bg-obsidian rounded-full border-2 border-emerald/40 overflow-hidden shadow-[0_0_50px_rgba(16,185,129,0.15)]">
-                        <svg id="arena-radar-svg" viewBox="0 0 400 400" class="w-full h-full">
-                            <!-- Concentric Range Rings -->
-                            <circle cx="200" cy="200" r="60" fill="none" stroke="rgba(16,185,129,0.2)" stroke-width="1"/>
-                            <circle cx="200" cy="200" r="120" fill="none" stroke="rgba(16,185,129,0.2)" stroke-width="1"/>
-                            <circle cx="200" cy="200" r="180" fill="none" stroke="rgba(16,185,129,0.28)" stroke-width="1.5"/>
-                            <!-- Crosshairs -->
-                            <line x1="200" y1="10" x2="200" y2="390" stroke="rgba(16,185,129,0.2)" stroke-width="1"/>
-                            <line x1="10" y1="200" x2="390" y2="200" stroke="rgba(16,185,129,0.2)" stroke-width="1"/>
-                            <!-- Cardinal Labels -->
-                            <text x="200" y="22" text-anchor="middle" fill="#10b981" font-family="JetBrains Mono" font-size="11" font-weight="bold">N</text>
-                            <text x="200" y="388" text-anchor="middle" fill="#71717a" font-family="JetBrains Mono" font-size="10">S</text>
-                            <text x="384" y="204" text-anchor="middle" fill="#71717a" font-family="JetBrains Mono" font-size="10">E</text>
-                            <text x="16" y="204" text-anchor="middle" fill="#71717a" font-family="JetBrains Mono" font-size="10">W</text>
-                            <!-- Sweep Line -->
-                            <line x1="200" y1="200" x2="200" y2="15" stroke="rgba(16,185,129,0.65)" stroke-width="2" class="radar-sweep"/>
-                            <!-- Dynamic Tribute Pins Layer -->
-                            <g id="radar-pins-layer"></g>
-                        </svg>
-                    </div>
-
-                    <p class="font-mono text-[10px] text-zinc-400 text-center">
-                        Auto-centers on the centroid of active tribute GPS signals. Ghost-Cloaked tributes appear in purple.
-                    </p>
-                </div>
-
-                <!-- Right: Manhunt Ping Trigger + Cancel Manhunt Ping + Telemetry Feed -->
-                <div class="lg:col-span-5 space-y-6">
-                    <div class="bg-panel border-2 border-crimson/50 rounded-3xl p-6 space-y-4 shadow-[0_0_35px_rgba(220,38,38,0.18)]">
-                        <div>
-                            <span class="font-mono text-[10px] font-bold text-crimson uppercase tracking-widest">CAPITOL BOUNTY SYSTEM</span>
-                            <h3 class="font-display text-lg font-bold text-white uppercase">MANHUNT GPS PING</h3>
-                            <p class="text-xs text-zinc-400 mt-1">
-                                Broadcast a target tribute's live GPS bearing &amp; distance to every phone in the Arena, or cancel an active hunt immediately.
-                            </p>
-                        </div>
-
-                        <div>
-                            <label for="select-manhunt-target" class="block font-mono text-[10px] text-zinc-400 uppercase mb-1.5">Select Alive Target Tribute</label>
-                            <select id="select-manhunt-target" class="w-full px-3.5 py-3 rounded-2xl bg-obsidian border border-edge text-xs font-semibold text-white focus:outline-none focus:border-crimson">
-                                <option value="">Select alive tribute...</option>
-                            </select>
-                        </div>
-
-                        <!-- TRIGGER MANHUNT + CANCEL MANHUNT BUTTONS -->
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-                            <button type="button" onclick="triggerManhuntPing()" class="py-3.5 px-3 rounded-2xl bg-crimson hover:bg-red-500 text-white font-display text-xs font-bold tracking-wider uppercase transition shadow-lg shadow-crimson/30">
-                                🎯 TRIGGER MANHUNT PING
-                            </button>
-                            <button type="button" id="cancelManhuntBtn" onclick="cancelManhuntPing()" class="py-3.5 px-3 rounded-2xl bg-zinc-900 hover:bg-red-950 border border-crimson/60 text-red-300 hover:text-white font-display text-xs font-bold tracking-wider uppercase transition">
-                                ✖ CANCEL MANHUNT PING
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Individual Tribute GPS Coordinates List -->
-                    <div class="bg-panel border border-edge rounded-3xl p-5 space-y-3">
-                        <h4 class="font-display text-sm font-bold text-white uppercase">TRIBUTE GPS TELEMETRY</h4>
-                        <div id="gps-telemetry-list" class="space-y-2 max-h-72 overflow-y-auto pr-1">
-                            <p class="text-xs text-zinc-500 italic text-center py-6">Awaiting tribute GPS coordinates...</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ================================================================= -->
-        <!-- TAB 4: ANNOUNCEMENTS, WHISPERS & KILL FEED LOGS                   -->
-        <!-- ================================================================= -->
-        <section id="tab-panel-comms" class="no-print hidden space-y-6">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-
-                <!-- Left: Capitol Broadcast & Private Whisper Composer -->
-                <div class="lg:col-span-6 bg-panel border border-edge rounded-3xl p-6 space-y-4">
-                    <div>
-                        <span class="font-mono text-[10px] font-bold text-gold uppercase tracking-widest">CAPITOL PA &amp; SPONSOR INTEL</span>
-                        <h3 class="font-display text-lg font-bold text-white uppercase">SEND BROADCAST OR WHISPER</h3>
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-3">
-                        <div>
-                            <label for="select-comm-type" class="block font-mono text-[10px] text-zinc-400 uppercase mb-1.5">Transmission Type</label>
-                            <select id="select-comm-type" class="w-full px-3 py-2.5 rounded-xl bg-obsidian border border-edge font-mono text-xs text-white focus:outline-none focus:border-gold">
-                                <option value="STANDARD">📢 STANDARD BROADCAST</option>
-                                <option value="HAZARD">⚠️ ARENA HAZARD ALERT</option>
-                                <option value="WHISPER">🟣 PRIVATE SPONSOR WHISPER</option>
-                            </select>
-                        </div>
-
-                        <div>
-                            <label for="select-comm-audience" class="block font-mono text-[10px] text-zinc-400 uppercase mb-1.5">Audience Target</label>
-                            <select id="select-comm-audience" onchange="toggleSpecificRecipientsBox()" class="w-full px-3 py-2.5 rounded-xl bg-obsidian border border-edge font-mono text-xs text-white focus:outline-none focus:border-gold">
-                                <option value="ALL">ALL TRIBUTES</option>
-                                <option value="ALIVE">ALIVE SURVIVORS ONLY</option>
-                                <option value="DEAD">FALLEN TRIBUTES ONLY</option>
-                                <option value="SPECIFIC">SPECIFIC TRIBUTES (WHISPER)</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <!-- Specific Recipients Multi-Select Checkboxes -->
-                    <div id="specific-recipients-box" class="hidden p-3.5 rounded-2xl bg-obsidian border border-whisper/40 space-y-2">
-                        <p class="font-mono text-[10px] font-bold text-whisper uppercase">Select Target Tributes:</p>
-                        <div id="specific-recipients-list" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-40 overflow-y-auto"></div>
-                    </div>
-
-                    <div>
-                        <label for="input-comm-title" class="block font-mono text-[10px] text-zinc-400 uppercase mb-1.5">Headline *</label>
-                        <input type="text" id="input-comm-title" placeholder="e.g. FEAST AT THE CORNUCOPIA" maxlength="80" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-edge text-sm font-bold text-white placeholder-zinc-600 focus:outline-none focus:border-gold">
-                    </div>
-
-                    <div>
-                        <label for="input-comm-message" class="block font-mono text-[10px] text-zinc-400 uppercase mb-1.5">Directive / Whisper Message *</label>
-                        <textarea id="input-comm-message" rows="3" maxlength="550" placeholder="Enter Capitol announcement or secret sponsor clue..." class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-edge text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-gold"></textarea>
-                    </div>
-
-                    <button type="button" onclick="sendCapitolAnnouncement()" class="w-full py-3.5 rounded-2xl bg-gold hover:bg-amber-400 text-obsidian font-display text-sm font-bold tracking-wider uppercase transition shadow-lg shadow-gold/25">
-                        TRANSMIT TO ARENA
-                    </button>
-                </div>
-
-                <!-- Right: Live Kill Feed & Audit Logs -->
-                <div class="lg:col-span-6 bg-panel border border-edge rounded-3xl p-6 space-y-4">
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <span class="font-mono text-[10px] font-bold text-crimson uppercase tracking-widest">REAL-TIME TELEMETRY</span>
-                            <h3 class="font-display text-lg font-bold text-white uppercase">CANNON KILL FEED &amp; AUDIT LOGS</h3>
-                        </div>
-                        <span id="logs-count-badge" class="px-2.5 py-1 rounded-full bg-obsidian border border-edge font-mono text-[10px] text-zinc-400">
-                            0 EVENTS
-                        </span>
-                    </div>
-
-                    <div id="audit-logs-list" class="space-y-2 max-h-[430px] overflow-y-auto pr-1">
-                        <p class="text-xs text-zinc-500 italic text-center py-12">No arena events logged yet.</p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ================================================================= -->
-        <!-- TAB 5: CHECKPOINTS & BEACONS                                      -->
+        <!-- TAB 3: CHECKPOINTS & BEACONS                                      -->
         <!-- ================================================================= -->
         <section id="tab-panel-checkpoints" class="hidden space-y-6">
 
@@ -1065,6 +908,178 @@
             </div>
         </section>
 
+        <!-- ================================================================= -->
+        <!-- TAB 4: LIVE GPS RADAR & MANHUNT PING + GPS TELEMETRY TOGGLE       -->
+        <!-- ================================================================= -->
+        <section id="tab-panel-radar" class="no-print hidden space-y-6">
+            <!-- Master GPS Telemetry Quota Saver Switch -->
+            <div class="bg-panel border border-emerald/40 rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div>
+                    <span class="font-mono text-[10px] font-bold text-emerald uppercase tracking-widest">FIREBASE QUOTA &amp; SATELLITE CONTROL</span>
+                    <h3 class="font-display text-base font-bold text-white uppercase mt-0.5">LIVE GPS TELEMETRY STREAMING</h3>
+                    <p class="text-xs text-zinc-400 mt-0.5">
+                        When OFF, tribute phones pause background GPS geolocation writes to save Firestore quota. Automatically switches ON if you trigger a Manhunt Ping.
+                    </p>
+                </div>
+                <button type="button" id="btn-toggle-gps-telemetry" onclick="toggleGpsTelemetry()" class="px-5 py-3 rounded-2xl bg-obsidian border-2 border-edge font-mono text-xs font-bold text-zinc-400 uppercase transition shrink-0">
+                    GPS TELEMETRY: OFF
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+                <!-- Left: Tactical Relative Radar Canvas -->
+                <div class="lg:col-span-7 bg-panel border border-edge rounded-3xl p-6 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <span class="font-mono text-[10px] font-bold text-emerald uppercase tracking-widest">SATELLITE TELEMETRY</span>
+                            <h3 class="font-display text-lg font-bold text-white uppercase">LIVE ARENA GPS RADAR</h3>
+                        </div>
+                        <span id="radar-gps-count" class="px-3 py-1 rounded-full bg-obsidian border border-emerald/40 font-mono text-xs font-bold text-emerald">
+                            GPS STANDBY (OFF)
+                        </span>
+                    </div>
+
+                    <div class="relative aspect-square max-w-md mx-auto bg-obsidian rounded-full border-2 border-emerald/40 overflow-hidden shadow-[0_0_50px_rgba(16,185,129,0.15)]">
+                        <svg id="arena-radar-svg" viewBox="0 0 400 400" class="w-full h-full">
+                            <!-- Concentric Range Rings -->
+                            <circle cx="200" cy="200" r="60" fill="none" stroke="rgba(16,185,129,0.2)" stroke-width="1"/>
+                            <circle cx="200" cy="200" r="120" fill="none" stroke="rgba(16,185,129,0.2)" stroke-width="1"/>
+                            <circle cx="200" cy="200" r="180" fill="none" stroke="rgba(16,185,129,0.28)" stroke-width="1.5"/>
+                            <!-- Crosshairs -->
+                            <line x1="200" y1="10" x2="200" y2="390" stroke="rgba(16,185,129,0.2)" stroke-width="1"/>
+                            <line x1="10" y1="200" x2="390" y2="200" stroke="rgba(16,185,129,0.2)" stroke-width="1"/>
+                            <!-- Cardinal Labels -->
+                            <text x="200" y="22" text-anchor="middle" fill="#10b981" font-family="JetBrains Mono" font-size="11" font-weight="bold">N</text>
+                            <text x="200" y="388" text-anchor="middle" fill="#71717a" font-family="JetBrains Mono" font-size="10">S</text>
+                            <text x="384" y="204" text-anchor="middle" fill="#71717a" font-family="JetBrains Mono" font-size="10">E</text>
+                            <text x="16" y="204" text-anchor="middle" fill="#71717a" font-family="JetBrains Mono" font-size="10">W</text>
+                            <!-- Sweep Line -->
+                            <line x1="200" y1="200" x2="200" y2="15" stroke="rgba(16,185,129,0.65)" stroke-width="2" class="radar-sweep"/>
+                            <!-- Dynamic Tribute Pins Layer -->
+                            <g id="radar-pins-layer"></g>
+                        </svg>
+                    </div>
+
+                    <p class="font-mono text-[10px] text-zinc-400 text-center">
+                        Auto-centers on the centroid of active tribute GPS signals. Ghost-Cloaked tributes appear in purple.
+                    </p>
+                </div>
+
+                <!-- Right: Manhunt Ping Trigger + Cancel Manhunt Ping + Telemetry Feed -->
+                <div class="lg:col-span-5 space-y-6">
+                    <div class="bg-panel border-2 border-crimson/50 rounded-3xl p-6 space-y-4 shadow-[0_0_35px_rgba(220,38,38,0.18)]">
+                        <div>
+                            <span class="font-mono text-[10px] font-bold text-crimson uppercase tracking-widest">CAPITOL BOUNTY SYSTEM</span>
+                            <h3 class="font-display text-lg font-bold text-white uppercase">MANHUNT GPS PING</h3>
+                            <p class="text-xs text-zinc-400 mt-1">
+                                Broadcast a target tribute's live GPS bearing &amp; distance to every phone in the Arena, or cancel an active hunt immediately.
+                            </p>
+                        </div>
+
+                        <div>
+                            <label for="select-manhunt-target" class="block font-mono text-[10px] text-zinc-400 uppercase mb-1.5">Select Alive Target Tribute</label>
+                            <select id="select-manhunt-target" class="w-full px-3.5 py-3 rounded-2xl bg-obsidian border border-edge text-xs font-semibold text-white focus:outline-none focus:border-crimson">
+                                <option value="">Select alive tribute...</option>
+                            </select>
+                        </div>
+
+                        <!-- TRIGGER MANHUNT + CANCEL MANHUNT BUTTONS -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                            <button type="button" onclick="triggerManhuntPing()" class="py-3.5 px-3 rounded-2xl bg-crimson hover:bg-red-500 text-white font-display text-xs font-bold tracking-wider uppercase transition shadow-lg shadow-crimson/30">
+                                🎯 TRIGGER MANHUNT PING
+                            </button>
+                            <button type="button" id="cancelManhuntBtn" onclick="cancelManhuntPing()" class="py-3.5 px-3 rounded-2xl bg-zinc-900 hover:bg-red-950 border border-crimson/60 text-red-300 hover:text-white font-display text-xs font-bold tracking-wider uppercase transition">
+                                ✖ CANCEL MANHUNT PING
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Individual Tribute GPS Coordinates List -->
+                    <div class="bg-panel border border-edge rounded-3xl p-5 space-y-3">
+                        <h4 class="font-display text-sm font-bold text-white uppercase">TRIBUTE GPS TELEMETRY</h4>
+                        <div id="gps-telemetry-list" class="space-y-2 max-h-72 overflow-y-auto pr-1">
+                            <p class="text-xs text-zinc-500 italic text-center py-6">Awaiting tribute GPS coordinates...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- TAB 5: ANNOUNCEMENTS, WHISPERS & KILL FEED LOGS                   -->
+        <!-- ================================================================= -->
+        <section id="tab-panel-comms" class="no-print hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+                <!-- Left: Capitol Broadcast & Private Whisper Composer -->
+                <div class="lg:col-span-6 bg-panel border border-edge rounded-3xl p-6 space-y-4">
+                    <div>
+                        <span class="font-mono text-[10px] font-bold text-gold uppercase tracking-widest">CAPITOL PA &amp; SPONSOR INTEL</span>
+                        <h3 class="font-display text-lg font-bold text-white uppercase">SEND BROADCAST OR WHISPER</h3>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label for="select-comm-type" class="block font-mono text-[10px] text-zinc-400 uppercase mb-1.5">Transmission Type</label>
+                            <select id="select-comm-type" class="w-full px-3 py-2.5 rounded-xl bg-obsidian border border-edge font-mono text-xs text-white focus:outline-none focus:border-gold">
+                                <option value="STANDARD">📢 STANDARD BROADCAST</option>
+                                <option value="HAZARD">⚠️ ARENA HAZARD ALERT</option>
+                                <option value="WHISPER">🟣 PRIVATE SPONSOR WHISPER</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="select-comm-audience" class="block font-mono text-[10px] text-zinc-400 uppercase mb-1.5">Audience Target</label>
+                            <select id="select-comm-audience" onchange="toggleSpecificRecipientsBox()" class="w-full px-3 py-2.5 rounded-xl bg-obsidian border border-edge font-mono text-xs text-white focus:outline-none focus:border-gold">
+                                <option value="ALL">ALL TRIBUTES</option>
+                                <option value="ALIVE">ALIVE SURVIVORS ONLY</option>
+                                <option value="DEAD">FALLEN TRIBUTES ONLY</option>
+                                <option value="SPECIFIC">SPECIFIC TRIBUTES (WHISPER)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Specific Recipients Multi-Select Checkboxes -->
+                    <div id="specific-recipients-box" class="hidden p-3.5 rounded-2xl bg-obsidian border border-whisper/40 space-y-2">
+                        <p class="font-mono text-[10px] font-bold text-whisper uppercase">Select Target Tributes:</p>
+                        <div id="specific-recipients-list" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-40 overflow-y-auto"></div>
+                    </div>
+
+                    <div>
+                        <label for="input-comm-title" class="block font-mono text-[10px] text-zinc-400 uppercase mb-1.5">Headline *</label>
+                        <input type="text" id="input-comm-title" placeholder="e.g. FEAST AT THE CORNUCOPIA" maxlength="80" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-edge text-sm font-bold text-white placeholder-zinc-600 focus:outline-none focus:border-gold">
+                    </div>
+
+                    <div>
+                        <label for="input-comm-message" class="block font-mono text-[10px] text-zinc-400 uppercase mb-1.5">Directive / Whisper Message *</label>
+                        <textarea id="input-comm-message" rows="3" maxlength="550" placeholder="Enter Capitol announcement or secret sponsor clue..." class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-edge text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-gold"></textarea>
+                    </div>
+
+                    <button type="button" onclick="sendCapitolAnnouncement()" class="w-full py-3.5 rounded-2xl bg-gold hover:bg-amber-400 text-obsidian font-display text-sm font-bold tracking-wider uppercase transition shadow-lg shadow-gold/25">
+                        TRANSMIT TO ARENA
+                    </button>
+                </div>
+
+                <!-- Right: Live Kill Feed & Audit Logs -->
+                <div class="lg:col-span-6 bg-panel border border-edge rounded-3xl p-6 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <span class="font-mono text-[10px] font-bold text-crimson uppercase tracking-widest">REAL-TIME TELEMETRY</span>
+                            <h3 class="font-display text-lg font-bold text-white uppercase">CANNON KILL FEED &amp; AUDIT LOGS</h3>
+                        </div>
+                        <span id="logs-count-badge" class="px-2.5 py-1 rounded-full bg-obsidian border border-edge font-mono text-[10px] text-zinc-400">
+                            0 EVENTS
+                        </span>
+                    </div>
+
+                    <div id="audit-logs-list" class="space-y-2 max-h-[430px] overflow-y-auto pr-1">
+                        <p class="text-xs text-zinc-500 italic text-center py-12">No arena events logged yet.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
     </main>
 
     <!-- ==================== FIREBASE FIRESTORE V10.12.2 REAL-TIME ENGINE ==================== -->
@@ -1145,10 +1160,6 @@
 
         let pendingConfirmCallback = null;
         let resolvedRoundLock = "";
-        let isBatchEliminating = false;
-        let prevPlayerStatusMap = new Map();
-        const resolvedCurseSet = new Set();
-        let autoVictorCrowned = false;
 
         const PRINT_LAYOUT_PRESETS = {
             "1_A4": { cols: 1, qrSize: 340, cardMinH: "276mm", titleSize: "2rem", metaSize: "1rem", keySize: "1.35rem" },
@@ -1294,10 +1305,6 @@
             currentRoomId = roomInput;
             localStorage.setItem("gm_last_room", currentRoomId);
 
-            prevPlayerStatusMap.clear();
-            resolvedCurseSet.clear();
-            autoVictorCrowned = false;
-
             if (unsubArena) { unsubArena(); unsubArena = null; }
             if (unsubPlayers) { unsubPlayers(); unsubPlayers = null; }
             if (unsubDrops) { unsubDrops(); unsubDrops = null; }
@@ -1364,47 +1371,12 @@
                 });
 
                 const pQ = query(collection(db, "arenas", currentRoomId, "players"), orderBy("createdOrder", "asc"));
-                unsubPlayers = onSnapshot(pQ, async (colSnap) => {
+                unsubPlayers = onSnapshot(pQ, (colSnap) => {
                     const arr = [];
                     colSnap.forEach(d => arr.push({ id: d.id, ...d.data() }));
-
-                    for (const p of arr) {
-                        const prevStatus = prevPlayerStatusMap.get(p.id);
-                        if (prevStatus === "ALIVE" && p.status === "DEAD") {
-                            const hasCurseFields =
-                                p.eliminatedBy === "CURSE" ||
-                                Math.max(Number(p.curseUntil || 0), Number(p.curseDeadline || 0)) > 0;
-
-                            if (hasCurseFields && !resolvedCurseSet.has(p.id) && p.eliminatedBy !== "CAPITOL") {
-                                resolvedCurseSet.add(p.id);
-                                const nowMs = Date.now();
-                                const timeStr = new Date(nowMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-                                await updateDoc(doc(db, "arenas", currentRoomId, "players", p.id), {
-                                    eliminatedBy: "CAPITOL",
-                                    eliminatedByName: "4-Min Countdown Curse",
-                                    curseUntil: null,
-                                    curseDeadline: 0,
-                                    sirenUntil: 0
-                                });
-                                await addDoc(collection(db, "arenas", currentRoomId, "logs"), {
-                                    type: "ELIMINATION",
-                                    message: `${p.name} (${p.district || "District 12"}) eliminated — 4-Min Countdown Curse expired`,
-                                    timestamp: timeStr,
-                                    createdAtMs: nowMs,
-                                    createdAt: serverTimestamp()
-                                });
-                            }
-                        }
-                        if (p.status === "ALIVE") {
-                            resolvedCurseSet.delete(p.id);
-                        }
-                        prevPlayerStatusMap.set(p.id, p.status);
-                    }
-
                     playersList = arr;
                     renderAll();
-                    await evaluateLastPersonScanRound();
-                    await checkAutoVictorUniversal();
+                    evaluateLastPersonScanRound();
                 });
 
                 const dQ = query(collection(db, "arenas", currentRoomId, "supplyDrops"), orderBy("createdOrder", "desc"));
@@ -1554,7 +1526,7 @@
 
         async function executePhaseChange(newStatus) {
             const nowMs = Date.now();
-            const timeStr = new Date(nowMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+            const timeStr = formatTime24(nowMs);
 
             const updates = {
                 status: newStatus,
@@ -1634,10 +1606,6 @@
         async function executeResetArena() {
             const cap = Math.max(2, Math.min(200, parseInt(document.getElementById("input-max-tributes").value, 10) || 24));
             resolvedRoundLock = "";
-            prevPlayerStatusMap.clear();
-            resolvedCurseSet.clear();
-            autoVictorCrowned = false;
-
             if (isLiveFirebase && db) {
                 for (const sub of ["players", "supplyDrops", "checkpoints", "announcements", "logs"]) {
                     const snap = await getDocs(collection(db, "arenas", currentRoomId, sub));
@@ -1723,14 +1691,13 @@
             currentPrintPresetKey = presetKey;
             localStorage.setItem("gm_print_size", presetKey);
             applyPrintLayoutVars(presetKey);
-            renderAll();
         };
 
         window.switchWorkspaceTab = function(tabKey) {
-            ["roster", "drops", "radar", "comms", "checkpoints"].forEach(k => {
+            ["roster", "drops", "checkpoints", "radar", "comms"].forEach(k => {
                 const btn = document.getElementById(`tab-btn-${k}`);
                 const panel = document.getElementById(`tab-panel-${k}`);
-                const spanCol = k === "checkpoints" ? "col-span-2 lg:col-span-1 " : "";
+                const spanCol = k === "comms" ? "col-span-2 lg:col-span-1 " : "";
                 if (k === tabKey) {
                     btn.className = `${spanCol}px-3 py-3 rounded-xl bg-gold text-obsidian font-display text-xs font-bold tracking-wider uppercase transition`;
                     panel.classList.remove("hidden");
@@ -1788,7 +1755,7 @@
             const playerId = getNextSequentialBadgeId();
             const secret = generateSecretKey(6);
             const nowMs = Date.now();
-            const timeStr = new Date(nowMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+            const timeStr = formatTime24(nowMs);
 
             const newPlayer = {
                 id: playerId,
@@ -1850,7 +1817,7 @@
 
         window.toggleCapitolCeasefire = async function() {
             const nowMs = Date.now();
-            const timeStr = new Date(nowMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+            const timeStr = formatTime24(nowMs);
             const isActive = Number(arenaDoc.ceasefireUntilMs || 0) > nowMs;
             const customSec = Math.max(5, Math.min(3600, parseInt(document.getElementById("input-ceasefire-sec").value, 10) || 60));
             const nextUntil = isActive ? 0 : nowMs + customSec * 1000;
@@ -1917,7 +1884,7 @@
 
         window.toggleArenaSonar = async function() {
             const nowMs = Date.now();
-            const timeStr = new Date(nowMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+            const timeStr = formatTime24(nowMs);
             const isActive = Number(arenaDoc.sonarUntilMs || 0) > nowMs;
             const customSec = Math.max(3, Math.min(600, parseInt(document.getElementById("input-sonar-sec").value, 10) || 15));
             const nextUntil = isActive ? 0 : nowMs + customSec * 1000;
@@ -1986,57 +1953,7 @@
             updateOverrideButtonsUI();
 
             const now = Date.now();
-
-            // 1. Authoritative 4-Minute Countdown Curse enforcement
-            if (arenaDoc.status === "GAME_ACTIVE") {
-                for (const p of playersList) {
-                    if (p.status !== "ALIVE" || resolvedCurseSet.has(p.id)) continue;
-                    const curseDeadline = Math.max(Number(p.curseUntil || 0), Number(p.curseDeadline || 0));
-                    if (curseDeadline > 0 && now >= curseDeadline) {
-                        resolvedCurseSet.add(p.id);
-                        const timeStr = new Date(now).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-
-                        if (isLiveFirebase && db) {
-                            await updateDoc(doc(db, "arenas", currentRoomId, "players", p.id), {
-                                status: "DEAD",
-                                eliminatedBy: "CAPITOL",
-                                eliminatedByName: "4-Min Countdown Curse",
-                                curseUntil: null,
-                                curseDeadline: 0,
-                                sirenUntil: 0
-                            });
-                            await addDoc(collection(db, "arenas", currentRoomId, "logs"), {
-                                type: "ELIMINATION",
-                                message: `${p.name} (${p.district || "District 12"}) eliminated — 4-Min Countdown Curse expired`,
-                                timestamp: timeStr,
-                                createdAtMs: now,
-                                createdAt: serverTimestamp()
-                            });
-                        } else {
-                            saveSandboxRoom((store) => {
-                                const target = store.players.find(pl => pl.id === p.id);
-                                if (target) {
-                                    target.status = "DEAD";
-                                    target.eliminatedBy = "CAPITOL";
-                                    target.eliminatedByName = "4-Min Countdown Curse";
-                                    target.curseUntil = null;
-                                    target.curseDeadline = 0;
-                                    target.sirenUntil = 0;
-                                }
-                                store.logs.unshift({
-                                    type: "ELIMINATION",
-                                    message: `${p.name} (${p.district || "District 12"}) eliminated — 4-Min Countdown Curse expired`,
-                                    timestamp: timeStr,
-                                    createdAtMs: now
-                                });
-                            });
-                        }
-                        showToast(`💀 ${p.name} eliminated by 4-Min Countdown Curse!`, "crimson");
-                    }
-                }
-            }
-
-            // 2. Auto-resolve GAMEMAKER_ORDER countdown expiry
+            // Auto-resolve GAMEMAKER_ORDER countdown expiry
             if (
                 arenaDoc.checkpointsEnabled &&
                 arenaDoc.checkpointMode === "GAMEMAKER_ORDER" &&
@@ -2046,9 +1963,6 @@
             ) {
                 await resolveGamemakerOrderTimeout();
             }
-
-            // 3. Universal last-tribute-standing check
-            await checkAutoVictorUniversal();
         }
 
         function updateOverrideButtonsUI() {
@@ -2157,7 +2071,7 @@
             const p = playersList.find(item => item.id === playerId);
             if (!p) return;
             const nowMs = Date.now();
-            const timeStr = new Date(nowMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+            const timeStr = formatTime24(nowMs);
             const nextStatus = p.status === "ALIVE" ? "DEAD" : "ALIVE";
 
             if (isLiveFirebase && db) {
@@ -2206,171 +2120,12 @@
         };
 
         async function checkAutoVictorAfterManualKill(justKilledId) {
-            if (arenaDoc.status !== "GAME_ACTIVE" || autoVictorCrowned) return;
+            if (arenaDoc.status !== "GAME_ACTIVE") return;
             const remaining = playersList.filter(p => p.status === "ALIVE" && p.id !== justKilledId);
             if (remaining.length === 1) {
-                autoVictorCrowned = true;
                 const victor = remaining[0];
                 const nowMs = Date.now();
-                const timeStr = new Date(nowMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-                const districtTag = victor.district ? ` of ${victor.district}` : "";
-
-                if (isLiveFirebase && db) {
-                    await updateDoc(doc(db, "arenas", currentRoomId), {
-                        status: "ENDED",
-                        allowManualKill: false,
-                        ceasefireUntilMs: 0,
-                        sonarUntilMs: 0,
-                        checkpointRoundActive: false,
-                        checkpointDeadlineMs: 0,
-                        winnerId: victor.id,
-                        winnerName: victor.name,
-                        updatedAt: serverTimestamp()
-                    });
-                    await setDoc(doc(db, "arenas", currentRoomId, "announcements", "GAME_ENDED_VICTORY"), {
-                        title: "THE GAMES HAVE ENDED",
-                        message: `VICTOR CROWNED: ${victor.name}${districtTag} is the last tribute standing!`,
-                        type: "VICTORY",
-                        targetType: "ALL",
-                        recipients: [],
-                        cleared: false,
-                        timestamp: timeStr,
-                        createdAtMs: nowMs,
-                        createdAt: serverTimestamp()
-                    });
-                    await addDoc(collection(db, "arenas", currentRoomId, "logs"), {
-                        type: "VICTOR",
-                        message: `VICTOR CROWNED: ${victor.name}${districtTag} is the last tribute standing!`,
-                        timestamp: timeStr,
-                        createdAtMs: nowMs,
-                        createdAt: serverTimestamp()
-                    });
-                } else {
-                    saveSandboxRoom((store) => {
-                        store.arenaDoc.status = "ENDED";
-                        store.arenaDoc.allowManualKill = false;
-                        store.arenaDoc.ceasefireUntilMs = 0;
-                        store.arenaDoc.sonarUntilMs = 0;
-                        store.arenaDoc.checkpointRoundActive = false;
-                        store.arenaDoc.checkpointDeadlineMs = 0;
-                        store.arenaDoc.winnerId = victor.id;
-                        store.arenaDoc.winnerName = victor.name;
-                        store.announcements.unshift({
-                            docId: "GAME_ENDED_VICTORY",
-                            title: "THE GAMES HAVE ENDED",
-                            message: `VICTOR CROWNED: ${victor.name}${districtTag} is the last tribute standing!`,
-                            type: "VICTORY",
-                            targetType: "ALL",
-                            recipients: [],
-                            cleared: false,
-                            timestamp: timeStr,
-                            createdAtMs: nowMs
-                        });
-                        store.logs.unshift({
-                            type: "VICTOR",
-                            message: `VICTOR CROWNED: ${victor.name}${districtTag} is the last tribute standing!`,
-                            timestamp: timeStr,
-                            createdAtMs: nowMs
-                        });
-                    });
-                }
-                showToast(`VICTOR CROWNED: ${victor.name}!`, "gold");
-            }
-        }
-
-        async function declareNoVictorEnding(reasonText) {
-            const nowMs = Date.now();
-            const timeStr = new Date(nowMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-            const customMessage = `NO VICTOR — ${reasonText} The Arena claims all; no tribute survives to claim the crown.`;
-
-            if (isLiveFirebase && db) {
-                await updateDoc(doc(db, "arenas", currentRoomId), {
-                    status: "ENDED",
-                    allowManualKill: false,
-                    ceasefireUntilMs: 0,
-                    sonarUntilMs: 0,
-                    checkpointRoundActive: false,
-                    checkpointDeadlineMs: 0,
-                    winnerId: null,
-                    winnerName: "NO VICTOR",
-                    updatedAt: serverTimestamp()
-                });
-                await setDoc(doc(db, "arenas", currentRoomId, "announcements", "GAME_ENDED_VICTORY"), {
-                    title: "THE GAMES HAVE ENDED — NO VICTOR",
-                    message: customMessage,
-                    type: "VICTORY",
-                    targetType: "ALL",
-                    recipients: [],
-                    cleared: false,
-                    timestamp: timeStr,
-                    createdAtMs: nowMs,
-                    createdAt: serverTimestamp()
-                });
-                await addDoc(collection(db, "arenas", currentRoomId, "logs"), {
-                    type: "NO VICTOR",
-                    message: customMessage,
-                    timestamp: timeStr,
-                    createdAtMs: nowMs,
-                    createdAt: serverTimestamp()
-                });
-            } else {
-                saveSandboxRoom((store) => {
-                    store.arenaDoc.status = "ENDED";
-                    store.arenaDoc.allowManualKill = false;
-                    store.arenaDoc.ceasefireUntilMs = 0;
-                    store.arenaDoc.sonarUntilMs = 0;
-                    store.arenaDoc.checkpointRoundActive = false;
-                    store.arenaDoc.checkpointDeadlineMs = 0;
-                    store.arenaDoc.winnerId = null;
-                    store.arenaDoc.winnerName = "NO VICTOR";
-                    store.announcements.unshift({
-                        docId: "GAME_ENDED_VICTORY",
-                        title: "THE GAMES HAVE ENDED — NO VICTOR",
-                        message: customMessage,
-                        type: "VICTORY",
-                        targetType: "ALL",
-                        recipients: [],
-                        cleared: false,
-                        timestamp: timeStr,
-                        createdAtMs: nowMs
-                    });
-                    store.logs.unshift({
-                        type: "NO VICTOR",
-                        message: customMessage,
-                        timestamp: timeStr,
-                        createdAtMs: nowMs
-                    });
-                });
-            }
-
-            showToast("THE GAMES HAVE ENDED — NO VICTOR!", "crimson");
-        }
-
-        async function checkAutoVictorUniversal() {
-            if (isBatchEliminating) return;
-            if (arenaDoc.status !== "GAME_ACTIVE") {
-                if (arenaDoc.status === "REGISTRATION_OPEN") autoVictorCrowned = false;
-                return;
-            }
-            if (playersList.length < 2) return;
-
-            const remaining = playersList.filter(p => p.status === "ALIVE");
-            if (remaining.length > 1) {
-                autoVictorCrowned = false;
-                return;
-            }
-
-            if (remaining.length === 0 && !autoVictorCrowned) {
-                autoVictorCrowned = true;
-                await declareNoVictorEnding("All remaining tributes were eliminated simultaneously.");
-                return;
-            }
-
-            if (remaining.length === 1 && !autoVictorCrowned) {
-                autoVictorCrowned = true;
-                const victor = remaining[0];
-                const nowMs = Date.now();
-                const timeStr = new Date(nowMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+                const timeStr = formatTime24(nowMs);
                 const districtTag = victor.district ? ` of ${victor.district}` : "";
 
                 if (isLiveFirebase && db) {
@@ -2498,7 +2253,7 @@
         window.toggleGpsTelemetry = async function() {
             const nextVal = !arenaDoc.gpsTelemetryEnabled;
             const nowMs = Date.now();
-            const timeStr = new Date(nowMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+            const timeStr = formatTime24(nowMs);
 
             if (isLiveFirebase && db) {
                 await updateDoc(doc(db, "arenas", currentRoomId), {
@@ -2543,7 +2298,7 @@
             }
 
             const nowMs = Date.now();
-            const timeStr = new Date(nowMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+            const timeStr = formatTime24(nowMs);
             const districtLabel = target.district ? ` (${target.district})` : "";
             const autoEnabledGps = !arenaDoc.gpsTelemetryEnabled;
 
@@ -2604,7 +2359,7 @@
 
         window.cancelManhuntPing = async function() {
             const nowMs = Date.now();
-            const timeStr = new Date(nowMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+            const timeStr = formatTime24(nowMs);
 
             const cancelPayload = {
                 title: "MANHUNT CALLED OFF",
@@ -2772,7 +2527,7 @@
             }
 
             const nowMs = Date.now();
-            const timeStr = new Date(nowMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+            const timeStr = formatTime24(nowMs);
 
             let audienceLabel = "TO ALL TRIBUTES";
             if (audience === "DEAD") {
@@ -2837,27 +2592,14 @@
             }
 
             container.innerHTML = logsList.map(l => {
-                const rawMsg = l.message || "";
-                const isLegacyVictory = l.type === "SYSTEM" && /^VICTORY:\s*/i.test(rawMsg);
                 const isKill = l.type === "ELIMINATION";
-                const isNoVictor = l.type === "NO VICTOR";
-                const isDrop = l.type === "SUPPLY_DROP" || l.type === "SUPPLY DROP";
+                const isDrop = l.type === "SUPPLY_DROP";
                 const isChk = l.type === "CHECKPOINT";
                 const isBroadcast = l.type === "BROADCAST";
-                const isVictor = l.type === "VICTOR" || isLegacyVictory;
+                const isVictor = l.type === "VICTOR";
 
-                const displayType = isVictor
-                    ? "VICTOR"
-                    : isDrop
-                    ? "SUPPLY DROP"
-                    : (l.type || "SYSTEM");
-
-                const displayMsg = isLegacyVictory
-                    ? rawMsg.replace(/^VICTORY:\s*/i, "VICTOR CROWNED: ")
-                    : rawMsg;
-
-                const borderClass = (isKill || isNoVictor)
-                    ? "border-crimson/60"
+                const borderClass = isKill
+                    ? "border-crimson/50"
                     : isDrop
                     ? "border-cyan/40"
                     : isChk
@@ -2868,9 +2610,7 @@
                     ? "border-gold/60"
                     : "border-edge";
 
-                const badgeClass = isNoVictor
-                    ? "bg-crimson text-white"
-                    : isKill
+                const badgeClass = isKill
                     ? "bg-crimson/20 text-crimson"
                     : isDrop
                     ? "bg-cyan/20 text-cyan"
@@ -2882,9 +2622,7 @@
                     ? "bg-gold/20 text-gold"
                     : "bg-zinc-800 text-zinc-300";
 
-                const textClass = isNoVictor
-                    ? "text-amber-200"
-                    : isKill
+                const textClass = isKill
                     ? "text-red-200"
                     : isBroadcast
                     ? "text-purple-200"
@@ -2896,11 +2634,11 @@
                     <div class="p-3 rounded-2xl bg-obsidian border ${borderClass} flex items-start justify-between gap-3">
                         <div class="flex items-start gap-2.5 min-w-0 flex-1">
                             <span class="px-2 py-0.5 mt-0.5 rounded font-mono text-[9px] font-bold uppercase shrink-0 ${badgeClass}">
-                                ${escapeHtml(displayType)}
+                                ${escapeHtml(l.type || "SYSTEM")}
                             </span>
-                            <p class="text-xs font-semibold ${textClass} break-words whitespace-pre-wrap leading-relaxed">${escapeHtml(displayMsg)}</p>
+                            <p class="text-xs font-semibold ${textClass} break-words whitespace-pre-wrap leading-relaxed">${escapeHtml(l.message || "")}</p>
                         </div>
-                        <span class="font-mono text-[10px] text-zinc-500 shrink-0">${escapeHtml(l.timestamp || "")}</span>
+                        <span class="font-mono text-[10px] text-zinc-500 shrink-0">${escapeHtml(getLogDisplayTime24(l))}</span>
                     </div>
                 `;
             }).join("");
@@ -2924,7 +2662,7 @@
             const chkId = getNextCheckpointId();
             const secret = generateSecretKey(6);
             const nowMs = Date.now();
-            const timeStr = new Date(nowMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+            const timeStr = formatTime24(nowMs);
 
             const record = {
                 id: chkId,
@@ -2965,7 +2703,7 @@
         window.toggleCheckpointsEnabled = async function() {
             const nextVal = !arenaDoc.checkpointsEnabled;
             const nowMs = Date.now();
-            const timeStr = new Date(nowMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+            const timeStr = formatTime24(nowMs);
 
             const updates = {
                 checkpointsEnabled: nextVal,
@@ -3014,7 +2752,7 @@
 
         async function executeResetCheckpointProgress() {
             const nowMs = Date.now();
-            const timeStr = new Date(nowMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+            const timeStr = formatTime24(nowMs);
             resolvedRoundLock = "";
 
             if (isLiveFirebase && db) {
@@ -3061,7 +2799,7 @@
 
         window.selectCheckpointRoutingMode = async function(modeKey) {
             const nowMs = Date.now();
-            const timeStr = new Date(nowMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+            const timeStr = formatTime24(nowMs);
 
             const updates = {
                 checkpointMode: modeKey,
@@ -3122,7 +2860,7 @@
             const nowMs = Date.now();
             const deadlineMs = nowMs + durationSec * 1000;
             const roundId = `GMO-${nowMs}`;
-            const timeStr = new Date(nowMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+            const timeStr = formatTime24(nowMs);
             resolvedRoundLock = "";
 
             const updates = {
@@ -3191,7 +2929,7 @@
 
             const nowMs = Date.now();
             const roundId = `LPS-${nowMs}`;
-            const timeStr = new Date(nowMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+            const timeStr = formatTime24(nowMs);
             resolvedRoundLock = "";
 
             const updates = {
@@ -3251,7 +2989,7 @@
                 return;
             }
             const nowMs = Date.now();
-            const timeStr = new Date(nowMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+            const timeStr = formatTime24(nowMs);
             resolvedRoundLock = arenaDoc.checkpointRoundId || "CANCELLED";
 
             const updates = {
@@ -3288,47 +3026,72 @@
             const roundId = arenaDoc.checkpointRoundId;
             if (!roundId || resolvedRoundLock === roundId) return;
             resolvedRoundLock = roundId;
-            isBatchEliminating = true;
 
-            try {
-                const nowMs = Date.now();
-                const timeStr = new Date(nowMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-                const targetId = arenaDoc.checkpointTargetId;
+            const nowMs = Date.now();
+            const timeStr = formatTime24(nowMs);
+            const targetId = arenaDoc.checkpointTargetId;
+            const lateTributes = playersList.filter(p => p.status === "ALIVE" && p.checkpointRoundId !== roundId);
 
-                const aliveBeforeTimeout = playersList.filter(p => p.status === "ALIVE");
-                const lateTributes = aliveBeforeTimeout.filter(p => p.checkpointRoundId !== roundId);
-                const survivorsAfterTimeout = aliveBeforeTimeout.filter(p => p.checkpointRoundId === roundId);
+            const arenaUpdates = {
+                checkpointRoundActive: false,
+                checkpointDeadlineMs: 0,
+                updatedAt: serverTimestamp()
+            };
 
-                const arenaUpdates = {
-                    checkpointRoundActive: false,
-                    checkpointDeadlineMs: 0,
-                    updatedAt: serverTimestamp()
-                };
-
-                if (isLiveFirebase && db) {
-                    await updateDoc(doc(db, "arenas", currentRoomId), arenaUpdates);
-
-                    if (lateTributes.length > 0) {
-                        await Promise.all(lateTributes.flatMap(victim => [
-                            updateDoc(doc(db, "arenas", currentRoomId, "players", victim.id), {
-                                status: "DEAD",
-                                eliminatedBy: "CAPITOL",
-                                eliminatedByName: `Missed ${targetId} Deadline`,
-                                curseUntil: null,
-                                curseDeadline: 0,
-                                sirenUntil: 0
-                            }),
-                            addDoc(collection(db, "arenas", currentRoomId, "logs"), {
-                                type: "ELIMINATION",
-                                message: `${victim.name} (${victim.district || "District 12"}) eliminated — failed to scan ${targetId} in time`,
-                                timestamp: timeStr,
-                                createdAtMs: nowMs,
-                                createdAt: serverTimestamp()
-                            })
-                        ]));
-                    }
-
-                    await addDoc(collection(db, "arenas", currentRoomId, "announcements"), {
+            if (isLiveFirebase && db) {
+                await updateDoc(doc(db, "arenas", currentRoomId), arenaUpdates);
+                for (const victim of lateTributes) {
+                    await updateDoc(doc(db, "arenas", currentRoomId, "players", victim.id), {
+                        status: "DEAD",
+                        eliminatedBy: "CAPITOL",
+                        eliminatedByName: `Missed ${targetId} Deadline`,
+                        curseUntil: null,
+                        curseDeadline: 0,
+                        sirenUntil: 0
+                    });
+                    await addDoc(collection(db, "arenas", currentRoomId, "logs"), {
+                        type: "ELIMINATION",
+                        message: `${victim.name} (${victim.district || "District 12"}) eliminated — failed to scan ${targetId} in time`,
+                        timestamp: timeStr,
+                        createdAtMs: nowMs,
+                        createdAt: serverTimestamp()
+                    });
+                }
+                await addDoc(collection(db, "arenas", currentRoomId, "announcements"), {
+                    title: `⏱️ ${targetId} DEADLINE EXPIRED`,
+                    message: lateTributes.length > 0
+                        ? `TIME EXPIRED! ${lateTributes.map(v => v.name).join(", ")} failed to scan ${targetId} and have been eliminated.`
+                        : `TIME EXPIRED! All surviving tributes reached ${targetId} in time.`,
+                    type: "STANDARD",
+                    targetType: "ALL",
+                    recipients: [],
+                    cleared: false,
+                    timestamp: timeStr,
+                    createdAtMs: nowMs,
+                    createdAt: serverTimestamp()
+                });
+            } else {
+                saveSandboxRoom((store) => {
+                    Object.assign(store.arenaDoc, arenaUpdates);
+                    lateTributes.forEach(victim => {
+                        const target = store.players.find(pl => pl.id === victim.id);
+                        if (target) {
+                            target.status = "DEAD";
+                            target.eliminatedBy = "CAPITOL";
+                            target.eliminatedByName = `Missed ${targetId} Deadline`;
+                            target.curseUntil = null;
+                            target.curseDeadline = 0;
+                            target.sirenUntil = 0;
+                        }
+                        store.logs.unshift({
+                            type: "ELIMINATION",
+                            message: `${victim.name} (${victim.district || "District 12"}) eliminated — failed to scan ${targetId} in time`,
+                            timestamp: timeStr,
+                            createdAtMs: nowMs
+                        });
+                    });
+                    store.announcements.unshift({
+                        docId: `GMO-END-${nowMs}`,
                         title: `⏱️ ${targetId} DEADLINE EXPIRED`,
                         message: lateTributes.length > 0
                             ? `TIME EXPIRED! ${lateTributes.map(v => v.name).join(", ")} failed to scan ${targetId} and have been eliminated.`
@@ -3338,61 +3101,16 @@
                         recipients: [],
                         cleared: false,
                         timestamp: timeStr,
-                        createdAtMs: nowMs,
-                        createdAt: serverTimestamp()
+                        createdAtMs: nowMs
                     });
-                } else {
-                    saveSandboxRoom((store) => {
-                        Object.assign(store.arenaDoc, arenaUpdates);
-                        lateTributes.forEach(victim => {
-                            const target = store.players.find(pl => pl.id === victim.id);
-                            if (target) {
-                                target.status = "DEAD";
-                                target.eliminatedBy = "CAPITOL";
-                                target.eliminatedByName = `Missed ${targetId} Deadline`;
-                                target.curseUntil = null;
-                                target.curseDeadline = 0;
-                                target.sirenUntil = 0;
-                            }
-                            store.logs.unshift({
-                                type: "ELIMINATION",
-                                message: `${victim.name} (${victim.district || "District 12"}) eliminated — failed to scan ${targetId} in time`,
-                                timestamp: timeStr,
-                                createdAtMs: nowMs
-                            });
-                        });
-                        store.announcements.unshift({
-                            docId: `GMO-END-${nowMs}`,
-                            title: `⏱️ ${targetId} DEADLINE EXPIRED`,
-                            message: lateTributes.length > 0
-                                ? `TIME EXPIRED! ${lateTributes.map(v => v.name).join(", ")} failed to scan ${targetId} and have been eliminated.`
-                                : `TIME EXPIRED! All surviving tributes reached ${targetId} in time.`,
-                            type: "STANDARD",
-                            targetType: "ALL",
-                            recipients: [],
-                            cleared: false,
-                            timestamp: timeStr,
-                            createdAtMs: nowMs
-                        });
-                    });
-                }
+                });
+            }
 
-                // Decide post-timeout match outcome deterministically
-                if (arenaDoc.status === "GAME_ACTIVE" && aliveBeforeTimeout.length > 0) {
-                    if (survivorsAfterTimeout.length === 0) {
-                        autoVictorCrowned = true;
-                        await declareNoVictorEnding(`All remaining tributes failed to scan ${targetId} before the timer expired.`);
-                    } else if (survivorsAfterTimeout.length === 1 && !autoVictorCrowned) {
-                        isBatchEliminating = false;
-                        await checkAutoVictorUniversal();
-                    } else if (lateTributes.length > 0) {
-                        showToast(`Time expired! ${lateTributes.length} late tribute(s) eliminated.`, "crimson");
-                    } else {
-                        showToast(`Deadline expired — all alive tributes scanned ${targetId}!`, "emerald");
-                    }
-                }
-            } finally {
-                isBatchEliminating = false;
+            if (lateTributes.length > 0) {
+                showToast(`Time expired! ${lateTributes.length} late tribute(s) eliminated.`, "crimson");
+                await checkAutoVictorAfterManualKill(lateTributes[lateTributes.length - 1].id);
+            } else {
+                showToast(`Deadline expired — all alive tributes scanned ${targetId}!`, "emerald");
             }
         }
 
@@ -3423,7 +3141,7 @@
 
             resolvedRoundLock = roundId;
             const nowMs = Date.now();
-            const timeStr = new Date(nowMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+            const timeStr = formatTime24(nowMs);
             const targetId = arenaDoc.checkpointTargetId;
 
             // Only eliminate unscanned players if the round ended because Safe Quota was reached by scans
@@ -3532,8 +3250,7 @@
             const now = Date.now();
             const alive = playersList.filter(p => p.status === "ALIVE");
             const dead = playersList.filter(p => p.status === "DEAD");
-            const activePrintPreset = PRINT_LAYOUT_PRESETS[currentPrintPresetKey] || PRINT_LAYOUT_PRESETS["2_A4"];
-            const qrPixelSize = activePrintPreset.qrSize;
+            const qrPixelSize = 340;
 
             // Summary Cards
             document.getElementById("summary-total").textContent = playersList.length;
@@ -3879,8 +3596,42 @@
         }
 
         // =====================================================================
-        // 12. HELPERS (CLIPBOARD, TOAST, SANITIZER)
+        // 12. HELPERS (24-HOUR TIME, CLIPBOARD, TOAST, SANITIZER)
         // =====================================================================
+        function formatTime24(input) {
+            const d = input instanceof Date
+                ? input
+                : new Date(typeof input === "number" && input > 0 ? input : Date.now());
+            const hh = String(d.getHours()).padStart(2, "0");
+            const mm = String(d.getMinutes()).padStart(2, "0");
+            const ss = String(d.getSeconds()).padStart(2, "0");
+            return `${hh}:${mm}:${ss}`;
+        }
+
+        function getLogDisplayTime24(logItem) {
+            if (!logItem) return "";
+            if (typeof logItem.createdAtMs === "number" && logItem.createdAtMs > 0) {
+                return formatTime24(logItem.createdAtMs);
+            }
+            if (logItem.createdAt && typeof logItem.createdAt.toMillis === "function") {
+                return formatTime24(logItem.createdAt.toMillis());
+            }
+            if (logItem.createdAt && typeof logItem.createdAt.seconds === "number") {
+                return formatTime24(logItem.createdAt.seconds * 1000);
+            }
+            const raw = String(logItem.timestamp || "").trim();
+            const match12 = /^(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)$/i.exec(raw);
+            if (match12) {
+                let hr = parseInt(match12[1], 10);
+                const min = match12[2];
+                const sec = match12[3] || "00";
+                const meridiem = match12[4].toUpperCase();
+                if (meridiem === "PM" && hr < 12) hr += 12;
+                if (meridiem === "AM" && hr === 12) hr = 0;
+                return `${String(hr).padStart(2, "0")}:${min}:${sec}`;
+            }
+            return raw;
+        }
         function copyTextToClipboard(text) {
             const ta = document.createElement("textarea");
             ta.value = text;
