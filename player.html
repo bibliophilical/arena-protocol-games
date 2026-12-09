@@ -163,6 +163,14 @@
             <span id="hudAudioLock" class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-950 border border-emerald-700/50 text-emerald-400">
               🔊 LOCKED
             </span>
+            <button
+              id="exitArenaBtn"
+              type="button"
+              title="Leave Terminal"
+              class="text-[10px] font-mono px-2 py-0.5 rounded bg-zinc-900 hover:bg-red-950/60 border border-zinc-700 hover:border-red-800 text-zinc-400 hover:text-red-300 uppercase transition"
+            >
+              EXIT
+            </button>
           </div>
           <h2 id="hudTributeName" class="font-display text-xl font-bold text-white truncate mt-1">
             TRIBUTE
@@ -178,17 +186,8 @@
             type="button"
             class="relative px-3 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs font-mono font-bold text-zinc-200 flex items-center gap-1.5 transition"
           >
-            <span>COMMS</span>
+            <span>BROADCAST HISTORY</span>
             <span id="commsUnreadBadge" class="hidden px-1.5 py-0.2 rounded-full bg-gold text-black text-[10px] font-bold">0</span>
-          </button>
-
-          <button
-            id="exitArenaBtn"
-            type="button"
-            title="Leave Terminal"
-            class="px-2.5 py-2 rounded-xl bg-zinc-900 hover:bg-red-950/60 border border-zinc-800 hover:border-red-800 text-zinc-400 hover:text-red-300 text-xs font-mono transition"
-          >
-            EXIT
           </button>
         </div>
       </div>
@@ -704,7 +703,7 @@
     <div class="w-full max-w-md bg-panel border-t sm:border border-zinc-800 rounded-t-3xl sm:rounded-3xl p-5 max-h-[82vh] flex flex-col shadow-2xl">
       <div class="flex items-center justify-between pb-3 border-b border-zinc-800">
         <div>
-          <h3 class="font-display text-lg font-bold uppercase text-white">CAPITOL COMMS LOG</h3>
+          <h3 class="font-display text-lg font-bold uppercase text-white">CAPITOL BROADCAST HISTORY</h3>
           <p class="text-[11px] font-mono text-zinc-400">Broadcasts, Manhunt Pings & Private Whispers</p>
         </div>
         <button id="closeCommsDrawerBtn" type="button" class="px-3 py-1.5 rounded-xl bg-zinc-800 text-zinc-300 text-xs font-mono">
@@ -1222,6 +1221,48 @@
       return `${m}:${s}`;
     }
 
+    function formatTime24HM(dateInput = new Date()) {
+      const d = dateInput instanceof Date ? dateInput : new Date(dateInput);
+      if (Number.isNaN(d.getTime())) return "00:00";
+      const hh = String(d.getHours()).padStart(2, "0");
+      const mm = String(d.getMinutes()).padStart(2, "0");
+      return `${hh}:${mm}`;
+    }
+
+    function formatTime24HMS(dateInput = new Date()) {
+      const d = dateInput instanceof Date ? dateInput : new Date(dateInput);
+      if (Number.isNaN(d.getTime())) return "00:00:00";
+      const hh = String(d.getHours()).padStart(2, "0");
+      const mm = String(d.getMinutes()).padStart(2, "0");
+      const ss = String(d.getSeconds()).padStart(2, "0");
+      return `${hh}:${mm}:${ss}`;
+    }
+
+    function normalizeTimestamp24(rawStr, fallbackDate = new Date(), includeSeconds = false) {
+      if (typeof rawStr === "string" && rawStr.trim()) {
+        const str = rawStr.trim();
+        const match12 = str.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)$/i);
+        if (match12) {
+          let hours = parseInt(match12[1], 10);
+          const mins = match12[2];
+          const secs = match12[3] || "00";
+          const period = match12[4].toUpperCase();
+          if (period === "PM" && hours < 12) hours += 12;
+          if (period === "AM" && hours === 12) hours = 0;
+          const hh = String(hours).padStart(2, "0");
+          return includeSeconds ? `${hh}:${mins}:${secs}` : `${hh}:${mins}`;
+        }
+        const match24 = str.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
+        if (match24) {
+          const hh = String(parseInt(match24[1], 10) % 24).padStart(2, "0");
+          const mins = match24[2];
+          const secs = match24[3] || "00";
+          return includeSeconds ? `${hh}:${mins}:${secs}` : `${hh}:${mins}`;
+        }
+      }
+      return includeSeconds ? formatTime24HMS(fallbackDate) : formatTime24HM(fallbackDate);
+    }
+
     function isGhostCloaked(playerObj) {
       return getGhostExpiryMs(playerObj) > Date.now();
     }
@@ -1633,7 +1674,7 @@
           (Array.isArray(data.recipients) && data.recipients.includes(myPlayerId));
         if (!isForMe) return;
 
-        data.timeStr = data.timestamp || new Date(data.createdAtMs || Date.now()).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        data.timeStr = data.createdAtMs ? formatTime24HM(new Date(data.createdAtMs)) : normalizeTimestamp24(data.timestamp, new Date(), false);
         newRelevant.push(data);
 
         if (!seenAnnouncementIds.has(data.id)) {
@@ -1980,7 +2021,7 @@
     async function triggerCurseExpirationElimination() {
       try {
         const nowMs = Date.now();
-        const timeStr = new Date(nowMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        const timeStr = formatTime24HMS(new Date(nowMs));
         const districtLabel = myPlayerData.district || "District 12";
 
         if (isSandbox) {
@@ -2487,7 +2528,7 @@
           store.logs.unshift({
             type: "CHECKPOINT",
             message: `${player.name} verified Checkpoint ${chkId} (${stationClue})`,
-            timestamp: new Date(nowMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }),
+            timestamp: formatTime24HMS(new Date(nowMs)),
             createdAtMs: nowMs
           });
         });
@@ -2625,7 +2666,7 @@
         await addDoc(collection(db, "arenas", roomId, "logs"), {
           message: `${myPlayerData.name} verified Checkpoint ${chkId} (${stationClue})`,
           type: "CHECKPOINT",
-          timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }),
+          timestamp: formatTime24HMS(new Date()),
           createdAtMs: Date.now(),
           createdAt: serverTimestamp()
         });
@@ -2690,7 +2731,7 @@
           isMysteryCrate = Boolean(drop.isMystery);
 
           const now = Date.now();
-          const timeStr = new Date(now).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+          const timeStr = formatTime24HMS(new Date(now));
 
           if (claimedItemType === "AEGIS_SHIELD") {
             player.shieldUntilMs = now + 3 * 60 * 1000;
@@ -2938,7 +2979,7 @@
         };
         const safeItemName = String(meta.name || claimedItemFallbackName || "SUPPLY DROP");
         const nowMs = Date.now();
-        const timeStr = new Date(nowMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        const timeStr = formatTime24HMS(new Date(nowMs));
 
         playAnnouncementNotificationSound(meta.category === "TRAP" ? "TRAP" : "SUPPLY", "SPECIFIC");
 
@@ -3123,7 +3164,7 @@
           }
 
           const nowMs = Date.now();
-          const timeStr = new Date(nowMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+          const timeStr = formatTime24HMS(new Date(nowMs));
           target.status = "DEAD";
           target.eliminatedBy = myPlayerId;
           hunter.kills = (hunter.kills || 0) + 1;
@@ -3294,7 +3335,7 @@
             victorName = otherAlive[0].name;
             victorDistrict = otherAlive[0].district || "";
             const districtTag = victorDistrict ? ` of ${victorDistrict}` : "";
-            const vicTimeStr = new Date(txNow).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+            const vicTimeStr = formatTime24HMS(new Date(txNow));
 
             tx.update(arenaRef, {
               status: "ENDED",
@@ -3331,7 +3372,7 @@
         }
 
         const logNowMs = Date.now();
-        const logTimeStr = new Date(logNowMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        const logTimeStr = formatTime24HMS(new Date(logNowMs));
 
         await addDoc(collection(db, "arenas", roomId, "logs"), {
           message: `${hunterName} eliminated ${eliminatedTargetName} (${eliminatedTargetDistrict})`,
@@ -3451,6 +3492,10 @@
         title.textContent = msg.title || "GAMEMAKER ANNOUNCEMENT";
       }
 
+      const modalTimeEl = document.getElementById("annModalTime");
+      if (modalTimeEl) {
+        modalTimeEl.textContent = msg.timeStr ? normalizeTimestamp24(msg.timeStr, new Date(), false) : formatTime24HM(new Date());
+      }
       body.textContent = msg.message || "";
       document.getElementById("announcementModal").classList.remove("hidden");
     }
@@ -3481,6 +3526,10 @@
         tag.textContent = "📢 LATEST BROADCAST";
         tag.className = "text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-gold/20 text-gold";
       }
+      const bannerTimeEl = document.getElementById("pinnedBannerTime");
+      if (bannerTimeEl && msg.timeStr) {
+        bannerTimeEl.textContent = normalizeTimestamp24(msg.timeStr, new Date(), false);
+      }
       text.textContent = msg.message || "";
     }
 
@@ -3495,38 +3544,65 @@
         .map((m) => {
           const isWhisper = m.targetType === "SPECIFIC";
           const isManhunt = m.type === "MANHUNT";
+          const isHazard = m.type === "HAZARD";
           const isVictory = m.type === "VICTORY";
           const isCeasefire = m.type === "CEASEFIRE" || m.type === "CAPITOL_CEASEFIRE";
           const isSonar = m.type === "SONAR_PING" || m.type === "ARENA_SONAR";
-          const borderClass = isManhunt
-            ? "border-red-500/60 bg-red-950/25"
-            : isVictory
-              ? "border-gold/60 bg-amber-950/25"
-              : isCeasefire
-                ? "border-sky-400/60 bg-sky-950/25"
-                : isSonar
-                  ? "border-amber-400/60 bg-amber-950/25"
-                  : isWhisper
-                    ? "border-purple-500/60 bg-purple-950/25"
-                    : "border-zinc-800 bg-zinc-950";
-          const tagText = isManhunt
-            ? `🎯 MANHUNT PING (${m.targetName || "TARGET"})`
-            : isVictory
-              ? "🏆 THE GAMES HAVE CONCLUDED"
-              : isCeasefire
-                ? "🕊️ CAPITOL CEASEFIRE"
-                : isSonar
-                  ? "🔊 ARENA SONAR PING"
-                  : isWhisper
-                    ? "🔒 PRIVATE WHISPER"
-                    : "📢 BROADCAST";
+          const borderClass = isHazard
+            ? "border-red-500/70 bg-red-950/35"
+            : isManhunt
+              ? "border-red-500/60 bg-red-950/25"
+              : isVictory
+                ? "border-gold/60 bg-amber-950/25"
+                : isCeasefire
+                  ? "border-sky-400/60 bg-sky-950/25"
+                  : isSonar
+                    ? "border-amber-400/60 bg-amber-950/25"
+                    : isWhisper
+                      ? "border-purple-500/60 bg-purple-950/25"
+                      : "border-zinc-800 bg-zinc-950";
+          const tagClass = isHazard
+            ? "px-2 py-0.5 rounded bg-red-600/25 border border-red-500/40 font-bold text-red-300"
+            : "font-bold text-zinc-200";
+          const tagText = isHazard
+            ? "⚠️ ARENA HAZARD ALERT"
+            : isManhunt
+              ? `🎯 MANHUNT PING (${m.targetName || "TARGET"})`
+              : isVictory
+                ? "🏆 THE GAMES HAVE CONCLUDED"
+                : isCeasefire
+                  ? "🕊️ CAPITOL CEASEFIRE"
+                  : isSonar
+                    ? "🔊 ARENA SONAR PING"
+                    : isWhisper
+                      ? "🔒 PRIVATE WHISPER"
+                      : "📢 BROADCAST";
+          const fallbackTitle = isHazard
+            ? "CRITICAL ARENA WARNING"
+            : isManhunt
+              ? (m.targetId === myPlayerId ? "YOU ARE THE BOUNTY!" : `HUNT: ${m.targetName || "TARGET"}`)
+              : isVictory
+                ? "THE GAMES HAVE ENDED"
+                : isCeasefire
+                  ? "CAPITOL CEASEFIRE DECLARED"
+                  : isSonar
+                    ? "ACOUSTIC SONAR PULSE"
+                    : isWhisper
+                      ? "ENCRYPTED TRANSMISSION"
+                      : m.type === "SUPPLY"
+                        ? "CAPITOL SPONSOR DROP"
+                        : "GAMEMAKER ANNOUNCEMENT";
+          const displayTitle = (m.title && String(m.title).trim()) ? String(m.title).trim() : fallbackTitle;
+          const titleClass = isHazard ? "text-red-400" : "text-white";
+          const formattedTime = m.timeStr ? normalizeTimestamp24(m.timeStr, new Date(), false) : "";
 
           return `
             <div class="p-3.5 rounded-2xl border ${borderClass}">
-              <div class="flex items-center justify-between text-[10px] font-mono text-zinc-400 mb-1">
-                <span class="font-bold text-zinc-200">${tagText}</span>
-                <span>${m.timeStr || ""}</span>
+              <div class="flex items-center justify-between gap-2 text-[10px] font-mono text-zinc-400 mb-1.5">
+                <span class="${tagClass}">${tagText}</span>
+                <span class="shrink-0">${escapeHtml(formattedTime)}</span>
               </div>
+              <div class="font-display text-sm font-bold uppercase ${titleClass} mb-1">${escapeHtml(displayTitle)}</div>
               <p class="text-xs text-zinc-200 leading-relaxed whitespace-pre-line">${escapeHtml(m.message || "")}</p>
             </div>
           `;
@@ -3674,8 +3750,14 @@
 
           if (!isForMe) return;
 
-          const ts = data.createdAt && data.createdAt.toDate ? data.createdAt.toDate() : new Date();
-          data.timeStr = ts.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+          const ts = data.createdAt && data.createdAt.toDate
+            ? data.createdAt.toDate()
+            : data.createdAtMs
+              ? new Date(data.createdAtMs)
+              : new Date();
+          data.timeStr = (data.createdAt || data.createdAtMs)
+            ? formatTime24HM(ts)
+            : normalizeTimestamp24(data.timestamp, ts, false);
           newRelevant.push(data);
 
           if (!seenAnnouncementIds.has(data.id)) {
