@@ -1433,7 +1433,7 @@
       const gpsEl = document.getElementById("gpsStatusEl");
       if (!arenaData || !arenaData.gpsTelemetryEnabled) {
         stopGpsTracking();
-        gpsEl.textContent = "STANDBY (OFF)";
+        gpsEl.textContent = "⛔ OFF";
         gpsEl.className = "text-[10px] sm:text-[11px] font-mono font-bold text-zinc-400 leading-tight mt-0.5 truncate max-w-full";
         return;
       }
