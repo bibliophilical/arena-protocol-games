@@ -210,7 +210,7 @@
         >
           <div class="text-[9px] sm:text-[10px] font-mono uppercase text-zinc-400 truncate max-w-full">GPS BEACON</div>
           <div id="gpsStatusEl" class="text-[10px] sm:text-[11px] font-mono font-bold text-zinc-400 leading-tight mt-0.5 truncate max-w-full">
-            STANDBY (OFF)
+            ⛔ OFF
           </div>
         </button>
 
@@ -222,7 +222,7 @@
         >
           <div id="hudAudioLabel" class="text-[9px] sm:text-[10px] font-mono uppercase text-red-300/90 truncate max-w-full">AUDIO</div>
           <div id="hudAudioStatus" class="text-[10px] sm:text-[11px] font-mono font-bold text-red-300 leading-tight mt-0.5 truncate max-w-full">
-            🔇 TAP TO ARM
+            🔇 MUTED
           </div>
         </button>
       </div>
@@ -347,7 +347,7 @@
           AWAITING GAMEMAKER SIGNAL
         </h3>
         <p class="text-zinc-400 text-sm mt-2 leading-relaxed">
-          Your device is locked to your badge for this session. Tap <strong class="text-red-300">TAP TO ARM</strong> in the top bar to lock on cannon audio, and tap START CAMERA whenever you want to scan a QR code.
+          Your device is locked to your badge for this session. Tap <strong class="text-red-300">🔇 MUTED</strong> in the top bar to enable and lock on cannon audio and tap START CAMERA whenever you want to scan a QR code.
         </p>
         <div class="mt-5 p-3 rounded-xl bg-zinc-950 border border-zinc-800 text-xs font-mono text-zinc-400">
           TIP: Keep this browser tab open during the match so cannon alerts, supply drop timers, and checkpoint updates run smoothly.
@@ -1497,7 +1497,7 @@
       const gpsEl = document.getElementById("gpsStatusEl");
       if (!arenaData || !arenaData.gpsTelemetryEnabled) {
         stopGpsTracking();
-        gpsEl.textContent = "STANDBY (OFF)";
+        gpsEl.textContent = "⛔ OFF";
         gpsEl.className = "text-[10px] sm:text-[11px] font-mono font-bold text-zinc-400 leading-tight mt-0.5 truncate max-w-full";
         return;
       }
@@ -1523,7 +1523,7 @@
 
           if (!arenaData || !arenaData.gpsTelemetryEnabled) {
             stopGpsTracking();
-            gpsEl.textContent = "STANDBY (OFF)";
+            gpsEl.textContent = "⛔ OFF";
             gpsEl.className = "text-[10px] sm:text-[11px] font-mono font-bold text-zinc-400 leading-tight mt-0.5 truncate max-w-full";
             return;
           }
@@ -1542,7 +1542,7 @@
         },
         () => {
           if (arenaData && arenaData.gpsTelemetryEnabled) {
-            gpsEl.textContent = "TAP TO ENABLE";
+            gpsEl.textContent = "MUTED";
             gpsEl.className = "text-[10px] sm:text-[11px] font-mono font-bold text-red-400 leading-tight mt-0.5 truncate max-w-full";
           }
         },
@@ -1581,7 +1581,7 @@
           stopGpsTracking();
         }
         if (gpsEl) {
-          gpsEl.textContent = "STANDBY (OFF)";
+          gpsEl.textContent = "⛔ OFF";
           gpsEl.className = "text-[10px] sm:text-[11px] font-mono font-bold text-zinc-400 leading-tight mt-0.5 truncate max-w-full";
         }
       } else {
