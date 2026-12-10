@@ -78,6 +78,9 @@
             height: 100%;
             object-fit: contain;
         }
+        .telemetry-print-only {
+            display: none;
+        }
         @keyframes radarSweep {
             0% { transform: rotate(0deg); }
             100% { transform: rotate(360deg); }
@@ -198,6 +201,72 @@
                 border-color: #000000 !important;
                 box-shadow: none !important;
                 text-shadow: none !important;
+            }
+
+            /* ==================== TELEMETRY LOG PRINT MODE ==================== */
+            body.printing-telemetry header,
+            body.printing-telemetry nav,
+            body.printing-telemetry main > section:not(#tab-panel-comms),
+            body.printing-telemetry #comms-composer-card,
+            body.printing-telemetry .no-print {
+                display: none !important;
+            }
+
+            body.printing-telemetry #tab-panel-comms {
+                display: block !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+
+            body.printing-telemetry #tab-panel-comms > div {
+                display: block !important;
+            }
+
+            body.printing-telemetry #telemetry-print-card {
+                display: block !important;
+                width: 100% !important;
+                background: #ffffff !important;
+                color: #000000 !important;
+                border: none !important;
+                border-radius: 0 !important;
+                padding: 0 !important;
+                box-shadow: none !important;
+            }
+
+            body.printing-telemetry #telemetry-print-header {
+                border-bottom: 2px solid #000000 !important;
+                padding-bottom: 8px !important;
+                margin-bottom: 12px !important;
+            }
+
+            body.printing-telemetry .telemetry-print-only {
+                display: block !important;
+            }
+
+            body.printing-telemetry #audit-logs-list {
+                max-height: none !important;
+                overflow: visible !important;
+                padding-right: 0 !important;
+            }
+
+            body.printing-telemetry #audit-logs-list > div {
+                background: #ffffff !important;
+                color: #000000 !important;
+                border: 1px solid #000000 !important;
+                border-radius: 6px !important;
+                padding: 6px 10px !important;
+                margin-bottom: 6px !important;
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+            }
+
+            body.printing-telemetry #telemetry-print-card * {
+                color: #000000 !important;
+                background: transparent !important;
+                background-color: transparent !important;
+                text-shadow: none !important;
+                box-shadow: none !important;
             }
         }
     </style>
@@ -525,14 +594,9 @@
 
             <!-- Live Tribute Roster Management Table -->
             <div class="no-print bg-panel border border-edge rounded-3xl p-6 space-y-4">
-                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                    <div>
-                        <h3 class="font-display text-lg font-bold text-white uppercase">LIVE ARENA ROSTER &amp; DEVICE LOCKS</h3>
-                        <p class="text-xs text-zinc-400">Monitor device bindings, active Supply Drop buffs/traps, exact Checkpoint scans, and manual eliminations.</p>
-                    </div>
-                    <button type="button" onclick="window.print()" class="px-4 py-2.5 rounded-xl bg-emerald hover:bg-emerald-400 text-obsidian font-display text-xs font-bold tracking-wider uppercase transition shrink-0">
-                        🖨️ PRINT TRIBUTE BADGES
-                    </button>
+                <div>
+                    <h3 class="font-display text-lg font-bold text-white uppercase">LIVE ARENA ROSTER &amp; DEVICE LOCKS</h3>
+                    <p class="text-xs text-zinc-400">Monitor device bindings, active Supply Drop buffs/traps, exact Checkpoint scans, and manual eliminations.</p>
                 </div>
 
                 <div class="overflow-x-auto">
@@ -652,14 +716,9 @@
 
                 <!-- Right: Active Supply Drop Ledger -->
                 <div class="lg:col-span-7 bg-panel border border-edge rounded-3xl p-6 space-y-4">
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <h3 class="font-display text-lg font-bold text-white uppercase">ACTIVE SUPPLY CRATES LEDGER</h3>
-                            <p class="text-xs text-zinc-400">Real-time tracking of field crates and which tributes claimed them.</p>
-                        </div>
-                        <button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl bg-cyan hover:bg-cyan-400 text-obsidian font-mono text-xs font-bold uppercase transition">
-                            🖨️ PRINT CRATE QRs
-                        </button>
+                    <div>
+                        <h3 class="font-display text-lg font-bold text-white uppercase">ACTIVE SUPPLY CRATES LEDGER</h3>
+                        <p class="text-xs text-zinc-400">Real-time tracking of field crates and which tributes claimed them.</p>
                     </div>
 
                     <div id="drops-ledger-list" class="space-y-2.5 max-h-96 overflow-y-auto pr-1">
@@ -1013,7 +1072,7 @@
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
 
                 <!-- Left: Capitol Broadcast & Private Whisper Composer -->
-                <div class="lg:col-span-6 bg-panel border border-edge rounded-3xl p-6 space-y-4">
+                <div id="comms-composer-card" class="lg:col-span-6 bg-panel border border-edge rounded-3xl p-6 space-y-4">
                     <div>
                         <span class="font-mono text-[10px] font-bold text-gold uppercase tracking-widest">CAPITOL PA &amp; SPONSOR INTEL</span>
                         <h3 class="font-display text-lg font-bold text-white uppercase">SEND BROADCAST OR WHISPER</h3>
@@ -1062,15 +1121,21 @@
                 </div>
 
                 <!-- Right: Live Kill Feed & Audit Logs -->
-                <div class="lg:col-span-6 bg-panel border border-edge rounded-3xl p-6 space-y-4">
-                    <div class="flex items-center justify-between">
+                <div id="telemetry-print-card" class="lg:col-span-6 bg-panel border border-edge rounded-3xl p-6 space-y-4">
+                    <div id="telemetry-print-header" class="flex flex-wrap items-center justify-between gap-2">
                         <div>
                             <span class="font-mono text-[10px] font-bold text-crimson uppercase tracking-widest">REAL-TIME TELEMETRY</span>
                             <h3 class="font-display text-lg font-bold text-white uppercase">CANNON KILL FEED &amp; AUDIT LOGS</h3>
+                            <p id="telemetry-print-meta" class="telemetry-print-only font-mono text-[10px] mt-1"></p>
                         </div>
-                        <span id="logs-count-badge" class="px-2.5 py-1 rounded-full bg-obsidian border border-edge font-mono text-[10px] text-zinc-400">
-                            0 EVENTS
-                        </span>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <span id="logs-count-badge" class="px-2.5 py-1 rounded-full bg-obsidian border border-edge font-mono text-[10px] text-zinc-400">
+                                0 EVENTS
+                            </span>
+                            <button type="button" onclick="printTelemetry()" class="no-print px-3 py-1.5 rounded-xl bg-gold hover:bg-amber-400 text-obsidian font-mono text-[10px] font-bold uppercase transition">
+                                🖨️ PRINT TELEMETRY
+                            </button>
+                        </div>
                     </div>
 
                     <div id="audit-logs-list" class="space-y-2 max-h-[430px] overflow-y-auto pr-1">
@@ -2583,6 +2648,24 @@
             showToast("Transmission sent to Arena!", "emerald");
         };
 
+        window.printTelemetry = function() {
+            const metaEl = document.getElementById("telemetry-print-meta");
+            if (metaEl) {
+                const printedAt = new Date().toLocaleString();
+                metaEl.textContent = `ROOM: ${currentRoomId} | EVENTS: ${logsList.length} | PRINTED: ${printedAt}`;
+            }
+
+            document.body.classList.add("printing-telemetry");
+
+            const cleanup = () => {
+                document.body.classList.remove("printing-telemetry");
+                window.removeEventListener("afterprint", cleanup);
+            };
+
+            window.addEventListener("afterprint", cleanup);
+            window.print();
+        };
+
         function renderLogs() {
             document.getElementById("logs-count-badge").textContent = `${logsList.length} EVENT${logsList.length === 1 ? "" : "S"}`;
             const container = document.getElementById("audit-logs-list");
@@ -3144,8 +3227,6 @@
             const timeStr = formatTime24(nowMs);
             const targetId = arenaDoc.checkpointTargetId;
 
-            // Only eliminate unscanned players if the round ended because Safe Quota was reached by scans
-            // (If satisfied because Gamemaker manually eliminated campers, nobody who scanned is harmed)
             const toEliminate = quotaFilledByScans ? unscannedAlive : [];
 
             const arenaUpdates = {
@@ -3632,6 +3713,7 @@
             }
             return raw;
         }
+
         function copyTextToClipboard(text) {
             const ta = document.createElement("textarea");
             ta.value = text;
