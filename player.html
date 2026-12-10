@@ -204,15 +204,15 @@
         </div>
 
         <button
-  id="gpsRetryBtn"
-  type="button"
-  class="bg-red-950/60 hover:bg-red-900/70 border border-red-500/70 rounded-xl px-1.5 py-2 text-center flex flex-col items-center justify-center transition animate-pulse"
->
-  <div id="gpsLabelEl" class="text-[9px] sm:text-[10px] font-mono uppercase text-red-300/90 truncate max-w-full">GPS BEACON</div>
-  <div id="gpsStatusEl" class="text-[10px] sm:text-[11px] font-mono font-bold text-red-300 leading-tight mt-0.5 truncate max-w-full">
+        id="gpsRetryBtn"
+        type="button"
+        class="bg-red-950/60 hover:bg-red-900/70 border border-red-500/70 rounded-xl px-1.5 py-2 text-center flex flex-col items-center justify-center transition"
+        >
+        <div id="gpsLabelEl" class="text-[9px] sm:text-[10px] font-mono uppercase text-red-300/90 truncate max-w-full">GPS BEACON</div>
+        <div id="gpsStatusEl" class="text-[10px] sm:text-[11px] font-mono font-bold text-red-300 leading-tight mt-0.5 truncate max-w-full">
     ⛔ OFF
-  </div>
-</button>
+        </div>
+        </button>
 
         <button
           id="hudAudioLock"
@@ -1547,12 +1547,12 @@ function checkPersistedAudioLockOnLoad() {
       if (!btn || !labelEl || !gpsEl) return;
 
       if (isOff) {
-        btn.className = "bg-red-950/60 hover:bg-red-900/70 border border-red-500/70 rounded-xl px-1.5 py-2 text-center flex flex-col items-center justify-center transition animate-pulse";
+        btn.className = "bg-red-950/60 hover:bg-red-900/70 border border-red-500/70 rounded-xl px-1.5 py-2 text-center flex flex-col items-center justify-center transition";
         labelEl.className = "text-[9px] sm:text-[10px] font-mono uppercase text-red-300/90 truncate max-w-full";
         gpsEl.className = "text-[10px] sm:text-[11px] font-mono font-bold text-red-300 leading-tight mt-0.5 truncate max-w-full";
       } else {
-        btn.className = "bg-panel border border-zinc-800/90 rounded-xl px-1.5 py-2 text-center flex flex-col items-center justify-center transition";
-        labelEl.className = "text-[9px] sm:text-[10px] font-mono uppercase text-zinc-400 truncate max-w-full";
+        btn.className = "bg-emerald-950/60 hover:bg-emerald-900/70 border border-emerald-700/60 rounded-xl px-1.5 py-2 text-center flex flex-col items-center justify-center transition";
+        labelEl.className = "text-[9px] sm:text-[10px] font-mono uppercase text-emerald-400/80 truncate max-w-full";
       }
     }
 
@@ -1598,7 +1598,7 @@ function checkPersistedAudioLockOnLoad() {
             gpsEl.textContent = "👻 CLOAKED";
             gpsEl.className = "text-[10px] sm:text-[11px] font-mono font-bold text-purple-300 leading-tight mt-0.5 truncate max-w-full";
           } else {
-            gpsEl.textContent = `ON (±${myAccuracy}m)`;
+            gpsEl.textContent = `📍ON (±${myAccuracy}m)`;
             gpsEl.className = "text-[10px] sm:text-[11px] font-mono font-bold text-emerald-400 leading-tight mt-0.5 truncate max-w-full";
           }
 
