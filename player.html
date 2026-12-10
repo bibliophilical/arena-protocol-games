@@ -1539,21 +1539,6 @@ function checkPersistedAudioLockOnLoad() {
       }
     }
     
-    function setGpsBoxOffStyle(isOff) {
-  const btn = document.getElementById("gpsRetryBtn");
-  const labelEl = document.getElementById("gpsLabelEl");
-  const gpsEl = document.getElementById("gpsStatusEl");
-  if (!btn || !labelEl || !gpsEl) return;
-
-  if (isOff) {
-    btn.className = "bg-red-950/60 hover:bg-red-900/70 border border-red-500/70 rounded-xl px-1.5 py-2 text-center flex flex-col items-center justify-center transition animate-pulse";
-    labelEl.className = "text-[9px] sm:text-[10px] font-mono uppercase text-red-300/90 truncate max-w-full";
-    gpsEl.className = "text-[10px] sm:text-[11px] font-mono font-bold text-red-300 leading-tight mt-0.5 truncate max-w-full";
-  } else {
-    btn.className = "bg-panel border border-zinc-800/90 rounded-xl px-1.5 py-2 text-center flex flex-col items-center justify-center transition";
-    labelEl.className = "text-[9px] sm:text-[10px] font-mono uppercase text-zinc-400 truncate max-w-full";
-  }
-}
     
     function setGpsBoxOffStyle(isOff) {
       const btn = document.getElementById("gpsRetryBtn");
