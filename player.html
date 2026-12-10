@@ -136,7 +136,7 @@
       <div class="pt-2 border-t border-zinc-800/80 space-y-1.5 text-[11px] font-mono text-zinc-400">
         <div class="flex items-center justify-between">
           <span>CANNON AUDIO & HAPTICS:</span>
-          <span class="text-emerald-400 font-bold">LOCKED-ON</span>
+          <span class="text-emerald-400 font-bold">1-TAP PERMANENT LOCK</span>
         </div>
         <div class="flex items-center justify-between">
           <span>DEVICE LOCK PROTOCOL:</span>
@@ -210,19 +210,19 @@
         >
           <div class="text-[9px] sm:text-[10px] font-mono uppercase text-zinc-400 truncate max-w-full">GPS BEACON</div>
           <div id="gpsStatusEl" class="text-[10px] sm:text-[11px] font-mono font-bold text-zinc-400 leading-tight mt-0.5 truncate max-w-full">
-            ⛔ OFF
+            STANDBY (OFF)
           </div>
         </button>
 
         <button
           id="hudAudioLock"
           type="button"
-          title="Cannon & Sonar Audio Locked-On"
-          class="bg-emerald-950/50 border border-emerald-700/50 rounded-xl px-1.5 py-2 text-center flex flex-col items-center justify-center transition"
+          title="Tap once to arm & permanently lock Cannon Audio"
+          class="bg-red-950/60 hover:bg-red-900/70 active:scale-[0.98] border border-red-500/70 rounded-xl px-1.5 py-2 text-center flex flex-col items-center justify-center transition cursor-pointer animate-pulse"
         >
-          <div class="text-[9px] sm:text-[10px] font-mono uppercase text-emerald-400/80 truncate max-w-full">AUDIO</div>
-          <div class="text-[10px] sm:text-[11px] font-mono font-bold text-emerald-400 leading-tight mt-0.5 truncate max-w-full">
-            🔊 LOCKED
+          <div id="hudAudioLabel" class="text-[9px] sm:text-[10px] font-mono uppercase text-red-300/90 truncate max-w-full">AUDIO</div>
+          <div id="hudAudioStatus" class="text-[10px] sm:text-[11px] font-mono font-bold text-red-300 leading-tight mt-0.5 truncate max-w-full">
+            🔇 TAP TO ARM
           </div>
         </button>
       </div>
@@ -347,7 +347,7 @@
           AWAITING GAMEMAKER SIGNAL
         </h3>
         <p class="text-zinc-400 text-sm mt-2 leading-relaxed">
-          Your device is locked to your badge for this session. When the Games start, tap START CAMERA whenever you want to scan a QR code.
+          Your device is locked to your badge for this session. Tap <strong class="text-red-300">TAP TO ARM</strong> in the top bar to lock on cannon audio, and tap START CAMERA whenever you want to scan a QR code.
         </p>
         <div class="mt-5 p-3 rounded-xl bg-zinc-950 border border-zinc-800 text-xs font-mono text-zinc-400">
           TIP: Keep this browser tab open during the match so cannon alerts, supply drop timers, and checkpoint updates run smoothly.
@@ -991,10 +991,12 @@
       return Boolean(playerObj && (playerObj.hasPhoenixMedkit || playerObj.hasMedkit));
     }
 
-    // ==================== MANDATORY LOCKED-ON AUDIO & HAPTICS ====================
+    // ==================== ONE-WAY ARM & PERMANENT LOCK AUDIO SYSTEM ====================
     let audioCtx = null;
+    let audioArmedAndLocked = false;
 
     function unlockAudioContext() {
+      if (!audioArmedAndLocked) return;
       try {
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
         if (!AudioContextClass) return;
@@ -1015,6 +1017,52 @@
           navigator.vibrate(pattern);
         }
       } catch (e) {}
+    }
+
+    function playAudioLockConfirmChime() {
+      triggerVibration([120, 60, 180]);
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      [587.33, 880].forEach((freq, idx) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "triangle";
+        const start = now + idx * 0.09;
+        osc.frequency.setValueAtTime(freq, start);
+
+        gain.gain.setValueAtTime(0.001, start);
+        gain.gain.linearRampToValueAtTime(0.35, start + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.22);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(start);
+        osc.stop(start + 0.24);
+      });
+    }
+
+    function armAndLockAudio() {
+      if (audioArmedAndLocked) return;
+      audioArmedAndLocked = true;
+      unlockAudioContext();
+      playAudioLockConfirmChime();
+
+      const btn = document.getElementById("hudAudioLock");
+      const labelEl = document.getElementById("hudAudioLabel");
+      const statusEl = document.getElementById("hudAudioStatus");
+
+      if (btn) {
+        btn.disabled = true;
+        btn.title = "Cannon & Sonar Audio Permanently Locked-On";
+        btn.className = "bg-emerald-950/60 border border-emerald-700/60 rounded-xl px-1.5 py-2 text-center flex flex-col items-center justify-center opacity-95 cursor-not-allowed pointer-events-none select-none transition";
+      }
+      if (labelEl) {
+        labelEl.className = "text-[9px] sm:text-[10px] font-mono uppercase text-emerald-400/80 truncate max-w-full";
+      }
+      if (statusEl) {
+        statusEl.textContent = "🔊 LOCKED";
+        statusEl.className = "text-[10px] sm:text-[11px] font-mono font-bold text-emerald-400 leading-tight mt-0.5 truncate max-w-full";
+      }
     }
 
     function playCannonBlast() {
@@ -1433,7 +1481,7 @@
       const gpsEl = document.getElementById("gpsStatusEl");
       if (!arenaData || !arenaData.gpsTelemetryEnabled) {
         stopGpsTracking();
-        gpsEl.textContent = "⛔ OFF";
+        gpsEl.textContent = "STANDBY (OFF)";
         gpsEl.className = "text-[10px] sm:text-[11px] font-mono font-bold text-zinc-400 leading-tight mt-0.5 truncate max-w-full";
         return;
       }
@@ -1459,7 +1507,7 @@
 
           if (!arenaData || !arenaData.gpsTelemetryEnabled) {
             stopGpsTracking();
-            gpsEl.textContent = "⛔ OFF";
+            gpsEl.textContent = "STANDBY (OFF)";
             gpsEl.className = "text-[10px] sm:text-[11px] font-mono font-bold text-zinc-400 leading-tight mt-0.5 truncate max-w-full";
             return;
           }
@@ -1517,7 +1565,7 @@
           stopGpsTracking();
         }
         if (gpsEl) {
-          gpsEl.textContent = "⛔ OFF";
+          gpsEl.textContent = "STANDBY (OFF)";
           gpsEl.className = "text-[10px] sm:text-[11px] font-mono font-bold text-zinc-400 leading-tight mt-0.5 truncate max-w-full";
         }
       } else {
@@ -2339,7 +2387,6 @@
     }
 
     async function toggleCamera() {
-      unlockAudioContext();
       if (scannerRunning) {
         await stopQrScanner();
         showScanFeedback("Camera stopped.", "info");
@@ -3871,7 +3918,6 @@
 
     async function enterArena() {
       hideLoginError();
-      unlockAudioContext();
 
       const rawRoom = document.getElementById("roomInput").value.trim().toUpperCase();
       const rawBadge = document.getElementById("badgeInput").value.trim().toUpperCase();
@@ -4034,7 +4080,7 @@
 
     document.getElementById("toggleCameraBtn").addEventListener("click", toggleCamera);
 
-    document.getElementById("hudAudioLock").addEventListener("click", unlockAudioContext);
+    document.getElementById("hudAudioLock").addEventListener("click", armAndLockAudio);
 
     document.getElementById("gpsRetryBtn").addEventListener("click", () => {
       if (!arenaData || !arenaData.gpsTelemetryEnabled) {
